@@ -22,6 +22,11 @@ namespace ck3
 [[nodiscard]] commonItems::LocalizationDatabase LoadDynastyLocalization(const std::filesystem::path& ck3_directory,
     const std::vector<Mod>& mods);
 
+// The names CK3 gives its faiths and rites - iconoclast is "Iconoclasm", iconoclast_adj "Iconoclast" -
+// with their descriptions, from every file of its religion folder, in the same way.
+[[nodiscard]] commonItems::LocalizationDatabase LoadReligionLocalization(const std::filesystem::path& ck3_directory,
+    const std::vector<Mod>& mods);
+
 // CK3's nicknames - nick_the_great is "the Great" - in the same way.
 [[nodiscard]] commonItems::LocalizationDatabase LoadNicknameLocalization(const std::filesystem::path& ck3_directory,
     const std::vector<Mod>& mods);

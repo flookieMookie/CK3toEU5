@@ -5,6 +5,7 @@
 #include <istream>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 
 namespace mappers
@@ -25,6 +26,12 @@ class ReligionMapper
    [[nodiscard]] std::optional<std::string> GetEU5Religion(const std::string& ck3_faith) const;
    // The EU5 religious school a link gives a CK3 faith - Hanafi for CK3's Hanafi rite - if it names one.
    [[nodiscard]] std::optional<std::string> GetSchool(const std::string& ck3_faith) const;
+   // A CK3 faith EU5 lacks, marked own_religion = yes: it becomes an EU5 religion of its own, modelled
+   // on the link's eu5 religion.
+   [[nodiscard]] bool IsOwnReligion(const std::string& ck3_faith) const
+   {
+      return own_religion_faiths_.contains(ck3_faith);
+   }
    [[nodiscard]] const auto& GetMappings() const { return ck3_faith_to_eu5_religion_; }
 
   private:
@@ -32,6 +39,7 @@ class ReligionMapper
 
    std::map<std::string, std::string> ck3_faith_to_eu5_religion_;
    std::map<std::string, std::string> ck3_faith_to_school_;
+   std::set<std::string> own_religion_faiths_;
 };
 
 }  // namespace mappers

@@ -48,6 +48,16 @@ class GameDefinitions
    [[nodiscard]] const auto& GetTags() const { return tags_; }
    [[nodiscard]] const auto& GetCultures() const { return cultures_; }
    [[nodiscard]] const auto& GetReligions() const { return religions_; }
+   // A religion's whole definition, key = { ... }, as EU5 writes it; empty if it has none.
+   [[nodiscard]] std::string GetReligionBlock(const std::string& religion) const;
+   // Whether a religion's countries choose a school within it, as Islam's do.
+   [[nodiscard]] bool ReligionHasSchools(const std::string& religion) const;
+   // For tests, and for religions a conversion adds.
+   void AddReligionBlock(const std::string& religion, const std::string& block)
+   {
+      religions_.insert(religion);
+      religion_blocks_[religion] = block;
+   }
    [[nodiscard]] const auto& GetLanguages() const { return languages_; }
    [[nodiscard]] const auto& GetCultureGroups() const { return culture_groups_; }
    [[nodiscard]] const auto& GetCultureDefinitions() const { return culture_definitions_; }
@@ -63,10 +73,12 @@ class GameDefinitions
    void LoadKeys(const std::filesystem::path& folder, std::set<std::string>& target, const std::string& pattern);
    // Culture definitions need their contents as well as their names.
    void LoadCultures(const std::filesystem::path& folder);
+   void LoadReligionBlocks(const std::filesystem::path& folder);
 
    std::set<std::string> tags_;
    std::set<std::string> cultures_;
    std::set<std::string> religions_;
+   std::map<std::string, std::string> religion_blocks_;
    std::set<std::string> languages_;
    std::set<std::string> culture_groups_;
    std::map<std::string, CultureDefinition> culture_definitions_;

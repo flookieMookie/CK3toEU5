@@ -83,4 +83,18 @@ TEST(MappersReligionMapperTests, ALinkCanNameASchool)  // NOLINT : clang-tidy do
    EXPECT_FALSE(mapper.GetSchool("nowhere").has_value());
 }
 
+TEST(MappersReligionMapperTests, ALinkCanMakeAFaithAReligionOfItsOwn)  // NOLINT : clang-tidy doens't like gtest
+{
+   std::stringstream input;
+   input << "link = { eu5 = orthodox ck3 = iconoclast ck3 = messalian own_religion = yes }\n";
+   input << "link = { eu5 = orthodox ck3 = orthodox }\n";
+   const ReligionMapper mapper(input);
+
+   EXPECT_TRUE(mapper.IsOwnReligion("iconoclast"));
+   EXPECT_TRUE(mapper.IsOwnReligion("messalian"));
+   EXPECT_FALSE(mapper.IsOwnReligion("orthodox"));
+   // The religion it is modelled on.
+   EXPECT_EQ("orthodox", mapper.GetEU5Religion("iconoclast"));
+}
+
 }  // namespace mappers

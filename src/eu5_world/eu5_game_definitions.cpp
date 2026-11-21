@@ -1,5 +1,7 @@
 #include "eu5_game_definitions.hpp"
 
+#include <fstream>
+#include <sstream>
 #include <string>
 
 #include "CommonRegexes.h"
@@ -22,6 +24,7 @@ eu5::GameDefinitions::GameDefinitions(const std::filesystem::path& eu5_directory
    LoadKeys(eu5_directory / kCountriesFolder, tags_, kTagPattern);
    LoadCultures(eu5_directory / kCulturesFolder);
    LoadKeys(eu5_directory / kReligionsFolder, religions_, kKeyPattern);
+   LoadReligionBlocks(eu5_directory / kReligionsFolder);
 
    if (!IsLoaded())
    {
@@ -32,6 +35,92 @@ eu5::GameDefinitions::GameDefinitions(const std::filesystem::path& eu5_directory
    Log(LogLevel::Info) << "<> EU5 defines " << tags_.size() << " country tags, " << cultures_.size() << " cultures in "
                        << culture_groups_.size() << " groups speaking " << languages_.size() << " languages, and "
                        << religions_.size() << " religions.";
+}
+
+std::string eu5::GameDefinitions::GetReligionBlock(const std::string& religion) const
+{
+   const auto block = religion_blocks_.find(religion);
+   return block == religion_blocks_.end() ? std::string() : block->second;
+}
+
+bool eu5::GameDefinitions::ReligionHasSchools(const std::string& religion) const
+{
+   return GetReligionBlock(religion).find("religious_school") != std::string::npos;
+}
+
+void eu5::GameDefinitions::LoadReligionBlocks(const std::filesystem::path& folder)
+{
+   std::error_code error;
+   if (!std::filesystem::is_directory(folder, error))
+   {
+      return;
+   }
+   for (const auto& entry: std::filesystem::directory_iterator(folder, error))
+   {
+      if (!entry.is_regular_file() || entry.path().extension() != ".txt")
+      {
+         continue;
+      }
+      std::ifstream file(entry.path());
+      std::stringstream contents;
+      contents << file.rdbuf();
+      auto text = contents.str();
+      if (text.starts_with("\xEF\xBB\xBF"))
+      {
+         text.erase(0, 3);
+      }
+      // Each religion is a key = { at the start of a line; its block runs to the matching brace.
+      std::size_t position = 0;
+      while (position < text.size())
+      {
+         const auto line_end = text.find('\n', position);
+         const auto line =
+             text.substr(position, line_end == std::string::npos ? std::string::npos : line_end - position);
+         const auto equals = line.find('=');
+         const auto open = line.find('{');
+         const bool starts_block = !line.empty() && line.front() != '#' && line.front() != ' ' &&
+                                   line.front() != '\t' && equals != std::string::npos && open != std::string::npos &&
+                                   equals < open;
+         if (!starts_block)
+         {
+            if (line_end == std::string::npos)
+            {
+               break;
+            }
+            position = line_end + 1;
+            continue;
+         }
+         auto key = line.substr(0, equals);
+         key.erase(key.find_last_not_of(" \t") + 1);
+         int depth = 0;
+         std::size_t end = position + open;
+         for (; end < text.size(); ++end)
+         {
+            if (text[end] == '#')
+            {
+               end = text.find('\n', end);
+               if (end == std::string::npos)
+               {
+                  break;
+               }
+            }
+            else if (text[end] == '{')
+            {
+               ++depth;
+            }
+            else if (text[end] == '}' && --depth == 0)
+            {
+               break;
+            }
+         }
+         if (end == std::string::npos || end >= text.size())
+         {
+            break;
+         }
+         religion_blocks_.emplace(key, text.substr(position, end + 1 - position));
+         position = end + 1;
+      }
+   }
 }
 
 const eu5::CultureDefinition* eu5::GameDefinitions::GetCultureDefinition(const std::string& culture) const

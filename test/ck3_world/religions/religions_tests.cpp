@@ -227,4 +227,25 @@ TEST(CK3WorldReligionsTests, RitesOfCK3_1_20BelongToTheirFaith)  // NOLINT : cla
    EXPECT_EQ("dynamic_rite_200", religions.GetRites().at(200)->GetTag());
 }
 
+TEST(CK3WorldReligionsTests, ARiteKeepsItsOwnDoctrinesAndTenets)  // NOLINT : clang-tidy doens't like gtest
+{
+   Religions religions;
+   std::stringstream rite_input;
+   rite_input << "database={\n";
+   rite_input << "\t79={ rite_type=\"iconoclast_rite\" faith=23 source=historical data={ tag=\"iconoclast_rite\" "
+                 "name=\"Iconoclasm\" color=rgb { 1 2 3 } tenets={ { tenet=\"tenet_dulia\" status=known } } "
+                 "tenet=\"tenet_aniconism\" doctrine=\"doctrine_pluralism_righteous\" } }\n";
+   rite_input << "}";
+   religions.ParseRites(rite_input);
+
+   const auto& rite = religions.GetRites().at(79);
+   EXPECT_EQ("iconoclast_rite", rite->GetTag());
+   EXPECT_TRUE(rite->GetCustomName().empty());
+   EXPECT_TRUE(rite->GetDoctrines().contains("doctrine_pluralism_righteous"));
+   EXPECT_EQ("known", rite->GetTenetStatus("tenet_dulia"));
+   EXPECT_EQ("core", rite->GetTenetStatus("tenet_aniconism"));
+   ASSERT_TRUE(rite->GetColor().has_value());
+   EXPECT_EQ((std::array{1, 2, 3}), rite->GetColor()->getRgbComponents());
+}
+
 }  // namespace ck3

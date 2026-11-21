@@ -50,6 +50,7 @@ void ck3::Religions::ParseRites(std::istream& input_stream)
       std::string name;
       std::string source;
       long long faith_id = -1;
+      std::unique_ptr<Faith> data;
       commonItems::parser rite_parser;
       rite_parser.registerKeyword("rite_type", [&tag](const std::string&, std::istream& input_stream) {
          tag = commonItems::singleString(input_stream).getString();
@@ -60,26 +61,28 @@ void ck3::Religions::ParseRites(std::istream& input_stream)
       rite_parser.registerKeyword("source", [&source](const std::string&, std::istream& input_stream) {
          source = commonItems::singleString(input_stream).getString();
       });
-      rite_parser.registerKeyword("data", [&tag, &name](const std::string&, std::istream& input_stream) {
-         commonItems::parser data_parser;
-         data_parser.registerKeyword("tag", [&tag](const std::string&, std::istream& input_stream) {
-            const auto data_tag = commonItems::singleString(input_stream).getString();
-            if (tag.empty())
-            {
-               tag = data_tag;
-            }
-         });
-         data_parser.registerKeyword("name", [&name](const std::string&, std::istream& input_stream) {
-            name = commonItems::singleString(input_stream).getString();
-         });
-         data_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-         data_parser.parseStream(input_stream);
+      // The rite's own name, doctrines and tenets, written as a faith's are.
+      rite_parser.registerKeyword("data", [&data, &rite_id](const std::string&, std::istream& input_stream) {
+         data = std::make_unique<Faith>(input_stream, std::stoll(rite_id));
       });
       rite_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
       rite_parser.parseStream(input_stream);
+      if (data)
+      {
+         if (tag.empty())
+         {
+            tag = data->GetTag();
+         }
+         name = data->GetCustomName();
+      }
       // CK3's own rites have their names in its localisation; only a campaign's own needs its name kept.
       const auto id = std::stoll(rite_id);
-      rites_.emplace(id, std::make_shared<Faith>(id, tag, source == "historical" ? "" : name, faith_id));
+      const auto rite = std::make_shared<Faith>(id, tag, source == "historical" ? "" : name, faith_id);
+      if (data)
+      {
+         rite->TakeRiteData(*data);
+      }
+      rites_.emplace(id, rite);
    };
    commonItems::parser database_parser;
    database_parser.registerKeyword("database", [&parse_rite](const std::string&, std::istream& input_stream) {

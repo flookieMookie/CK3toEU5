@@ -796,7 +796,7 @@ void eu5::EU5World::AssignPopulationFaithAndCulture(Country& country,
    }
    if (const auto religion = ChooseStateReligion(rulers_religion, weights.religion); religion.has_value())
    {
-      if (!definitions.IsLoaded() || definitions.HasReligion(*religion))
+      if (IsKnownReligion(*religion, context))
       {
          country.SetReligion(*religion);
          // A country without people has nobody to differ from.
@@ -1606,6 +1606,150 @@ void eu5::EU5World::AssignFlags(const ck3::CK3World& ck3_world)
 
 std::optional<std::string> eu5::EU5World::MapFaith(const ck3::Faith& faith, const Context& context)
 {
+   if (auto custom = CustomReligionFor(faith, context); custom.has_value())
+   {
+      return custom;
+   }
+   return MapToExistingReligion(faith, context);
+}
+
+namespace
+{
+// A CK3 tag as an EU5 key: lower case letters, digits and underscores.
+std::string ReligionKeyFrom(const std::string& text)
+{
+   std::string key;
+   for (const char character: text)
+   {
+      const auto lower = static_cast<char>(std::tolower(static_cast<unsigned char>(character)));
+      key += (std::isalnum(static_cast<unsigned char>(lower)) != 0 && static_cast<unsigned char>(lower) < 128) ? lower
+                                                                                                               : '_';
+   }
+   return key;
+}
+}  // namespace
+
+std::optional<std::string> eu5::EU5World::CustomReligionFor(const ck3::Faith& faith, const Context& context)
+{
+   const auto& mapper = context.mappers.GetReligionMapper();
+   const auto parent = faith.GetParentFaith();
+   // A rite is its faith's: the Roman and Mozarabic rites stay Catholic, and the Iconoclast rite of
+   // the Iconoclast faith is Iconoclast.
+   const ck3::Faith& owner = parent ? *parent : faith;
+
+   // A faith EU5 has no religion for: a heresy religion_map marks own_religion, or any faith the
+   // campaign made that it does not map - a reformed faith, a rite grown into a faith of its own.
+   const bool marked = mapper.IsOwnReligion(owner.GetTag());
+   if (!marked && (!owner.IsCampaignMade() || std::ranges::any_of(FaithTagsToTry(owner), [&mapper](const auto& tag) {
+          return mapper.GetEU5Religion(tag).has_value();
+       })))
+   {
+      return std::nullopt;
+   }
+   if (const auto known = custom_religion_of_faith_.find(&owner); known != custom_religion_of_faith_.end())
+   {
+      return known->second.empty() ? std::nullopt : std::optional(known->second);
+   }
+
+   // The religion it grew from: the one religion_map names for it, or else what its own rites are in
+   // EU5, its main rite first, or failing those its relatives'.
+   const auto& definitions = context.game_definitions;
+   std::optional<std::string> base = marked ? mapper.GetEU5Religion(owner.GetTag()) : std::nullopt;
+   for (const auto& rite: owner.GetRites())
+   {
+      for (const auto& tag: rite && !base.has_value() ? FaithTagsToTry(*rite) : std::vector<std::string>{})
+      {
+         if (const auto mapped = mapper.GetEU5Religion(tag); mapped.has_value() && definitions.HasReligion(*mapped))
+         {
+            base = mapped;
+            break;
+         }
+      }
+   }
+   if (!base.has_value())
+   {
+      base = MapToExistingReligion(owner, context);
+   }
+
+   // EU5's Islam, Hinduism and Jainism hold their sects as schools within the religion, which a new
+   // religion could not offer: those keep the religion, and take a school.
+   const auto base_block = base.has_value() ? definitions.GetReligionBlock(*base) : std::string();
+   if (!base.has_value() || base_block.empty() || definitions.ReligionHasSchools(*base))
+   {
+      custom_religion_of_faith_.emplace(&owner, "");
+      return std::nullopt;
+   }
+
+   CustomReligion religion;
+   const auto stem = "ck3_" + ReligionKeyFrom(owner.GetTag().empty() ? owner.GetCustomName() : owner.GetTag());
+   religion.key = stem;
+   for (int suffix = 2; custom_religions_.contains(religion.key) || definitions.HasReligion(religion.key); ++suffix)
+   {
+      religion.key = stem + "_" + std::to_string(suffix);
+   }
+   religion.base = *base;
+   religion.base_block = base_block;
+   religion.ck3_tag = owner.GetTag();
+   religion.name = owner.GetCustomName();
+   religion.adjective = owner.GetCustomAdjective();
+   religion.description = owner.GetDescription();
+
+   // CK3 1.20 keeps much of a faith in its rites: its colour, and its tenets, with whether each is
+   // held, permitted, merely known or prohibited. The faith's own word first, then its main rite's.
+   std::vector<const ck3::Faith*> sources = {&owner};
+   if (!owner.GetRites().empty() && owner.GetRites().front())
+   {
+      sources.push_back(owner.GetRites().front().get());
+   }
+   for (const auto* source: sources)
+   {
+      if (const auto& color = source->GetColor(); color.has_value() && !religion.color.has_value())
+      {
+         religion.color = color->getRgbComponents();
+      }
+      for (const auto& doctrine: source->GetDoctrines())
+      {
+         if (religion.pluralism.empty() && doctrine.starts_with("doctrine_pluralism_"))
+         {
+            religion.pluralism = doctrine.substr(std::string("doctrine_pluralism_").size());
+         }
+      }
+      // Dulia, the veneration of saints, or hyperdulia, the greater veneration of one.
+      for (const auto* tenet: {"tenet_dulia", "tenet_hyperdulia"})
+      {
+         if (const auto status = source->GetTenetStatus(tenet); status.has_value())
+         {
+            const bool permitted = *status == "core" || *status == "permitted";
+            religion.venerates_saints = religion.venerates_saints.value_or(false) || permitted;
+         }
+      }
+      if (religion.venerates_saints.has_value())
+      {
+         break;
+      }
+   }
+
+   // Its base may have come from a relative, but the faith has a religion of its own, not theirs.
+   faiths_by_relative_.erase(owner.GetCustomName().empty() ? owner.GetTag() : owner.GetCustomName());
+   custom_religions_.emplace(religion.key, religion);
+   custom_religion_of_faith_.emplace(&owner, religion.key);
+   return religion.key;
+}
+
+bool eu5::EU5World::IsKnownReligion(const std::string& religion, const Context& context) const
+{
+   return !context.game_definitions.IsLoaded() || context.game_definitions.HasReligion(religion) ||
+          custom_religions_.contains(religion);
+}
+
+std::string eu5::EU5World::BaseReligionOf(const std::string& religion) const
+{
+   const auto custom = custom_religions_.find(religion);
+   return custom == custom_religions_.end() ? religion : custom->second.base;
+}
+
+std::optional<std::string> eu5::EU5World::MapToExistingReligion(const ck3::Faith& faith, const Context& context)
+{
    const auto& mapper = context.mappers.GetReligionMapper();
    const auto defined = [&context](const std::optional<std::string>& religion) {
       return religion.has_value() &&
@@ -1809,6 +1953,17 @@ void eu5::EU5World::LogTagReport() const
 
 void eu5::EU5World::LogFaithAndCultureReport() const
 {
+   if (!custom_religions_.empty())
+   {
+      std::string names;
+      for (const auto& [key, religion]: custom_religions_)
+      {
+         names += (names.empty() ? "" : ", ") + (religion.name.empty() ? religion.ck3_tag : religion.name) + " (from " +
+                  religion.base + ")";
+      }
+      Log(LogLevel::Info) << "   " << custom_religions_.size()
+                          << " CK3 faiths EU5 has no religion for become religions of their own: " << names;
+   }
    if (capitals_moved_ + capitals_left_to_eu5_ > 0)
    {
       Log(LogLevel::Info) << "   " << capitals_moved_

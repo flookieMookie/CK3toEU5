@@ -1,7 +1,10 @@
 #ifndef CK3_FAITH_H
 #define CK3_FAITH_H
+#include <map>
 #include <memory>
+#include <optional>
 #include <set>
+#include <string>
 #include <vector>
 
 #include "Color.h"
@@ -36,6 +39,13 @@ class Faith: commonItems::parser  // NOLINT : issues with error handling in pars
    [[nodiscard]] const auto& GetIconPath() const { return icon_path_; }
    [[nodiscard]] const auto& GetFaithType() const { return faith_type_; }
    [[nodiscard]] const auto& IsReformed() const { return is_reformed_; }
+   [[nodiscard]] const auto& GetColor() const { return color_; }
+   // Where a faith stands on a tenet: core, permitted, known or prohibited, as CK3 1.20 records it for
+   // each rite. A tenet a faith simply holds, as before 1.20, is core; one it never heard of, nothing.
+   [[nodiscard]] std::optional<std::string> GetTenetStatus(const std::string& tenet) const;
+   // Made during the campaign - a reformation, a heresy, a rite grown into a faith - rather than one
+   // CK3 starts with. CK3 1.20 marks its own historical=yes; before, only a campaign's carried a name.
+   [[nodiscard]] bool IsCampaignMade() const { return historical_.has_value() ? !*historical_ : !custom_name_.empty(); }
    // For a rite, the faith it belongs to; nothing for a faith.
    [[nodiscard]] std::shared_ptr<Faith> GetParentFaith() const;
    // For a faith, its rites, its main one first.
@@ -46,12 +56,16 @@ class Faith: commonItems::parser  // NOLINT : issues with error handling in pars
    void LinkReligion(const std::map<long long, std::shared_ptr<Religion>>& religion_map);
    // A rite takes its religion from its faith, and is listed among the faith's rites.
    void LinkParentFaith(const std::map<long long, std::shared_ptr<Faith>>& faiths, const std::shared_ptr<Faith>& self);
+   // A rite's doctrines, tenets and colour, which CK3 1.20 keeps in the rite's data block.
+   void TakeRiteData(const Faith& data);
 
   private:
    void ParseFaith(std::istream& input_stream);
    void ParseDoctrine(std::istream& input_stream);
 
    bool is_reformed_ = true;
+   std::optional<bool> historical_;
+   std::optional<commonItems::Color> color_;
 
    long long faith_id_ = -1;
    long long main_rite_id_ = -1;
@@ -63,6 +77,7 @@ class Faith: commonItems::parser  // NOLINT : issues with error handling in pars
    std::string description_;
    std::set<std::string> doctrines_;
    std::set<std::string> tenets_;
+   std::map<std::string, std::string> tenet_statuses_;
 
    // The head of faith is a TITLE (e.g. k_papal_state, d_sunni), not a character.
    std::optional<IdPointerPair<Title>> religious_head_;

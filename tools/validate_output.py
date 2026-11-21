@@ -120,5 +120,35 @@ for blk in re.finditer(r'^\t(ck3_\w+) = \{(.*?)^\t\}',out,re.M|re.S):
             if ex in traits: bad(blk.group(1),t,'excludes',ex)
 print(n,'ruler traits checked')
 
+# religions: every one the start files name is EU5's or the mod's own, and the mod's have a name in
+# every language, an icon, and opinions only of religions that exist.
+def religion_keys(paths):
+    keys=set()
+    for path in paths:
+        keys.update(re.findall(r'^([a-z_0-9]+)\s*=\s*\{',nocomment(read(path)),re.M))
+    return keys
+eu5_religions=religion_keys(glob.glob(V+'/in_game/common/religions/*.txt'))
+mod_religion_files=[p for p in files if '/in_game/common/religions/' in p]
+mod_religions=religion_keys(mod_religion_files)
+known=eu5_religions|mod_religions
+for p,t in files.items():
+    if '/setup/'+START+'/' in p:
+        for ref in set(re.findall(r'\breligion\s*=\s*(?:religion:)?([a-z_0-9]+)',nocomment(t))):
+            if ref not in known: bad('undefined religion',ref,'in',os.path.basename(p))
+    if '/in_game/setup/countries/' in p:
+        for ref in set(re.findall(r'\breligion_definition\s*=\s*([a-z_0-9]+)',nocomment(t))):
+            if ref not in known: bad('undefined religion',ref,'in',os.path.basename(p))
+for p in mod_religion_files:
+    for block in re.finditer(r'\bopinions\s*=\s*\{([^}]*)\}',nocomment(files[p])):
+        for ref in re.findall(r'([a-z_0-9]+)\s*=',block.group(1)):
+            if ref not in known: bad('opinion of an undefined religion',ref)
+for key in mod_religions:
+    if key in eu5_religions: bad('religion defined again',key)
+    if not os.path.isfile(mod+'/main_menu/gfx/interface/icons/religion/'+key+'.dds'): bad('religion without an icon',key)
+    for lang,keys in sorted(loc.items()):
+        missing=[k for k in (key,key+'_ADJ',key+'_desc') if k not in keys]
+        if missing: bad(lang,'religion without names',missing)
+print(len(mod_religions),'religions of the mod\'s own')
+
 print('PROBLEMS:',problems)
 sys.exit(1 if problems else 0)

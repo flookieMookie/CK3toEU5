@@ -18,6 +18,7 @@ struct ReligionLink
    std::optional<std::string> eu5_religion;
    std::vector<std::string> ck3_faiths;
    std::optional<std::string> school;
+   bool own_religion = false;
 };
 
 ReligionLink ParseLink(std::istream& input_stream)
@@ -32,6 +33,9 @@ ReligionLink ParseLink(std::istream& input_stream)
    });
    link_parser.registerKeyword("school", [&link](std::istream& input_stream) {
       link.school = commonItems::getString(input_stream);
+   });
+   link_parser.registerKeyword("own_religion", [&link](std::istream& input_stream) {
+      link.own_religion = commonItems::getString(input_stream) == "yes";
    });
    link_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
    link_parser.parseStream(input_stream);
@@ -71,6 +75,10 @@ void mappers::ReligionMapper::ParseMappings(std::istream& input_stream)
          if (link.school.has_value())
          {
             ck3_faith_to_school_.insert_or_assign(ck3_faith, *link.school);
+         }
+         if (link.own_religion)
+         {
+            own_religion_faiths_.insert(ck3_faith);
          }
       }
    });

@@ -34,7 +34,8 @@ class Output  // class with the structure of the output mod
        const commonItems::ModFilesystem& ck3_files,
        const commonItems::LocalizationDatabase& ck3_culture_names,
        const commonItems::LocalizationDatabase& ck3_dynasty_names,
-       const commonItems::LocalizationDatabase& ck3_nicknames);
+       const commonItems::LocalizationDatabase& ck3_nicknames,
+       const commonItems::LocalizationDatabase& ck3_religion_names);
 
    ~Output() = default;
 

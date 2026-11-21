@@ -102,4 +102,42 @@ TEST(CK3WorldFaithTests, MissingReligiousHeadCanBeLoaded)  // NOLINT : clang-tid
    ASSERT_FALSE(faith.GetReligionHead().has_value());
 }
 
+TEST(CK3WorldFaithTests, TenetsHaveAStanding)  // NOLINT : clang-tidy doens't like gtest
+{
+   std::stringstream input;
+   input << "tag=\"roman_rite\"\n";
+   input << "tenets={ { tenet=\"tenet_dulia\" status=permitted } { tenet=\"tenet_gnosticism\" status=prohibited } }\n";
+   input << "tenet=\"tenet_communion\"\n";
+   input << "doctrine=\"tenet_armed_pilgrimages\"\n";  // as CK3 wrote a tenet before 1.20
+   const Faith faith(input, 0);
+
+   EXPECT_EQ("permitted", faith.GetTenetStatus("tenet_dulia"));
+   EXPECT_EQ("prohibited", faith.GetTenetStatus("tenet_gnosticism"));
+   EXPECT_EQ("core", faith.GetTenetStatus("tenet_communion"));
+   EXPECT_EQ("core", faith.GetTenetStatus("tenet_armed_pilgrimages"));
+   EXPECT_FALSE(faith.GetTenetStatus("tenet_hyperdulia").has_value());
+}
+
+TEST(CK3WorldFaithTests, ACampaignsOwnFaithIsToldFromCK3s)  // NOLINT : clang-tidy doens't like gtest
+{
+   std::stringstream historical;
+   historical << "tag=\"iconoclast\" historical=yes name=\"Iconoclasm\"";
+   EXPECT_FALSE(Faith(historical, 23).IsCampaignMade());
+
+   std::stringstream campaign;
+   campaign << "tag=\"joachimite\" historical=no name=\"Joachimism\" color=rgb { 10 20 30 }";
+   const Faith joachimism(campaign, 22);
+   EXPECT_TRUE(joachimism.IsCampaignMade());
+   ASSERT_TRUE(joachimism.GetColor().has_value());
+   EXPECT_EQ((std::array{10, 20, 30}), joachimism.GetColor()->getRgbComponents());
+
+   // Before CK3 1.20 only a campaign's own faiths carried a name.
+   std::stringstream old_historical;
+   old_historical << "tag=\"insular_celtic\"";
+   EXPECT_FALSE(Faith(old_historical, 3).IsCampaignMade());
+   std::stringstream old_campaign;
+   old_campaign << "tag=\"faith_1234\" name=\"Ancient Ways\"";
+   EXPECT_TRUE(Faith(old_campaign, 4).IsCampaignMade());
+}
+
 }  // namespace ck3

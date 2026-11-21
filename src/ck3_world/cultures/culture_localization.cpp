@@ -109,6 +109,14 @@ commonItems::LocalizationDatabase ck3::LoadDynastyLocalization(const std::filesy
    return LoadCK3Localization(ck3_directory, "dynasties", "dynasty_names", "dynasty", mods, "dynast");
 }
 
+commonItems::LocalizationDatabase ck3::LoadReligionLocalization(const std::filesystem::path& ck3_directory,
+    const std::vector<Mod>& mods)
+{
+   // No stem: the folder holds a file for each family of faiths, religion_christianity_l_english.yml
+   // and the rest, and rites_l_english.yml besides, all of them wanted.
+   return LoadCK3Localization(ck3_directory, "religion", "", "faith", mods, "relig");
+}
+
 commonItems::LocalizationDatabase ck3::LoadNicknameLocalization(const std::filesystem::path& ck3_directory,
     const std::vector<Mod>& mods)
 {

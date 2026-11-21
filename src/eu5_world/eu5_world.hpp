@@ -3,6 +3,7 @@
 
 #include <Date.h>
 
+#include <array>
 #include <cstddef>
 #include <map>
 #include <memory>
@@ -69,6 +70,22 @@ struct RealmSummary
 };
 
 // A CK3 vassal relationship, written out as an EU5 subject.
+// A CK3 faith EU5 has no religion for - one the campaign made, or a heresy EU5 lacks - written as an
+// EU5 religion of its own, modelled on the one it is nearest to.
+struct CustomReligion
+{
+   std::string key;
+   std::string base;        // the EU5 religion it grew from
+   std::string base_block;  // that religion's own definition, which this one's is made from
+   std::string ck3_tag;     // for CK3's own name for it, in every language it has one
+   std::string name;        // as the save has it, in the language the game was played in
+   std::string adjective;
+   std::string description;
+   std::optional<std::array<int, 3>> color;
+   std::string pluralism;                 // pluralistic, righteous or fundamentalist, from its doctrine
+   std::optional<bool> venerates_saints;  // whether CK3 permits its saints; nothing if it never says
+};
+
 struct Dependency
 {
    std::string liege_tag;
@@ -163,6 +180,9 @@ class EU5World
    [[nodiscard]] const auto& GetLocationReligions() const { return location_religions_; }
    [[nodiscard]] const auto& GetLocationCultures() const { return location_cultures_; }
    [[nodiscard]] const auto& GetCultureResolver() const { return culture_resolver_; }
+   [[nodiscard]] const auto& GetCustomReligions() const { return custom_religions_; }
+   // The EU5 religion a religion of the conversion's own grew from; any other religion is its own base.
+   [[nodiscard]] std::string BaseReligionOf(const std::string& religion) const;
    [[nodiscard]] const auto& GetDependencies() const { return dependencies_; }
    // Every EU5 location any converted country holds.
    [[nodiscard]] std::set<std::string> GetConvertedLocations() const;
@@ -259,6 +279,11 @@ class EU5World
    // The EU5 religion for a CK3 faith, falling back to its nearest mapped relative for the faiths a
    // campaign creates and the few religion_map misses.
    [[nodiscard]] std::optional<std::string> MapFaith(const ck3::Faith& faith, const Context& context);
+   // The EU5 religion EU5 itself has for a faith: by name, by its faith and rites, or by a relative's.
+   [[nodiscard]] std::optional<std::string> MapToExistingReligion(const ck3::Faith& faith, const Context& context);
+   // The religion of the conversion's own a faith gets, if it is one that needs one.
+   [[nodiscard]] std::optional<std::string> CustomReligionFor(const ck3::Faith& faith, const Context& context);
+   [[nodiscard]] bool IsKnownReligion(const std::string& religion, const Context& context) const;
    void ClaimLocation(Country& country,
        const std::string& location,
        const CountyData& county_data,
@@ -311,6 +336,8 @@ class EU5World
    std::size_t realms_without_tag_ = 0;
    std::size_t counties_without_baronies_ = 0;
    std::size_t landless_counties_ = 0;
+   std::map<std::string, CustomReligion> custom_religions_;
+   std::map<const ck3::Faith*, std::string> custom_religion_of_faith_;  // empty: the faith needs none
    std::size_t religions_replaced_ = 0;
    std::size_t capitals_moved_ = 0;
    std::size_t capitals_left_to_eu5_ = 0;

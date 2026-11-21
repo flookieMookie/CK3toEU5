@@ -13,7 +13,7 @@ namespace out
 {
 
 // Writes one language's localisation for everything the conversion names: countries and their
-// adjectives, rulers and their families, their dynasties, and the cultures it generates. Without it
+// adjectives, rulers and their families, their dynasties, and the cultures and religions it adds. Without it
 // EU5 shows each as its raw key.
 //
 // Country and character names come from the save, so they are in whatever language CK3 was played
@@ -28,6 +28,7 @@ class CountryNamesFile: public OutputFile
        const commonItems::LocalizationDatabase& ck3_culture_names,
        const commonItems::LocalizationDatabase& ck3_dynasty_names,
        const commonItems::LocalizationDatabase& ck3_nicknames,
+       const commonItems::LocalizationDatabase& ck3_religion_names,
        std::string language);
 
    void Create(const std::filesystem::path& folder_path) override;
@@ -37,6 +38,7 @@ class CountryNamesFile: public OutputFile
    const commonItems::LocalizationDatabase& ck3_culture_names_;
    const commonItems::LocalizationDatabase& ck3_dynasty_names_;
    const commonItems::LocalizationDatabase& ck3_nicknames_;
+   const commonItems::LocalizationDatabase& ck3_religion_names_;
    std::string language_;
 };
 

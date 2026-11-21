@@ -14,6 +14,7 @@
 #include "src/ck3_world/realms/realm.hpp"
 #include "src/ck3_world/titles/title.hpp"
 #include "src/eu5_world/eu5_country.hpp"
+#include "src/output/out_file_classes/setup/religions_file.hpp"
 
 namespace
 {
@@ -97,12 +98,14 @@ CountryNamesFile::CountryNamesFile(const std::string& name,
     const commonItems::LocalizationDatabase& ck3_culture_names,
     const commonItems::LocalizationDatabase& ck3_dynasty_names,
     const commonItems::LocalizationDatabase& ck3_nicknames,
+    const commonItems::LocalizationDatabase& ck3_religion_names,
     std::string language):
     OutputFile(name, file_writer),
     eu5_world_(eu5_world),
     ck3_culture_names_(ck3_culture_names),
     ck3_dynasty_names_(ck3_dynasty_names),
     ck3_nicknames_(ck3_nicknames),
+    ck3_religion_names_(ck3_religion_names),
     language_(std::move(language))
 {
 }
@@ -198,8 +201,16 @@ void CountryNamesFile::Create(const std::filesystem::path& folder_path)
       WriteEntry(output, key, eu5::CultureDisplayName(key, definition, ck3_culture_names_, language_));
    }
 
-   Log(LogLevel::Info) << "\t<> Wrote " << written << " country names and " << cultures.size() << " culture names in "
-                       << language_ << ".";
+   for (const auto& [key, religion]: eu5_world_.GetCustomReligions())
+   {
+      const auto texts = CustomReligionTexts(religion, ck3_religion_names_, language_);
+      WriteEntry(output, key, texts.name);
+      WriteEntry(output, key + "_ADJ", texts.adjective);
+      WriteEntry(output, key + "_desc", texts.description);
+   }
+
+   Log(LogLevel::Info) << "\t<> Wrote " << written << " country names, " << cultures.size() << " culture names and "
+                       << eu5_world_.GetCustomReligions().size() << " religion names in " << language_ << ".";
    UseFileWriter().CreateEmptyAndWrite(folder_path / GetName(), output.str());
 }
 

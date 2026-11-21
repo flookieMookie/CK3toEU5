@@ -4,6 +4,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -31,6 +32,33 @@ ck3::Faith::Faith(const long long rite_id, std::string tag, std::string custom_n
     custom_name_(std::move(custom_name)),
     parent_faith_(IdPointerPair<Faith>(parent_faith_id))
 {
+}
+
+std::optional<std::string> ck3::Faith::GetTenetStatus(const std::string& tenet) const
+{
+   if (const auto status = tenet_statuses_.find(tenet); status != tenet_statuses_.end())
+   {
+      return status->second;
+   }
+   if (tenets_.contains(tenet))
+   {
+      return "core";
+   }
+   return std::nullopt;
+}
+
+void ck3::Faith::TakeRiteData(const Faith& data)
+{
+   doctrines_ = data.doctrines_;
+   tenets_ = data.tenets_;
+   tenet_statuses_ = data.tenet_statuses_;
+   color_ = data.color_;
+   is_reformed_ = data.is_reformed_;
+   if (!custom_name_.empty())
+   {
+      custom_adjective_ = data.custom_adjective_;
+      description_ = data.description_;
+   }
 }
 
 std::shared_ptr<ck3::Faith> ck3::Faith::GetParentFaith() const
@@ -78,6 +106,37 @@ void ck3::Faith::ParseFaith(std::istream& input_stream)
    });
    registerKeyword("faith_type", [this](const std::string&, std::istream& input_stream) {
       faith_type_ = commonItems::singleString(input_stream).getString();
+   });
+   // CK3 1.20 names a faith's tenets on their own, and lists each with its standing.
+   registerKeyword("tenet", [this](const std::string&, std::istream& input_stream) {
+      tenets_.insert(commonItems::singleString(input_stream).getString());
+   });
+   registerKeyword("tenets", [this](const std::string&, std::istream& input_stream) {
+      for (const auto& blob: commonItems::blobList(input_stream).getBlobs())
+      {
+         auto blob_stream = std::stringstream("{" + blob + "}");
+         std::string tenet;
+         std::string status;
+         commonItems::parser tenet_parser;
+         tenet_parser.registerKeyword("tenet", [&tenet](const std::string&, std::istream& stream) {
+            tenet = commonItems::singleString(stream).getString();
+         });
+         tenet_parser.registerKeyword("status", [&status](const std::string&, std::istream& stream) {
+            status = commonItems::singleString(stream).getString();
+         });
+         tenet_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+         tenet_parser.parseStream(blob_stream);
+         if (!tenet.empty())
+         {
+            tenet_statuses_[tenet] = status;
+         }
+      }
+   });
+   registerKeyword("historical", [this](const std::string&, std::istream& input_stream) {
+      historical_ = commonItems::singleString(input_stream).getString() == "yes";
+   });
+   registerKeyword("color", [this](const std::string&, std::istream& input_stream) {
+      color_ = commonItems::Color::Factory().getColor(input_stream);
    });
    registerKeyword("main_rite", [this](const std::string&, std::istream& input_stream) {
       main_rite_id_ = commonItems::singleLlong(input_stream).getLlong();

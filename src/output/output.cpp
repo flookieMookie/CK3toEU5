@@ -22,6 +22,7 @@
 #include "out_file_classes/setup/dynasties_file.hpp"
 #include "out_file_classes/setup/international_organizations_file.hpp"
 #include "out_file_classes/setup/pops_file.hpp"
+#include "out_file_classes/setup/religions_file.hpp"
 #include "out_file_classes/setup/vanilla_start_file.hpp"
 #include "out_file_classes/setup/wars_file.hpp"
 #include "src/eu5_world/eu5_setup_folder.hpp"
@@ -57,7 +58,8 @@ Output::Output(std::string name,
     const commonItems::ModFilesystem& ck3_files,
     const commonItems::LocalizationDatabase& ck3_culture_names,
     const commonItems::LocalizationDatabase& ck3_dynasty_names,
-    const commonItems::LocalizationDatabase& ck3_nicknames):
+    const commonItems::LocalizationDatabase& ck3_nicknames,
+    const commonItems::LocalizationDatabase& ck3_religion_names):
     mod_name_(std::move(name)),
     converter_version_(std::move(converter_version)),
     output_path_(std::filesystem::path("output"))
@@ -240,6 +242,7 @@ Output::Output(std::string name,
           ck3_culture_names,
           ck3_dynasty_names,
           ck3_nicknames,
+          ck3_religion_names,
           language);
       language_folder->RegisterFileOrResource(std::move(names_file));
       localization_folder->RegisterSubfolder(std::move(language_folder));
@@ -262,6 +265,15 @@ Output::Output(std::string name,
    art_folder->RegisterFileOrResource(
        std::make_unique<CoatOfArmsTextures>("coat_of_arms_art", file_writer_, eu5_world, ck3_files, eu5_directory));
    gfx_folder->RegisterSubfolder(std::move(art_folder));
+   // The religions the conversion adds take their base's icon, under their own key.
+   auto interface_folder = std::make_unique<OutputFolder>("interface", folder_manager_);
+   auto icons_folder = std::make_unique<OutputFolder>("icons", folder_manager_);
+   auto religion_icons_folder = std::make_unique<OutputFolder>("religion", folder_manager_);
+   religion_icons_folder->RegisterFileOrResource(
+       std::make_unique<ReligionIcons>("religion_icons", file_writer_, eu5_world, eu5_directory));
+   icons_folder->RegisterSubfolder(std::move(religion_icons_folder));
+   interface_folder->RegisterSubfolder(std::move(icons_folder));
+   gfx_folder->RegisterSubfolder(std::move(interface_folder));
    main_menu_folder->RegisterSubfolder(std::move(gfx_folder));
 
    mod_folder->RegisterSubfolder(std::move(main_menu_folder));
@@ -289,6 +301,12 @@ Output::Output(std::string name,
    cultures_folder->RegisterFileOrResource(std::move(culture_definitions_file));
 
    in_game_common_folder->RegisterSubfolder(std::move(cultures_folder));
+
+   // And the religions it adds, for the CK3 faiths EU5 has none for, under in_game/common/religions.
+   auto religions_folder = std::make_unique<OutputFolder>("religions", folder_manager_);
+   religions_folder->RegisterFileOrResource(
+       std::make_unique<ReligionsFile>("00_converted_religions.txt", file_writer_, eu5_world));
+   in_game_common_folder->RegisterSubfolder(std::move(religions_folder));
    in_game_folder->RegisterSubfolder(std::move(in_game_common_folder));
    mod_folder->RegisterSubfolder(std::move(in_game_folder));
 

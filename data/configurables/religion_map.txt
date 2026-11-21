@@ -18,8 +18,14 @@ link = { eu5 = sanjiao ck3 = maitreya ck3 = pundarika ck3 = vinaya ck3 = zhengyi
 # CK3 1.20 divided faiths into rites, which is what counties and characters now belong to. Most rites
 # keep the name their faith had before (insular_celtic, zayidi), or add _rite to it (cathar_rite), and
 # the converter tries both. These are the ones that do neither.
-link = { eu5 = catholic ck3 = roman_rite ck3 = ambrosian_rite ck3 = beneventan_rite ck3 = carolingian_christianity ck3 = joachimite_rite ck3 = adoptionist_rite ck3 = adamites }
-link = { eu5 = orthodox ck3 = byzantine_rite ck3 = georgian_rite ck3 = slavic_rite ck3 = iconoclast_rite ck3 = messalian_rite }
+link = { eu5 = catholic ck3 = roman_rite ck3 = ambrosian_rite ck3 = beneventan_rite ck3 = carolingian_christianity }
+link = { eu5 = orthodox ck3 = byzantine_rite ck3 = georgian_rite ck3 = slavic_rite }
+# Faiths EU5 has no religion for. own_religion = yes makes each one an EU5 religion of its own,
+# modelled on the eu5 one; any faith a campaign makes gets one the same way without a line here. It
+# applies to faiths, not rites: CK3 1.20's Insular rite of the Catholic faith stays Catholic, as the
+# Roman and Mozarabic rites do, and only Insularism as a faith of its own, as it was before 1.20, is not.
+link = { eu5 = orthodox ck3 = iconoclast ck3 = messalian own_religion = yes }
+link = { eu5 = catholic ck3 = insular_celtic ck3 = joachimite ck3 = adoptionist ck3 = adamites own_religion = yes }
 link = { eu5 = miaphysite ck3 = miaphysitism ck3 = antiochian_rite ck3 = ethiopian_rite }
 link = { eu5 = hussite ck3 = hussite }
 #link = { eu5 = anglican ck3 = ??? } #Protestant
@@ -28,7 +34,7 @@ link = { eu5 = bosnian_church ck3 = bosnian_church }
 #link = { eu5 = calvinist ck3 = ??? } #Protestant
 link = { eu5 = catharism ck3 = cathar }
 link = { eu5 = catholic religious_head = k_papal_state }
-link = { eu5 = catholic ck3 = conversos ck3 = catholic ck3 = insular_celtic ck3 = mozarabic_church } # Fallback for old saves (pre 1.6.1.2)
+link = { eu5 = catholic ck3 = conversos ck3 = catholic ck3 = mozarabic_church } # Fallback for old saves (pre 1.6.1.2)
 #link = { eu5 = hussite ck3 = ??? }
 link = { eu5 = lollardy ck3 = lollard }
 #link = { eu5 = lutheran ck3 = ??? } #Protestant
@@ -285,7 +291,7 @@ link = { eu5 = judaism ck3 = rabbinism ck3 = haymanot ck3 = malabarism ck3 = kab
 link = { eu5 = samaritanism ck3 = samaritan } #But no Karaites? Really?
 
 ##Mandean
-link = { eu5 = mandeaism ck3 = mandeaism ck3 = sabianism }
+link = { eu5 = mandeaism ck3 = mandeaism ck3 = mandaean_faith ck3 = sabianism }
 
 ##Manichaeism
 link = { eu5 = manichaeism ck3 = manichean }

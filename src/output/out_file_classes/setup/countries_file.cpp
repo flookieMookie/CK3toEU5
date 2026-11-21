@@ -66,6 +66,7 @@ bool ShouldWrite(const eu5::Country& country)
 // group. A Catholic kingdom in France takes up France's; a Muslim one there takes up nobody's.
 std::vector<std::string> TemplatesFor(const eu5::Country& country,
     const std::string& government,
+    const std::optional<std::string>& religion_group,
     const eu5::VanillaCountry* capital_owner,
     const eu5::CountrySetup& setup)
 {
@@ -79,8 +80,7 @@ std::vector<std::string> TemplatesFor(const eu5::Country& country,
       return {};
    }
    const auto owner_religion = setup.ReligionOf(capital_owner->tag);
-   const auto group = setup.GroupOf(*country.GetReligion());
-   if (!owner_religion.has_value() || !group.has_value() || setup.GroupOf(*owner_religion) != group)
+   if (!owner_religion.has_value() || !religion_group.has_value() || setup.GroupOf(*owner_religion) != religion_group)
    {
       return {};
    }
@@ -575,16 +575,21 @@ void CountriesFile::Create(const std::filesystem::path& folder_path)
                capital_owner = owner->second;
             }
          }
+         // A religion the conversion adds is in its base's group: an Iconoclast country is Christian.
+         const auto& setup = vanilla_countries_.GetSetup();
+         const auto religion_group = country->GetReligion().has_value()
+                                         ? setup.GroupOf(eu5_world_.BaseReligionOf(*country->GetReligion()))
+                                         : std::nullopt;
          const auto templates = TemplatesFor(*country,
              eu5::GovernmentTypeFor(country->GetSourceRealm()->GetGovernment()),
+             religion_group,
              capital_owner,
-             vanilla_countries_.GetSetup());
+             setup);
          templated += templates.empty() ? 0 : 1;
-         const auto& setup = vanilla_countries_.GetSetup();
          WriteCountry(output,
              *country,
              templates,
-             country->GetReligion().has_value() ? setup.GroupOf(*country->GetReligion()) : std::nullopt,
+             religion_group,
              WriteDiscoveries(country->GetLocations(),
                  capital_owner == nullptr ? std::string() : capital_owner->block,
                  map_areas_),
