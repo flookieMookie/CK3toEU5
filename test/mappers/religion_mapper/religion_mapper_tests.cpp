@@ -70,4 +70,17 @@ TEST(MappersReligionMapperTests, CommentsAndTrailingTextAreIgnored)  // NOLINT :
    ASSERT_EQ("shinto", mapper.GetEU5Religion("shugendo"));
 }
 
+TEST(MappersReligionMapperTests, ALinkCanNameASchool)  // NOLINT : clang-tidy doens't like gtest
+{
+   std::stringstream input;
+   input << "link = { eu5 = sunni ck3 = hanafi school = hanafi_school }\n";
+   input << "link = { eu5 = sunni ck3 = sunni }\n";
+   const ReligionMapper mapper(input);
+
+   EXPECT_EQ("sunni", mapper.GetEU5Religion("hanafi"));
+   EXPECT_EQ("hanafi_school", mapper.GetSchool("hanafi"));
+   EXPECT_FALSE(mapper.GetSchool("sunni").has_value());
+   EXPECT_FALSE(mapper.GetSchool("nowhere").has_value());
+}
+
 }  // namespace mappers

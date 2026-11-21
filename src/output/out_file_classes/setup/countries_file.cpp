@@ -25,28 +25,10 @@ constexpr int kLocationsPerLine = 8;
 // What vanilla starts in. EU5 has a single start date, so there is no other age to choose.
 const std::string kCurrentAge = "age_1_traditions";
 
-// CK3's government types onto the ones EU5 accepts in a country's government block.
-std::string GovernmentFor(const std::string& ck3_government)
-{
-   if (ck3_government.starts_with("tribal"))
-   {
-      return "tribe";
-   }
-   if (ck3_government.starts_with("theocracy"))
-   {
-      return "theocracy";
-   }
-   if (ck3_government.starts_with("republic"))
-   {
-      return "republic";
-   }
-   // Feudal and clan both sit closest to a monarchy.
-   return "monarchy";
-}
-
 std::string ParliamentFor(const std::string& government)
 {
-   if (government == "tribe")
+   // A horde gathers its chiefs as a tribe does.
+   if (government == "tribe" || government == "steppe_horde")
    {
       return "assembly";
    }
@@ -119,7 +101,7 @@ void WriteGovernment(std::ostringstream& output,
     const date& conversion_date,
     const bool from_template)
 {
-   const auto government = GovernmentFor(country.GetSourceRealm()->GetGovernment());
+   const auto government = eu5::GovernmentTypeFor(country.GetSourceRealm()->GetGovernment());
    output << "\t\t\tgovernment = {\n";
    output << "\t\t\t\ttype = " << government << "\n";
    const auto& holder = country.GetSourceRealm()->GetHolder();
@@ -147,6 +129,12 @@ void WriteGovernment(std::ostringstream& output,
    {
       output << "\t\t\t\their = " << country.GetHeirId() << "\n";
    }
+   // The schools of law - Hanafi, Maliki and the rest - are only open to a country that leans to
+   // jurisprudence (in_game/common/religious_schools).
+   if (const auto& school = country.GetReligiousSchool(); school.has_value() && out::SchoolNeedsJurisprudence(*school))
+   {
+      output << "\t\t\t\tmysticism_vs_jurisprudence = 50\n";
+   }
    // How decentralised the realm was is CK3's to say; a template has the rest of what EU5 asks for.
    output << "\t\t\t\tcentralization_vs_decentralization = " << out::CentralizationFor(government, laws) << "\n";
    if (!from_template)
@@ -155,7 +143,8 @@ void WriteGovernment(std::ostringstream& output,
       // CK3 has no equivalent for most of them, so only the two its government type genuinely
       // speaks to are leaned; the rest sit neutral rather than inventing a position.
       output << "\t\t\t\tparliament = { parliament_type = " << ParliamentFor(government) << " }\n";
-      output << "\t\t\t\ttraditionalist_vs_innovative = " << (government == "tribe" ? -40 : -20) << "\n";
+      const bool tribal = government == "tribe" || government == "steppe_horde";
+      output << "\t\t\t\ttraditionalist_vs_innovative = " << (tribal ? -40 : -20) << "\n";
       for (const auto& axis: kNeutralSocietyAxes)
       {
          output << "\t\t\t\t" << axis << " = 0\n";
@@ -202,8 +191,15 @@ void WriteCountry(std::ostringstream& output,
       output << "\t\t\tinclude = \"" << name << "\"\n";
    }
    output << "\t\t\tcountry_rank = " << country.GetRank() << "\n";
+   // CK3's capital. Left out, EU5 picks one of its own - Burgundy's moved to Marseille.
+   if (const auto& capital = country.GetCapitalLocation(); capital.has_value())
+   {
+      output << "\t\t\tcapital = " << *capital << "\n";
+   }
    output << "\t\t\tstarting_technology_level = " << country.GetTechnologyLevel() << "\n";
-   if (const auto school = out::ReligiousSchoolFor(country.GetReligion()))
+   const auto school = country.GetReligiousSchool().has_value() ? country.GetReligiousSchool()
+                                                                : out::ReligiousSchoolFor(country.GetReligion());
+   if (school.has_value())
    {
       output << "\t\t\treligious_school = " << *school << "\n";
    }
@@ -343,6 +339,13 @@ int out::CentralizationFor(const std::string& government, const std::set<std::st
    return government == "tribe" ? 40 : -20;
 }
 
+bool out::SchoolNeedsJurisprudence(const std::string& school)
+{
+   static const std::set<std::string> kLawSchools =
+       {"hanafi_school", "hanbali_school", "maliki_school", "shafii_school", "zahiri_school", "jafari_school"};
+   return kLawSchools.contains(school);
+}
+
 std::optional<std::string> out::ReligiousSchoolFor(const std::optional<std::string>& religion)
 {
    static const std::map<std::string, std::string> kSchools = {{"sunni", "maturidi_school"},
@@ -358,8 +361,8 @@ std::optional<std::string> out::ReligiousSchoolFor(const std::optional<std::stri
 
 std::string out::HeirSelectionFor(const std::string& government, const std::set<std::string>& ck3_laws)
 {
-   // What EU5's own countries of each kind use.
-   if (government == "tribe")
+   // What EU5's own countries of each kind use: its hordes choose as its tribes do.
+   if (government == "tribe" || government == "steppe_horde")
    {
       return "tribal_oldest_male";
    }
@@ -573,7 +576,7 @@ void CountriesFile::Create(const std::filesystem::path& folder_path)
             }
          }
          const auto templates = TemplatesFor(*country,
-             GovernmentFor(country->GetSourceRealm()->GetGovernment()),
+             eu5::GovernmentTypeFor(country->GetSourceRealm()->GetGovernment()),
              capital_owner,
              vanilla_countries_.GetSetup());
          templated += templates.empty() ? 0 : 1;

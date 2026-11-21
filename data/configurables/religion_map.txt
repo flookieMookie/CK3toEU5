@@ -294,6 +294,13 @@ link = { eu5 = manichaeism ck3 = manichean }
 link = { eu5 = sunni ck3 = ashari school = ashari_school }
 link = { eu5 = sunni ck3 = muwalladi school = maliki_school }
 link = { eu5 = sunni ck3 = maturidi school = maturidi_school }
+link = { eu5 = sunni ck3 = mutazila school = mutazili_school } # a Sunni school of theology in EU5
+# CK3 1.20's Sunni rites are the schools of law EU5 has, and its early ones the Athari.
+link = { eu5 = sunni ck3 = hanafi school = hanafi_school }
+link = { eu5 = sunni ck3 = maliki school = maliki_school }
+link = { eu5 = sunni ck3 = shafii school = shafii_school }
+link = { eu5 = sunni ck3 = hanbali school = hanbali_school }
+link = { eu5 = sunni ck3 = sahabah ck3 = tabiun school = athari_school }
 
 link = { eu5 = shia ck3 = alevi school = alevism_school }
 link = { eu5 = shia ck3 = ismaili ck3 = hafizi school = ismaili_school } #Seveners
@@ -304,7 +311,6 @@ link = { eu5 = shia ck3 = ghulat school = alawi_school } #Alawites are a Ghulat 
 link = { eu5 = shia ck3 = alawite school = alawi_school }
 
 link = { eu5 = ibadi ck3 = ibadi school = ibadi_school }
-link = { eu5 = ibadi ck3 = mutazila school = mutazila_school }
 
 ##Tonal
 #Out of Scope

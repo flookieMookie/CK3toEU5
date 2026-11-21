@@ -427,6 +427,7 @@ eu5::EU5World::EU5World(const ck3::CK3World& ck3_world,
       {
          AddCounty(*country, *county, context);
       }
+      SettleCapital(*country, realm, context);
       AssignPopulationFaithAndCulture(*country, realm, rulers_religion, context);
 
       // Each vassal ruler becomes a country of its own, holding the land under its titles.
@@ -506,6 +507,35 @@ std::optional<std::string> eu5::EU5World::ResolveCapitalLocation(const ck3::Real
       return std::nullopt;
    }
    return locations.front();
+}
+
+void eu5::EU5World::SettleCapital(Country& country, const ck3::Realm& realm, const Context& context)
+{
+   const auto& capital = country.GetCapitalLocation();
+   const auto& owned = country.GetLocations();
+   if (!capital.has_value() || std::ranges::find(owned, *capital) != owned.end() || !realm.GetCapitalCounty())
+   {
+      return;
+   }
+   // Where two CK3 baronies share an EU5 location, a neighbour may have taken the capital's first. The
+   // capital is then the first place the country does hold in its CK3 capital county, and failing
+   // that EU5 chooses, as it would for a country that names none.
+   const auto& landed_titles = context.ck3_world.GetLandedTitles();
+   for (const auto& barony_key: BaronyKeysOf(*realm.GetCapitalCounty(), context.id_title_map, landed_titles))
+   {
+      for (const auto& location:
+          context.mappers.GetProvinceMapper().GetEU5Locations(ProvinceOfBarony(barony_key, landed_titles)))
+      {
+         if (std::ranges::find(owned, location) != owned.end())
+         {
+            country.SetCapitalLocation(location);
+            ++capitals_moved_;
+            return;
+         }
+      }
+   }
+   country.ClearCapitalLocation();
+   ++capitals_left_to_eu5_;
 }
 
 std::optional<eu5::EU5World::TagChoice> eu5::EU5World::ChooseTag(const ck3::Realm& realm,
@@ -783,6 +813,30 @@ void eu5::EU5World::AssignPopulationFaithAndCulture(Country& country,
          }
       }
    }
+   AssignReligiousSchool(country, realm, context);
+}
+
+void eu5::EU5World::AssignReligiousSchool(Country& country, const ck3::Realm& realm, const Context& context)
+{
+   // Its ruler's rite's school, where religion_map gives one of the country's own religion. Two of
+   // EU5's schools belong to a single culture, and stay with EU5's default for anyone else.
+   static const std::set<std::string> kOneCultureSchools = {"alevism_school", "alawi_school"};
+   const auto faith = realm.GetFaith();
+   if (!faith || !country.GetReligion().has_value())
+   {
+      return;
+   }
+   const auto& mapper = context.mappers.GetReligionMapper();
+   for (const auto& tag: FaithTagsToTry(*faith))
+   {
+      const auto school = mapper.GetSchool(tag);
+      if (school.has_value() && mapper.GetEU5Religion(tag) == country.GetReligion() &&
+          !kOneCultureSchools.contains(*school))
+      {
+         country.SetReligiousSchool(*school);
+         return;
+      }
+   }
 }
 
 void eu5::EU5World::AssignAlliances(const ck3::Relations& relations)
@@ -846,11 +900,13 @@ void eu5::EU5World::FitSubjectTypes(const GameDefinitions& game_definitions)
          dependency.subject_type = "samanta";
          ++samantas_;
       }
-      // A tributary must be a tribe (tributary.txt), unless the overlord is a steppe horde, which no
-      // converted country is. CK3 pays tribute from settled kingdoms too; EU5 would drop those on
-      // the first day, so they stay independent from the start.
-      if (dependency.subject_type == "tributary" &&
-          !subject->second->GetSourceRealm()->GetGovernment().starts_with("tribal"))
+      // A tributary must be a tribe or a horde, or pay a horde (tributary.txt). CK3 pays tribute from
+      // settled kingdoms to settled kingdoms too; EU5 would drop those on the first day, so they stay
+      // independent from the start. A Rus principality paying the nomads of the steppe stays theirs.
+      const auto subject_government = GovernmentTypeFor(subject->second->GetSourceRealm()->GetGovernment());
+      const auto liege_government = GovernmentTypeFor(liege->second->GetSourceRealm()->GetGovernment());
+      if (dependency.subject_type == "tributary" && subject_government != "tribe" &&
+          subject_government != "steppe_horde" && liege_government != "steppe_horde")
       {
          subject->second->SetLiegeTag("");
          ++tributaries_dropped_;
@@ -1753,6 +1809,12 @@ void eu5::EU5World::LogTagReport() const
 
 void eu5::EU5World::LogFaithAndCultureReport() const
 {
+   if (capitals_moved_ + capitals_left_to_eu5_ > 0)
+   {
+      Log(LogLevel::Info) << "   " << capitals_moved_
+                          << " capitals moved to a place of their own in the same CK3 county, which a neighbour"
+                          << " shared, and " << capitals_left_to_eu5_ << " left for EU5 to choose.";
+   }
    if (!faiths_by_relative_.empty())
    {
       Log(LogLevel::Info) << "   " << faiths_by_relative_.size()

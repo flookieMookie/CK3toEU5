@@ -169,4 +169,23 @@ TEST(EU5WorldCountryTests, EqualSharesGoToTheFirstByName)  // NOLINT : clang-tid
    EXPECT_EQ("hindu", ChooseStateReligion(std::nullopt, population));
 }
 
+TEST(EU5WorldCountryTests, EveryCK3GovernmentHasAnEU5One)  // NOLINT : clang-tidy doens't like gtest
+{
+   EXPECT_EQ("monarchy", GovernmentTypeFor("feudal_government"));
+   EXPECT_EQ("monarchy", GovernmentTypeFor("clan_government"));
+   EXPECT_EQ("monarchy", GovernmentTypeFor("mandala_government"));
+   EXPECT_EQ("monarchy", GovernmentTypeFor("administrative_government"));
+   EXPECT_EQ("tribe", GovernmentTypeFor("tribal_government"));
+   EXPECT_EQ("tribe", GovernmentTypeFor("herder_government"));
+   EXPECT_EQ("steppe_horde", GovernmentTypeFor("nomad_government"));
+   EXPECT_EQ("theocracy", GovernmentTypeFor("theocracy_government"));
+   // CK3 1.20 parted a bishop's realm from a theocracy.
+   EXPECT_EQ("theocracy", GovernmentTypeFor("ecclesiastical_government"));
+   EXPECT_EQ("theocracy", GovernmentTypeFor("holy_order_government"));
+   EXPECT_EQ("republic", GovernmentTypeFor("republic_government"));
+   EXPECT_EQ("republic", GovernmentTypeFor("merchant_government"));
+   // A government a mod adds is a monarchy until said otherwise.
+   EXPECT_EQ("monarchy", GovernmentTypeFor("some_mod_government"));
+}
+
 }  // namespace eu5

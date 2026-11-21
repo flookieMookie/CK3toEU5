@@ -214,6 +214,42 @@ bool Any(const std::string& /*name*/)
 }
 }  // namespace
 
+std::string eu5::GovernmentTypeFor(const std::string& ck3_government)
+{
+   // Tribes, and the herders and wanua chiefdoms that live like them.
+   for (const auto* tribal: {"tribal", "herder", "wanua"})
+   {
+      if (ck3_government.starts_with(tribal))
+      {
+         return "tribe";
+      }
+   }
+   // The nomads of the steppe are EU5's hordes.
+   if (ck3_government.starts_with("nomad"))
+   {
+      return "steppe_horde";
+   }
+   // Since CK3 1.20 a bishop's realm is ecclesiastical, apart from theocracies; holy orders that hold
+   // land are ruled by their clergy too.
+   for (const auto* clerical: {"theocracy", "ecclesiastical", "holy_order", "monastic_holy_order"})
+   {
+      if (ck3_government.starts_with(clerical))
+      {
+         return "theocracy";
+      }
+   }
+   for (const auto* republican: {"republic", "merchant"})
+   {
+      if (ck3_government.starts_with(republican))
+      {
+         return "republic";
+      }
+   }
+   // Feudal and clan realms, the administrative empires, the Chinese, Japanese and mandala courts:
+   // EU5 sees all of them as monarchies.
+   return "monarchy";
+}
+
 std::vector<std::string> eu5::FaithTagsToTry(const ck3::Faith& faith)
 {
    std::vector<std::string> tags;

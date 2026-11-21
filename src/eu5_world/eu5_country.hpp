@@ -52,6 +52,10 @@ namespace eu5
 // _faith where the old one did not - and then by its other rites, its main one first.
 [[nodiscard]] std::vector<std::string> FaithTagsToTry(const ck3::Faith& faith);
 
+// The EU5 government type - monarchy, republic, theocracy, tribe or steppe_horde - for a CK3
+// government such as feudal_government. CK3 has many more; each goes to the nearest of EU5's.
+[[nodiscard]] std::string GovernmentTypeFor(const std::string& ck3_government);
+
 // How many people a country holds of each religion, or of each culture.
 using PopulationShares = std::map<std::string, double>;
 
@@ -103,6 +107,8 @@ class Country
    [[nodiscard]] const auto& GetCapitalLocation() const { return capital_location_; }
    [[nodiscard]] const auto& GetLocations() const { return locations_; }
    [[nodiscard]] const auto& GetReligion() const { return religion_; }
+   // The school of its ruler's rite; nothing where EU5's default for the religion stands.
+   [[nodiscard]] const auto& GetReligiousSchool() const { return religious_school_; }
    [[nodiscard]] const auto& GetCulture() const { return culture_; }
    // True when EU5 has no definition for this tag and the converter must write one.
    [[nodiscard]] auto NeedsDefinition() const { return needs_definition_; }
@@ -133,7 +139,9 @@ class Country
    [[nodiscard]] std::string GetRulerNameKey() const;
 
    void SetCapitalLocation(std::string location) { capital_location_ = std::move(location); }
+   void ClearCapitalLocation() { capital_location_.reset(); }
    void SetReligion(std::string religion) { religion_ = std::move(religion); }
+   void SetReligiousSchool(std::string school) { religious_school_ = std::move(school); }
    void SetCulture(std::string culture) { culture_ = std::move(culture); }
    void SetNeedsDefinition(bool needs_definition) { needs_definition_ = needs_definition; }
    void SetTechnologyLevel(int level) { technology_level_ = level; }
@@ -150,6 +158,7 @@ class Country
 
    std::optional<std::string> capital_location_;
    std::optional<std::string> religion_;
+   std::optional<std::string> religious_school_;
    std::optional<std::string> culture_;
    bool needs_definition_ = false;
    std::string rank_ = "rank_county";

@@ -56,6 +56,8 @@ namespace out
 // converted countries leave neutral (Hanafi, Maliki and the other jurisprudence schools need
 // mysticism_vs_jurisprudence of 50). Empty for religions without schools.
 [[nodiscard]] std::optional<std::string> ReligiousSchoolFor(const std::optional<std::string>& religion);
+// Whether a school is one of law, which EU5 opens only to a country leaning to jurisprudence.
+[[nodiscard]] bool SchoolNeedsJurisprudence(const std::string& school);
 
 // Writes setup/start/10_countries.txt: which EU5 locations each country owns at the start date.
 class CountriesFile: public OutputFile

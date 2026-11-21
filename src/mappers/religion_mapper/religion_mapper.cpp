@@ -17,6 +17,7 @@ struct ReligionLink
 {
    std::optional<std::string> eu5_religion;
    std::vector<std::string> ck3_faiths;
+   std::optional<std::string> school;
 };
 
 ReligionLink ParseLink(std::istream& input_stream)
@@ -28,6 +29,9 @@ ReligionLink ParseLink(std::istream& input_stream)
    });
    link_parser.registerKeyword("ck3", [&link](std::istream& input_stream) {
       link.ck3_faiths.emplace_back(commonItems::getString(input_stream));
+   });
+   link_parser.registerKeyword("school", [&link](std::istream& input_stream) {
+      link.school = commonItems::getString(input_stream);
    });
    link_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
    link_parser.parseStream(input_stream);
@@ -64,11 +68,25 @@ void mappers::ReligionMapper::ParseMappings(std::istream& input_stream)
       for (const auto& ck3_faith: link.ck3_faiths)
       {
          ck3_faith_to_eu5_religion_.insert_or_assign(ck3_faith, *link.eu5_religion);
+         if (link.school.has_value())
+         {
+            ck3_faith_to_school_.insert_or_assign(ck3_faith, *link.school);
+         }
       }
    });
    parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
    parser.parseStream(input_stream);
    parser.clearRegisteredKeywords();
+}
+
+std::optional<std::string> mappers::ReligionMapper::GetSchool(const std::string& ck3_faith) const
+{
+   const auto mapping = ck3_faith_to_school_.find(ck3_faith);
+   if (mapping == ck3_faith_to_school_.end())
+   {
+      return std::nullopt;
+   }
+   return mapping->second;
 }
 
 std::optional<std::string> mappers::ReligionMapper::GetEU5Religion(const std::string& ck3_faith) const

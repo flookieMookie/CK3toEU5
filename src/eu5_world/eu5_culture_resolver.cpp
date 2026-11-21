@@ -139,6 +139,13 @@ bool eu5::CultureResolver::IsCompatible(const ck3::Culture& ck3_culture, const s
       return true;
    }
 
+   // A culture the campaign made - a hybrid, a divergence - is nobody's finer detail of an older one:
+   // it is the players' own, and goes on the map wherever CK3 has it.
+   if (!ck3_culture.GetTemplate().has_value())
+   {
+      return false;
+   }
+
    // EU5's culture is one CK3 has too - castilian, norman - and CK3 says this county is another, so
    // it is no finer detail of CK3's but a different culture: Andalusian land that stayed Andalusian
    // in the campaign is not Castilian because EU5's 1337 says so.

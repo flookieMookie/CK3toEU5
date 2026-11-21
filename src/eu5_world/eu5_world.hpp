@@ -264,6 +264,9 @@ class EU5World
        const CountyData& county_data,
        const Context& context);
    [[nodiscard]] PopulationWeights WeighPopulation(const Country& country, const Context& context) const;
+   void AssignReligiousSchool(Country& country, const ck3::Realm& realm, const Context& context);
+   // The capital, once the land is known: one of the country's own places in its CK3 capital county.
+   void SettleCapital(Country& country, const ck3::Realm& realm, const Context& context);
    void AssignPopulationFaithAndCulture(Country& country,
        const ck3::Realm& realm,
        const std::optional<std::string>& rulers_religion,
@@ -309,6 +312,8 @@ class EU5World
    std::size_t counties_without_baronies_ = 0;
    std::size_t landless_counties_ = 0;
    std::size_t religions_replaced_ = 0;
+   std::size_t capitals_moved_ = 0;
+   std::size_t capitals_left_to_eu5_ = 0;
    std::size_t cultures_replaced_ = 0;
    // Countries whose ruler and people differ, and which of the two the country followed.
    std::size_t minority_faith_rulers_ = 0;

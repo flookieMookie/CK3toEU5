@@ -23,12 +23,15 @@ class ReligionMapper
    explicit ReligionMapper(const std::filesystem::path& file_path);
 
    [[nodiscard]] std::optional<std::string> GetEU5Religion(const std::string& ck3_faith) const;
+   // The EU5 religious school a link gives a CK3 faith - Hanafi for CK3's Hanafi rite - if it names one.
+   [[nodiscard]] std::optional<std::string> GetSchool(const std::string& ck3_faith) const;
    [[nodiscard]] const auto& GetMappings() const { return ck3_faith_to_eu5_religion_; }
 
   private:
    void ParseMappings(std::istream& input_stream);
 
    std::map<std::string, std::string> ck3_faith_to_eu5_religion_;
+   std::map<std::string, std::string> ck3_faith_to_school_;
 };
 
 }  // namespace mappers
