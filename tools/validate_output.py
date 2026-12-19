@@ -179,7 +179,7 @@ if S+'27_armies.txt' in files:
         if n: print(n,'armies and levies in',key)
         # EU5 keeps footmen and archers from steppe hordes.
         no_hordes={k for p in glob.glob(V+'/in_game/common/unit_types/*.txt') if not p.endswith('readme.txt') for k,b in sections(read(p)) if re.search(r'\bcountry_potential\s*=\s*\{\s*(?:and\s*=\s*\{[^}]*)?government_type\s*!=\s*government_type:steppe_horde',b)}
-        armies=[(m.group(1),set(re.findall(r'(\w+)\s*=\s*\{\s*strength',block(text,m.start(2)+1)))) for m in re.finditer(r'\barmy\s*=\s*\{\s*country\s*=\s*(\w+)[^{}]*?\bsub_units\s*=\s*(\{)',text)]
+        armies+=[(m.group(1),set(re.findall(r'(\w+)\s*=\s*\{\s*strength',block(text,m.start(2)+1)))) for m in re.finditer(r'\barmy\s*=\s*\{\s*country\s*=\s*(\w+)[^{}]*?\bsub_units\s*=\s*(\{)',text)]
 templates=nocomment(read(V+'/in_game/map_data/location_templates.txt'))
 ownable={m.group(1) for m in re.finditer(r"^\s*([\w'-]+)\s*=\s*\{([^}]*)\}",templates,re.M) if 'raw_material' in m.group(2)}
 country_blocks={m.group(1):block(countries,m.end()) for m in re.finditer(r'^\s{1,2}([A-Z][A-Z0-9]{2})\s*=\s*\{',countries,re.M)}
