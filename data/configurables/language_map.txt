@@ -2,6 +2,8 @@
 # Usage:
 # link = { eu5 = eu5language ck3 = ck3language [optional] name_list = name_list_ck3 }
 # multiple ck3 entries are allowed, multiple eu5 are not.
+# A link with name lists is for the cultures with one of them, and comes before the link for the language alone.
+# A language EU5 has only dialects of (german_language) becomes its default one, or that of the culture's relatives.
 
 ##Alaska
 #Out of scope
@@ -9,11 +11,13 @@
 ##Anatolia
 #link = { eu5 = turkish_language ck3 = ??? }
 #link = { eu5 = turkish_dialect ck3 = ??? }
-#link = { eu5 = turkmen_dialect ck3 = ??? }
+link = { eu5 = turkmen_dialect ck3 = language_turkic name_list = name_list_turkish }
 #link = { eu5 = azeri_dialect ck3 = ??? }
 
 ##Arabia
 link = { eu5 = arabic_language ck3 = language_arabic }
+link = { eu5 = egyptian_dialect ck3 = language_arabic name_list = name_list_egyptian }
+link = { eu5 = maghrebi_dialect ck3 = language_arabic name_list = name_list_maghrebi }
 #link = { eu5 = maghrebi_dialect ck3 = ??? }
 #link = { eu5 = egyptian_dialect ck3 = ??? }
 #link = { eu5 = iraqi_dialect ck3 = ??? }
@@ -32,6 +36,7 @@ link = { eu5 = arabic_language ck3 = language_arabic }
 
 ##Balkans
 link = { eu5 = greek_language ck3 = language_greek }
+link = { eu5 = greek_language ck3 = language_ancient_greek }
 
 link = { eu5 = serbo_croatian_language ck3 = language_south_slavic }
 #link = { eu5 = serbian_dialect ck3 = ??? }
@@ -117,7 +122,7 @@ link = { eu5 = tamil_language ck3 = language_tamil }
 link = { eu5 = kannada_language ck3 = language_kannada }
 #link = { eu5 = hindustani_language ck3 = ??? }
 #link = { eu5 = bihari_language ck3 = ??? }
-link = { eu5 = bengali_language ck3 = language_magadhan name_list = name_list_bengali }
+link = { eu5 = bengali_language ck3 = language_magadhan }
 link = { eu5 = kamarupi_language ck3 = language_magadhan name_list = name_list_assamese }
 link = { eu5 = marathi_language ck3 = language_marathi }
 link = { eu5 = sinhala_language ck3 = language_sinhalese }
@@ -156,7 +161,7 @@ link = { eu5 = swahili_language ck3 = language_sabaki }
 #Out of scope
 
 ##Egypt
-#link = { eu5 = coptic_language ck3 = ??? }
+link = { eu5 = coptic_language ck3 = language_egyptian }
 
 ##France
 link = { eu5 = french_language ck3 = language_french }
@@ -165,7 +170,7 @@ link = { eu5 = french_language ck3 = language_french }
 #link = { eu5 = angevin_dialect ck3 = ??? }
 #link = { eu5 = francique_dialect ck3 = ??? }
 #link = { eu5 = poitevin_dialect ck3 = ??? }
-#link = { eu5 = arpitan_dialect ck3 = ??? }
+link = { eu5 = arpitan_dialect ck3 = language_arpitan }
 
 link = { eu5 = occitan_language ck3 = language_occitano_romance }
 #link = { eu5 = occitan_dialect ck3 = ??? }
@@ -173,15 +178,16 @@ link = { eu5 = occitan_language ck3 = language_occitano_romance }
 #link = { eu5 = catalan_dialect ck3 = ??? }
 
 ##Germany
-link = { eu5 = german_language ck3 = language_high_german }
+#link = { eu5 = german_language ck3 = ??? }
 link = { eu5 = dutch_dialect ck3 = language_dutch }
-#link = { eu5 = low_german_dialect ck3 = ??? }
+link = { eu5 = low_german_dialect ck3 = language_saxon }
 link = { eu5 = central_german_dialect ck3 = language_central_germanic }
-#link = { eu5 = upper_german_dialect ck3 = ??? }
+link = { eu5 = central_german_dialect ck3 = language_high_german name_list = name_list_franconian }
+link = { eu5 = upper_german_dialect ck3 = language_high_german }
 #link = { eu5 = alemannic_dialect ck3 = ??? }
-#link = { eu5 = yiddish_dialect ck3 = ??? }
+link = { eu5 = yiddish_dialect ck3 = language_high_german name_list = name_list_ashkenazi }
 
-link = { eu5 = frisian_language ck3 = language_anglic }
+link = { eu5 = frisian_language ck3 = language_anglic name_list = name_list_frisian }
 
 ##Great Bassin
 #Out of scope
@@ -192,7 +198,7 @@ link = { eu5 = brythonic_language ck3 = language_brythonic }
 #link = { eu5 = breton_dialect ck3 = ??? }
 
 #link = { eu5 = english_language ck3 = ??? }
-#link = { eu5 = english_dialect ck3 = ??? }
+link = { eu5 = english_dialect ck3 = language_anglic }
 #link = { eu5 = hiberno_english_dialect ck3 = ??? }
 #link = { eu5 = northumbrian_dialect ck3 = ??? }
 #link = { eu5 = scots_dialect ck3 = ??? }
@@ -200,11 +206,11 @@ link = { eu5 = brythonic_language ck3 = language_brythonic }
 #Horn of Africa
 #link = { eu5 = kordofan_language ck3 = ??? }
 link = { eu5 = daju_language ck3 = language_sudanic name_list = name_list_daju }
-link = { eu5 = nubian_language ck3 = language_sudanic name_list = name_list_nubian }
+link = { eu5 = nubian_language ck3 = language_sudanic }
 #link = { eu5 = dinka_language ck3 = ??? }
 
 #link = { eu5 = east_cushitic_language ck3 = ??? }
-link = { eu5 = somali_dialect ck3 = language_cushitic name_list = name_list_somali }
+link = { eu5 = somali_dialect ck3 = language_cushitic }
 link = { eu5 = afar_dialect ck3 = language_cushitic name_list = name_list_afar }
 #link = { eu5 = dahalo_dialect ck3 = ??? }
 #link = { eu5 = daasanach_dialect ck3 = ??? }
@@ -228,9 +234,9 @@ link = { eu5 = omotic_language ck3 = language_omotic }
 ##Iberia
 #link = { eu5 = spanish_language ck3 = ??? }
 link = { eu5 = aragonese_dialect ck3 = language_iberian name_list = name_list_aragonese }
-link = { eu5 = castilian_dialect ck3 = language_iberian name_list = name_list_castilian }
+link = { eu5 = castilian_dialect ck3 = language_iberian }
 link = { eu5 = ladino_dialect ck3 = language_iberian name_list = name_list_sephardi }
-#link = { eu5 = leonese_dialect ck3 = language_iberian name_list = ??? }
+link = { eu5 = leonese_dialect ck3 = language_iberian name_list = name_list_asturleonese }
 
 #link = { eu5 = portuguese_language ck3 = ??? }
 link = { eu5 = galician_dialect ck3 = language_iberian name_list = name_list_galician }
@@ -256,7 +262,7 @@ link = { eu5 = tai_language ck3 = language_tai }
 #link = { eu5 = bahnaric_language ck3 = ??? }
 #link = { eu5 = katuic_language ck3 = ??? }
 link = { eu5 = aslian_language ck3 = language_asli }
-link = { eu5 = khmer_language ck3 = language_mon_khmer name_list = name_list_khmer }
+link = { eu5 = khmer_language ck3 = language_mon_khmer }
 link = { eu5 = vietnamese_language ck3 = language_vietnamese }
 
 link = { eu5 = cham_language ck3 = language_chamic }
@@ -268,7 +274,7 @@ link = { eu5 = mon_language ck3 = language_mon_khmer name_list = name_list_mon }
 #link = { eu5 = nicobarese_language ck3 = ??? }
 
 #link = { eu5 = malay_language ck3 = ??? }
-#link = { eu5 = malay_dialect ck3 = ??? }
+link = { eu5 = malay_dialect ck3 = language_austronesian }
 #link = { eu5 = minangkabau_dialect ck3 = ??? }
 #link = { eu5 = iban_dialect ck3 = ??? }
 #link = { eu5 = banjarese_dialect ck3 = ??? }
@@ -338,7 +344,7 @@ link = { eu5 = piedmontese_dialect ck3 = language_italian name_list = name_list_
 #link = { eu5 = rhaetian_dialect ck3 = ??? }
 
 #link = { eu5 = south_italian_language ck3 = ??? }
-#link = { eu5 = tuscan_dialect ck3 = ??? }
+link = { eu5 = tuscan_dialect ck3 = language_italian }
 link = { eu5 = sicilian_dialect ck3 = language_italian name_list = name_list_sicilian }
 #link = { eu5 = neapolitan_dialect ck3 = ??? }
 #link = { eu5 = median_dialect ck3 = ??? }
@@ -347,8 +353,7 @@ link = { eu5 = sardinian_dialect ck3 = language_sardinian }
 
 ##Korea Japan
 link = { eu5 = korean_language ck3 = language_korean }
-link = { eu5 = japanese_language ck3 = language_japonic name_list = name_list_yamato }
-link = { eu5 = japanese_language ck3 = language_japonic name_list = name_list_emishi }
+link = { eu5 = japanese_language ck3 = language_japonic }
 link = { eu5 = ainu_language ck3 = language_ainu }
 link = { eu5 = ryukyu_language ck3 = language_japonic name_list = name_list_ryukyuan }
 
@@ -412,7 +417,7 @@ link = { eu5 = mongolian_language ck3 = language_mongolic }
 #link = { eu5 = kutubuan_language ck3 = ??? }
 #link = { eu5 = bosavi_language ck3 = ??? }
 #link = { eu5 = awyu_language ck3 = ??? }
-#link = { eu5 = asmat_language ck3 = ??? }
+link = { eu5 = asmat_language ck3 = language_papuan }
 #link = { eu5 = kayagar_language ck3 = ??? }
 #link = { eu5 = marind_language ck3 = ??? }
 #link = { eu5 = yelmek_language ck3 = ??? }
@@ -456,6 +461,7 @@ link = { eu5 = mongolian_language ck3 = language_mongolic }
 #link = { eu5 = kurdish_language ck3 = ??? }
 link = { eu5 = persian_language ck3 = language_iranian }
 #link = { eu5 = balochi_language ck3 = ??? }
+link = { eu5 = alanic_language ck3 = language_scythian name_list = name_list_alan }
 link = { eu5 = afghani_language ck3 = language_scythian } #Blame CK3
 #link = { eu5 = tabaristani_language ck3 = ??? }
 
@@ -485,7 +491,7 @@ link = { eu5 = saharan_language ck3 = language_tubu }
 link = { eu5 = songhai_language ck3 = language_ayneha }
 link = { eu5 = mande_language ck3 = language_manding ck3 = language_soninke }
 link = { eu5 = gur_language ck3 = language_gur }
-link = { eu5 = hausa_language ck3 = language_chadic name_list = name_list_hausa }
+link = { eu5 = hausa_language ck3 = language_chadic }
 #link = { eu5 = adamawa_language ck3 = ??? }
 #link = { eu5 = bua_language ck3 = ??? }
 link = { eu5 = sao_language ck3 = language_chadic name_list = name_list_sao }
@@ -510,7 +516,7 @@ link = { eu5 = sami_language ck3 = language_sami }
 #Out of scope
 
 ##Steppes
-#link = { eu5 = kipchak_language ck3 = ??? }
+link = { eu5 = kipchak_language ck3 = language_turkic name_list = name_list_kipchak name_list = name_list_kimek name_list = name_list_cuman name_list = name_list_pecheneg name_list = name_list_bashkir }
 
 ##Tartar
 link = { eu5 = oghuric_language ck3 = language_oghur }
@@ -520,15 +526,15 @@ link = { eu5 = tibetan_language ck3 = language_tibetan }
 
 ##Ural
 #link = { eu5 = nenets_language ck3 = ??? }
-link = { eu5 = mordvinic_language ck3 = language_volga_finnic name_list = name_list_mordvin }
-link = { eu5 = mari_language ck3 = language_volga_finnic name_list = name_list_mari }
-link = { eu5 = permic_language ck3 = language_ugro_permian name_list = name_list_komi }
+link = { eu5 = mordvinic_language ck3 = language_volga_finnic }
+link = { eu5 = mari_language ck3 = language_volga_finnic name_list = name_list_mari name_list = name_list_merya }
+link = { eu5 = permic_language ck3 = language_ugro_permian }
 link = { eu5 = ugrian_language ck3 = language_ugro_permian name_list = name_list_khanty }
 #link = { eu5 = yeniseian_language ck3 = ??? }
 
 ##West Africa
 link = { eu5 = senegambian_language ck3 = language_senegambian }
-#link = { eu5 = mel_language ck3 = ??? }
+link = { eu5 = mel_language ck3 = language_manding name_list = name_list_mel }
 #link = { eu5 = senufo_language ck3 = ??? }
 link = { eu5 = kru_language ck3 = language_kru }
 link = { eu5 = kwa_language ck3 = language_kwa }
@@ -543,17 +549,13 @@ link = { eu5 = gujarati_language ck3 = language_sauraseni }
 link = { eu5 = kashmiri_language ck3 = language_kashmiri }
 
 ##Xinjiang
-#link = { eu5 = karluk_language ck3 = ??? }
-#link = { eu5 = turkic_language ck3 = ??? }
+link = { eu5 = karluk_language ck3 = language_turkic name_list = name_list_karluk }
+link = { eu5 = turkic_language ck3 = language_turkic name_list = name_list_uyghur name_list = name_list_yughur name_list = name_list_kirghiz name_list = name_list_uriankhai name_list = name_list_laktan name_list = name_list_ongud }
 
 
 ###Unmatched CK3 Languages
 #language_norse
-#language_saxon
-#language_turkic - Too complicated
 #language_tocharian
 #language_khitan
-#language_egyptian - Old Egpytian, dead language
 #language_hunnic - Dead language
-#language_ancient_greek - Dead language
 

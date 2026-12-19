@@ -61,12 +61,15 @@ void CultureDefinitionsFile::Create(const std::filesystem::path& folder_path)
          }
          output << " }\n";
       }
-      output << "\tculture_groups = {\n";
-      for (const auto& group: definition.groups)
+      if (!definition.groups.empty())
       {
-         output << "\t\t" << group << "\n";
+         output << "\tculture_groups = {\n";
+         for (const auto& group: definition.groups)
+         {
+            output << "\t\t" << group << "\n";
+         }
+         output << "\t}\n";
       }
-      output << "\t}\n";
       output << "}\n";
    }
 

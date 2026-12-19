@@ -136,31 +136,39 @@ TEST(EU5WorldCountryTests, AFaithEU5HasNoReligionForLeavesItToThePeople)  // NOL
 TEST(EU5WorldCountryTests, ACountryWithoutPeopleChoosesNothing)  // NOLINT : clang-tidy doens't like gtest
 {
    EXPECT_FALSE(ChooseStateReligion(std::nullopt, {}).has_value());
-   EXPECT_FALSE(ChoosePrimaryCulture(
-       [](const std::string&) {
-          return true;
-       },
-       {})
-           .has_value());
+   EXPECT_FALSE(ChoosePrimaryCulture("", {}, {}).has_value());
 }
 
 TEST(EU5WorldCountryTests, ACountryHasTheLargestOfItsRulersCultures)  // NOLINT : clang-tidy doens't like gtest
 {
    // CK3's Greek covers several of EU5's cultures; the largest of them in the country is its own.
    const PopulationShares population = {{"han", 9000.0}, {"greek", 500.0}, {"pontic", 700.0}, {"turkish", 600.0}};
-   const auto greek = [](const std::string& culture) {
-      return culture == "greek" || culture == "pontic";
-   };
-   EXPECT_EQ("pontic", ChoosePrimaryCulture(greek, population));
+   EXPECT_EQ("pontic", ChoosePrimaryCulture("greek", {{"greek", 500.0}, {"pontic", 700.0}}, population));
 }
 
-TEST(EU5WorldCountryTests, ARulerWithNoneOfTheirOwnPeopleHasThePeoplesCulture)  // NOLINT
+TEST(EU5WorldCountryTests, ARulersCultureStandsEvenWhereNobodySharesIt)  // NOLINT : clang-tidy doens't like gtest
+{
+   // A Norse emperor of China is no Chinese.
+   const PopulationShares population = {{"han", 9000.0}, {"turkish", 600.0}};
+   EXPECT_EQ("norse", ChoosePrimaryCulture("norse", {}, population));
+}
+
+TEST(EU5WorldCountryTests, ACultureEU5HasNoPlaceForLeavesItToThePeople)  // NOLINT : clang-tidy doens't like gtest
 {
    const PopulationShares population = {{"han", 9000.0}, {"turkish", 600.0}};
-   const auto norse = [](const std::string& culture) {
-      return culture == "norse";
-   };
-   EXPECT_EQ("han", ChoosePrimaryCulture(norse, population));
+   EXPECT_EQ("han", ChoosePrimaryCulture("", {}, population));
+   // Those on its own land first, though EU5 has only its own name for them.
+   EXPECT_EQ("turkish", ChoosePrimaryCulture("", {{"turkish", 600.0}}, population));
+}
+
+TEST(EU5WorldCountryTests, ThereIsNoCountryWhereNobodyLives)  // NOLINT : clang-tidy doens't like gtest
+{
+   Country madeira("MAD", nullptr);
+   EXPECT_FALSE(madeira.IsWritten());
+   madeira.AddLocation("funchal");
+   EXPECT_TRUE(madeira.IsWritten());
+   madeira.SetUninhabited(true);
+   EXPECT_FALSE(madeira.IsWritten());
 }
 
 TEST(EU5WorldCountryTests, EqualSharesGoToTheFirstByName)  // NOLINT : clang-tidy doens't like gtest

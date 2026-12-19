@@ -45,6 +45,7 @@ void mappers::CultureMapper::ParseMappings(std::istream& input_stream)
       link_parser.parseStream(input_stream);
       if (eu5.empty())
       {
+         unknown_to_eu5_.insert(ck3.begin(), ck3.end());
          return;
       }
       for (const auto& culture: ck3)

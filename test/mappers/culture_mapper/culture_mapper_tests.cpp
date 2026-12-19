@@ -20,14 +20,17 @@ TEST(MappersCultureMapperTests, CK3CulturesMapToTheirEU5Name)  // NOLINT : clang
    std::stringstream input;
    input << "link = { eu5 = slovak ck3 = slovien }\n";
    input << "link = { eu5 = andalusi ck3 = andalusian ck3 = mozarabic } # several ck3 to one eu5\n";
-   input << "link = { ck3 = nowhere }\n";
+   input << "link = { ck3 = avar } # EU5's are another people\n";
    const CultureMapper mapper(input);
 
    EXPECT_EQ("slovak", mapper.GetEU5Culture("slovien"));
    EXPECT_EQ("andalusi", mapper.GetEU5Culture("andalusian"));
    EXPECT_EQ("andalusi", mapper.GetEU5Culture("mozarabic"));
-   // A link without an EU5 culture maps nothing.
-   EXPECT_FALSE(mapper.GetEU5Culture("nowhere").has_value());
+   EXPECT_FALSE(mapper.IsUnknownToEU5("slovien"));
+   // A link without an EU5 culture says EU5 has none, whatever it calls by that name.
+   EXPECT_FALSE(mapper.GetEU5Culture("avar").has_value());
+   EXPECT_TRUE(mapper.IsUnknownToEU5("avar"));
+   EXPECT_FALSE(mapper.IsUnknownToEU5("castilian"));
 }
 
 }  // namespace mappers

@@ -1,15 +1,18 @@
 #ifndef CK3_PROVINCE_HOLDING_H
 #define CK3_PROVINCE_HOLDING_H
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "Parser.h"
 #include "building.hpp"
 
 namespace ck3
 {
+class Districts;
 class ProvinceHolding
 {
   public:
@@ -22,6 +25,9 @@ class ProvinceHolding
    [[nodiscard]] const auto& GetIncome() const { return income_; }
    [[nodiscard]] const auto& GetBarterGoods() const { return barter_goods_; }
 
+   // Takes the buildings of the holding's districts, which is where CK3 1.21 keeps them.
+   void LinkDistricts(const Districts& districts);
+
   private:
    void ParseHolding(std::istream& input_stream);
 
@@ -29,6 +35,8 @@ class ProvinceHolding
    std::vector<Building> buildings_;
    std::string special_building_;
    std::optional<Building> duchy_capital_building_;
+   std::vector<long long> districts_;
+   std::optional<long long> duchy_capital_district_;
    // Be careful with this income - not every holding will have it and it might depend on holders skill
    double income_ = 0;
    double barter_goods_ = 0;

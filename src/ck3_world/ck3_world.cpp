@@ -1,5 +1,6 @@
 #include "ck3_world.hpp"
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -21,7 +22,9 @@
 #include "dynasties/dynasties.hpp"
 #include "external/commonItems/ConverterVersion.h"
 #include "flags/flags.hpp"
+#include "geography/county_detail.hpp"
 #include "geography/county_details.hpp"
+#include "geography/districts.hpp"
 #include "geography/province_holdings.hpp"
 #include "mods/ck3_mods.hpp"
 #include "realms/realms.hpp"
@@ -58,6 +61,8 @@ ck3::CK3World::CK3World(const configuration::Configuration& configuration,
    Log(LogLevel::Info) << "* Parsing Complete, Weaving Internals *";
    Log(LogLevel::Progress) << "30 %";
 
+   province_holdings_.LinkDistricts(districts_);
+
    characters_.LinkCharacters();
    characters_.LinkCultures(cultures_);
    characters_.LinkFaiths(religions_);
@@ -78,6 +83,8 @@ ck3::CK3World::CK3World(const configuration::Configuration& configuration,
    religions_.LinkTitles(titles_);
    religions_.LinkReligions();
 
+   WarnOfMissingData();
+
    Log(LogLevel::Info) << "-> Determining independent realms.";
    realms_ = Realms(titles_, characters_, county_details_);
    realms_.LogRealmReport();
@@ -89,6 +96,9 @@ ck3::CK3World::CK3World(const configuration::Configuration& configuration,
 void ck3::CK3World::ParseGamestate(std::istream& input_stream, const commonItems::ConverterVersion& converter_version)
 {
    Log(LogLevel::Info) << "*** Hello CK3, Deus Vult! ***";
+
+   // A save whose version can't be read is taken to be as new as any.
+   ck3_version_ = converter_version.getMaxSource();
 
    commonItems::parser parser;
 
@@ -102,26 +112,40 @@ void ck3::CK3World::ParseGamestate(std::istream& input_stream, const commonItems
       const commonItems::singleString start_date_string(input_stream);
       start_date_ = date(start_date_string.getString());
    });
-   parser.registerKeyword("version",
-       [this, converter_version](const std::string&,  // NOLINT - Issues with parser error handling
-           std::istream& input_stream) {
-          const commonItems::singleString version_string(input_stream);
-          ck3_version_ = GameVersion(version_string.getString());
-          Log(LogLevel::Info) << "<> Savegame version: " << version_string.getString();
+   parser.registerKeyword("meta_data", [this, &converter_version](const std::string&, std::istream& input_stream) {
+      commonItems::parser meta_parser;
+      meta_parser.registerKeyword("version", [this](std::istream& input_stream) {
+         const auto version = commonItems::getString(input_stream);
+         Log(LogLevel::Info) << "<> Savegame version: " << version;
+         try
+         {
+            ck3_version_ = GameVersion(version);
+         }
+         catch (const std::exception&)
+         {
+            Log(LogLevel::Warning) << "That version can't be read, so the save is taken to be from the newest one.";
+         }
+      });
+      meta_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+      meta_parser.parseStream(input_stream);
 
-          if (converter_version.getMinSource() > ck3_version_)
-          {
-             Log(LogLevel::Error) << "Converter requires a minimum save from v"
-                                  << converter_version.getMinSource().toShortString();
-             throw std::runtime_error("Savegame vs converter version mismatch!");
-          }
-          if (!converter_version.getMaxSource().isLargerishThan(ck3_version_))
-          {
-             Log(LogLevel::Error) << "Converter requires a maximum save from v"
-                                  << converter_version.getMaxSource().toShortString();
-             throw std::runtime_error("Savegame vs converter version mismatch!");
-          }
-       });
+      // Many patches leave saves as they were, so a version the converter wasn't made for is worth a
+      // try, but whoever runs it should know why something may be missing.
+      if (converter_version.getMinSource() > ck3_version_)
+      {
+         Log(LogLevel::Warning) << "!!! This save is from CK3 " << ck3_version_.toShortString()
+                                << ", older than the converter was made for, which is from "
+                                << converter_version.getMinSource().toShortString()
+                                << " on. Some of it may not convert.";
+      }
+      else if (!converter_version.getMaxSource().isLargerishThan(ck3_version_))
+      {
+         Log(LogLevel::Warning) << "!!! This save is from CK3 " << ck3_version_.toShortString()
+                                << ", newer than the converter was made for, which is up to "
+                                << converter_version.getMaxSource().toShortString()
+                                << ". Some of it may not convert. If so, look for a newer converter.";
+      }
+   });
 
    parser.registerKeyword("variables", [this](const std::string&, std::istream& input_stream) {
       Log(LogLevel::Info) << "-> Loading variable flags.";
@@ -142,6 +166,15 @@ void ck3::CK3World::ParseGamestate(std::istream& input_stream, const commonItems
       Log(LogLevel::Info) << "-> Loading provinces.";
       province_holdings_ = ProvinceHoldings(input_stream);
       Log(LogLevel::Info) << "<> Loaded " << province_holdings_.GetProvinceHoldings().size() << " provinces.";
+   });
+   // CK3 1.21 keeps the districts of holdings, and what is built in them, in databases of their own.
+   // "oscar_104" is what the bundled rakaly, older than that version, calls the districts.
+   parser.registerRegex("oscar_104|districts", [this](const std::string&, std::istream& input_stream) {
+      districts_.ParseDistricts(input_stream);
+      Log(LogLevel::Info) << "<> Loaded " << districts_.CountDistricts() << " districts.";
+   });
+   parser.registerKeyword("buildings", [this](const std::string&, std::istream& input_stream) {
+      districts_.ParseBuildings(input_stream);
    });
    parser.registerKeyword("council_task_manager", [this](const std::string&, std::istream& input_stream) {
       Log(LogLevel::Info) << "-> Loading councillor tasks.";
@@ -213,7 +246,8 @@ void ck3::CK3World::ParseGamestate(std::istream& input_stream, const commonItems
    });
    parser.registerKeyword("armies", [this](const std::string&, std::istream& input_stream) {
       armies_ = Armies(input_stream);
-      Log(LogLevel::Info) << "<> Loaded the men-at-arms of " << armies_.GetMenAtArms().size() << " rulers.";
+      Log(LogLevel::Info) << "<> Loaded " << armies_.CountMenAtArms() << " men-at-arms of "
+                          << armies_.GetMenAtArms().size() << " rulers.";
    });
    parser.registerKeyword("artifacts", [this](const std::string&, std::istream& input_stream) {
       artifacts_ = Artifacts(input_stream);
@@ -269,6 +303,39 @@ void ck3::CK3World::ParseMeta(std::istream& input_stream)
    meta_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
    meta_parser.parseStream(input_stream);
    meta_parser.clearRegisteredKeywords();
+}
+
+void ck3::CK3World::WarnOfMissingData() const
+{
+   const auto warn = [](const std::string& what) {
+      Log(LogLevel::Warning) << "!!! This save has no " << what << ", though every CK3 save should. This CK3 version "
+                             << "probably stores it in a new way the converter doesn't know yet; please report it.";
+   };
+   const auto& counties = county_details_.GetCountyDetails();
+   if (!std::ranges::any_of(counties, [](const auto& county) {
+          return county.second->GetDevelopment() > 0;
+       }))
+   {
+      warn("development or prosperity in any county");
+   }
+   if (!std::ranges::any_of(counties, [](const auto& county) {
+          return county.second->GetFaith().GetPointer().lock() != nullptr;
+       }))
+   {
+      warn("faith in any county");
+   }
+   if (!std::ranges::any_of(counties, [](const auto& county) {
+          return county.second->GetCulture().GetPointer().lock() != nullptr;
+       }))
+   {
+      warn("culture in any county");
+   }
+   if (!std::ranges::any_of(province_holdings_.GetProvinceHoldings(), [](const auto& holding) {
+          return !holding.second->GetBuildings().empty();
+       }))
+   {
+      warn("buildings in any holding");
+   }
 }
 
 void ck3::CK3World::LoadMods(const configuration::Configuration& configuration)

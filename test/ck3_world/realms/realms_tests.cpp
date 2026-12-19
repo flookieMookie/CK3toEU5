@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <sstream>
 
 #include "gtest/gtest.h"
@@ -95,6 +96,49 @@ TEST(CK3WorldRealmsTests, CapitalCountyIsResolved)  // NOLINT : clang-tidy doens
 
    ASSERT_NE(nullptr, realms.GetRealms().front()->GetCapitalCounty());
    ASSERT_EQ("c_desmond", realms.GetRealms().front()->GetCapitalCounty()->GetKey());
+}
+
+TEST(CK3WorldRealmsTests, TheCapitalIsWhereTheRulerSits)  // NOLINT : clang-tidy doens't like gtest
+{
+   // The de jure capital of Gwynedd is another ruler's. CK3 saves the prince's own seat with him, as
+   // a barony.
+   std::stringstream title_input;
+   title_input << "landed_titles={\n";
+   title_input << "1={key=d_gwynedd holder=100 capital=2}\n";
+   title_input << "2={key=c_cardiganshire holder=200 capital=2}\n";
+   title_input << "3={key=c_gwynedd holder=100 de_facto_liege=1 capital=3 de_jure_vassals={ 4 5 }}\n";
+   title_input << "4={key=b_caernarfon holder=100 de_jure_liege=3 capital=3 capital_barony=yes}\n";
+   title_input << "5={key=b_aberffraw holder=100 de_jure_liege=3 capital=3}\n";
+   title_input << "}";
+   const Titles titles(title_input);
+
+   std::stringstream character_input;
+   character_input << "100={first_name=\"Rhodri\" landed_data={domain={ 1 3 4 5 } realm_capital=5}}\n";
+   character_input << "200={first_name=\"Gwgon\" landed_data={domain={ 2 }}}\n";
+   Characters characters;
+   characters.ParseCharacters(character_input);
+   const CouncillorTasks councillor_tasks;
+   characters.LinkTitles(titles, councillor_tasks);
+
+   const CountyDetails county_details;
+   const Realms realms(titles, characters, county_details);
+
+   const auto gwynedd = std::ranges::find_if(realms.GetRealms(), [](const auto& realm) {
+      return realm->GetPrimaryTitle()->GetKey() == "d_gwynedd";
+   });
+   ASSERT_NE(realms.GetRealms().end(), gwynedd);
+   ASSERT_NE(nullptr, (*gwynedd)->GetCapitalCounty());
+   EXPECT_EQ("c_gwynedd", (*gwynedd)->GetCapitalCounty()->GetKey());
+   ASSERT_NE(nullptr, (*gwynedd)->GetCapitalBarony());
+   EXPECT_EQ("b_aberffraw", (*gwynedd)->GetCapitalBarony()->GetKey());
+   // The other ruler's save has no seat, so their title's capital stands in.
+   const auto cardigan = std::ranges::find_if(realms.GetRealms(), [](const auto& realm) {
+      return realm->GetPrimaryTitle()->GetKey() == "c_cardiganshire";
+   });
+   ASSERT_NE(realms.GetRealms().end(), cardigan);
+   ASSERT_NE(nullptr, (*cardigan)->GetCapitalCounty());
+   EXPECT_EQ("c_cardiganshire", (*cardigan)->GetCapitalCounty()->GetKey());
+   EXPECT_EQ(nullptr, (*cardigan)->GetCapitalBarony());
 }
 
 TEST(CK3WorldRealmsTests, TitleWithADestroyedLiegeIsIndependent)  // NOLINT : clang-tidy doens't like gtest
@@ -217,6 +261,36 @@ TEST(CK3WorldRealmsTests, CultureAndFaithFallBackToTheCapitalCounty)  // NOLINT 
    ASSERT_NE(nullptr, realms.GetRealms().front()->GetCulture());
    ASSERT_NE(nullptr, realms.GetRealms().front()->GetFaith());
    EXPECT_EQ("catholic", realms.GetRealms().front()->GetFaith()->GetTag());
+}
+
+TEST(CK3WorldRealmsTests, MerchantCompaniesAreNotRealms)  // NOLINT : clang-tidy doens't like gtest
+{
+   // CK3 1.21's merchant companies are counties by rank, with a capital in someone else's land.
+   std::stringstream title_input;
+   title_input << "landed_titles={\n";
+   title_input << "1={type=\"title_type_default_static\" key=c_toledo holder=100 capital=1}\n";
+   title_input
+       << "2={type=\"title_type_merchant_family\" key=c_merchant_starting_abalia_toledo holder=200 capital=1}\n";
+   title_input << "3={type=\"title_type_merchant_family\" key=c_merchant_of_toledo holder=300 de_facto_liege=1}\n";
+   title_input << "}";
+   const Titles titles(title_input);
+
+   std::stringstream character_input;
+   character_input << "100={first_name=\"Musa\" landed_data={domain={ 1 }}}\n";
+   character_input << "200={first_name=\"Avraham\" landed_data={domain={ 2 } government=\"merchant_government\"}}\n";
+   character_input << "300={first_name=\"Yitzhak\" landed_data={domain={ 3 } government=\"merchant_government\"}}\n";
+   Characters characters;
+   characters.ParseCharacters(character_input);
+   const CouncillorTasks councillor_tasks;
+   characters.LinkTitles(titles, councillor_tasks);
+
+   const CountyDetails county_details;
+   const Realms realms(titles, characters, county_details);
+
+   ASSERT_EQ(1, realms.GetRealms().size());
+   ASSERT_EQ("c_toledo", realms.GetRealms().front()->GetPrimaryTitle()->GetKey());
+   // Nor does a company under a count add to the count's land.
+   ASSERT_EQ(1, realms.GetRealms().front()->GetCounties().size());
 }
 
 }  // namespace ck3

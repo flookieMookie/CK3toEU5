@@ -1,12 +1,27 @@
 #include "title.hpp"
 
 #include <iostream>
+#include <set>
+#include <string>
 
 #include "../characters/character.hpp"
 #include "CommonRegexes.h"
 #include "Parser.h"
 #include "ParserHelpers.h"
 #include "src/ck3_world/id_pointer_pair.hpp"
+
+namespace
+{
+// The title types CK3 makes landless (common/title_types/00_title_types.txt), which its saves name
+// since 1.20. Merchant companies and noble families are counties by rank that stand for no land.
+const std::set<std::string> kLandlessTypes = {"title_type_cardinal",
+    "title_type_ecclesiastical",
+    "title_type_holy_order",
+    "title_type_landless_adventurer",
+    "title_type_mercenary_company",
+    "title_type_merchant_family",
+    "title_type_noble_family"};
+}  // namespace
 
 ck3::Title::Title(std::istream& input_stream, long long title_id): title_id_(title_id)
 {
@@ -101,8 +116,18 @@ void ck3::Title::ParseTitle(std::istream& input_stream)
       election_parser.clearRegisteredKeywords();
    });
 
+   // Only titles made during play write this themselves. The rest leave it to their type.
    parser.registerKeyword("landless", [this](const std::string&, std::istream& input_stream) {
-      landless_ = commonItems::singleString(input_stream).getString() == "yes";
+      if (commonItems::singleString(input_stream).getString() == "yes")
+      {
+         landless_ = true;
+      }
+   });
+   parser.registerKeyword("type", [this](const std::string&, std::istream& input_stream) {
+      if (kLandlessTypes.contains(commonItems::singleString(input_stream).getString()))
+      {
+         landless_ = true;
+      }
    });
    parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
    parser.parseStream(input_stream);
@@ -119,6 +144,11 @@ void ck3::Title::DetermineLevelAfterParsing()
    if (key_.starts_with("c_"))
    {
       level_ = Level::kCounty;
+      // Saves from before CK3 1.21 mark a noble family by nothing but its prefix.
+      if (key_.starts_with("c_nf_"))
+      {
+         landless_ = true;
+      }
       return;
    }
    if (key_.starts_with("d_"))

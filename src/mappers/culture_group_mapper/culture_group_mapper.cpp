@@ -9,6 +9,7 @@
 #include "Log.h"
 #include "Parser.h"
 #include "ParserHelpers.h"
+#include "src/mappers/name_list_key.hpp"
 
 namespace
 {
@@ -106,7 +107,7 @@ void mappers::CultureGroupMapper::ParseMappings(std::istream& input_stream)
       }
       if (link.ck3_name_list.has_value())
       {
-         name_list_to_eu5_groups_.insert_or_assign(*link.ck3_name_list, groups);
+         name_list_to_eu5_groups_.insert_or_assign(NameListKey(*link.ck3_name_list), groups);
       }
    });
    parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
@@ -137,6 +138,6 @@ const std::vector<std::string>& mappers::CultureGroupMapper::GetEU5CultureGroups
 const std::vector<std::string>& mappers::CultureGroupMapper::GetEU5CultureGroupsForNameList(
     const std::string& ck3_name_list) const
 {
-   const auto mapping = name_list_to_eu5_groups_.find(ck3_name_list);
+   const auto mapping = name_list_to_eu5_groups_.find(NameListKey(ck3_name_list));
    return mapping == name_list_to_eu5_groups_.end() ? kNoGroups : mapping->second;
 }

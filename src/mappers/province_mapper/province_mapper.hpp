@@ -4,11 +4,15 @@
 #include <filesystem>
 #include <istream>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
+class GameVersion;
+
 namespace mappers
 {
+class LandChanges;
 
 // Maps CK3 provinces (barony level, the IDs in map_data/definition.csv) onto EU5 locations, from
 // province_mappings.txt at the repository root.
@@ -30,6 +34,19 @@ class ProvinceMapper
    // Empty when the province has no EU5 counterpart.
    [[nodiscard]] const std::vector<std::string>& GetEU5Locations(long long ck3_province) const;
    [[nodiscard]] const std::vector<long long>& GetCK3Provinces(const std::string& eu5_location) const;
+   // The EU5 locations of a barony, by its title key. Only known once fitted to a save.
+   [[nodiscard]] const std::vector<std::string>& GetLocationsOfBarony(const std::string& barony_key) const;
+   // Whether a barony without an EU5 location is so on purpose, its land being its neighbours' there,
+   // rather than overlooked.
+   [[nodiscard]] bool IsKnownToHaveNoLocation(const std::string& barony_key) const;
+
+   // Finds which province each barony stands on, and fits the links to the CK3 version the save is
+   // from. The baronies are those under someone's rule in the save; the provinces are those the
+   // installed game gives.
+   void FitToSave(const LandChanges& land_changes,
+       const GameVersion& save_version,
+       const std::set<std::string>& save_baronies,
+       const std::map<std::string, long long>& province_of_barony);
 
    [[nodiscard]] const auto& GetCK3ToEU5() const { return ck3_to_eu5_; }
    [[nodiscard]] const auto& GetEU5ToCK3() const { return eu5_to_ck3_; }
@@ -40,6 +57,7 @@ class ProvinceMapper
 
    std::map<long long, std::vector<std::string>> ck3_to_eu5_;
    std::map<std::string, std::vector<long long>> eu5_to_ck3_;
+   std::map<std::string, long long> province_of_barony_;
 };
 
 }  // namespace mappers

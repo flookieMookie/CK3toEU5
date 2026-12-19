@@ -1,0 +1,234 @@
+# Where CK3's map changed after province_mappings.txt was made, by the CK3 version that changed it.
+#
+#    new = { barony = b_hasselt eu5 = hasselt }
+#       A barony the version added or moved, and the EU5 locations it stands for. A save that has it
+#       gives them to it alone. For an older save they stay with those province_mappings.txt names.
+#    new = { barony = b_senigallia }
+#       One too small for an EU5 location of its own, so its land goes with its neighbours'.
+#    former = { barony = b_monaco ck3 = 2022 }
+#       A barony the version renamed or moved, and the CK3 province it stood on before. The converter
+#       reads provinces from the installed game, which no longer says so, and needs this for saves
+#       from before the change.
+#
+# The 1.21 locations come from laying CK3's province map over EU5's, then checking them by name.
+
+1.21 = {
+	new = { barony = b_alcamo eu5 = salemi } # c_trapani, from b_calatafimi
+	new = { barony = b_termini eu5 = termini } # c_palermo, from b_calatafimi
+	new = { barony = b_bivona eu5 = bivona eu5 = sciacca } # c_agrigento, from b_calatafimi
+	new = { barony = b_patti eu5 = patti } # c_messina, from b_messina
+	new = { barony = b_mistretta eu5 = mistretta } # c_messina, from b_cefalu
+	new = { barony = b_nicosia_sicily eu5 = nicosiasic } # c_catania, from b_castrogiovanni
+	new = { barony = b_modica eu5 = modica } # c_siracusa, from b_syracusa
+	new = { barony = b_noto eu5 = noto } # c_siracusa, from b_syracusa
+	new = { barony = b_terranova eu5 = terranovasic } # c_caltagirone, from b_caltagirone
+	new = { barony = b_sondrio eu5 = tresivio } # c_valtellina, from b_como
+	new = { barony = b_val_monastero eu5 = tarasp } # c_bormio, from b_chur
+	new = { barony = b_bormio eu5 = bormio } # c_bormio, from b_chur
+	new = { barony = b_voltri eu5 = cairo_montenotte } # c_genoa, from b_alba_di_monferrato
+	new = { barony = b_albenga eu5 = albenga } # c_savona, from b_ventimiglia
+	new = { barony = b_la_spezia eu5 = sarzana } # c_luni, from b_luni
+	new = { barony = b_kysos eu5 = cesme } # c_ionia, from b_chios
+	new = { barony = b_marmirolo eu5 = asola eu5 = goito } # c_mantua, from b_chiari, b_garda
+	new = { barony = b_narni eu5 = narni } # c_spoleto, from b_terni
+	new = { barony = b_aquila eu5 = aquila } # c_teramo, from b_avezzano
+	new = { barony = b_terracina eu5 = terracina } # c_tuscolo, from b_fondi
+	new = { barony = b_frosinone eu5 = anagni } # c_segni, from b_segni
+	new = { barony = b_empoli eu5 = poggibonsi } # c_firenze, from b_impruneta
+	new = { barony = b_lecce eu5 = lecce } # c_lecce, from b_gallipoli
+	new = { barony = b_boiano eu5 = bojano } # c_loritello, from b_isernia
+	new = { barony = b_trivento eu5 = trivento } # c_loritello, from b_agnone
+	new = { barony = b_agropoli eu5 = vallo } # c_salerno, from b_policastro
+	new = { barony = b_neukloster eu5 = butzow } # c_mecklenburg, from b_wismar
+	new = { barony = b_doberan eu5 = doberan } # c_rostock, from b_wismar
+	new = { barony = b_eutin eu5 = eutin } # c_eutin, from b_neumunster
+	new = { barony = b_werl eu5 = hamm } # c_soest, from b_soest
+	new = { barony = b_arras eu5 = bapaume eu5 = arras } # c_artois, from b_aire, b_peronne
+	new = { barony = b_bethune eu5 = lens } # c_artois, from b_aire
+	new = { barony = b_saint_pol eu5 = saint_pol } # c_artois, from b_hesdin
+	new = { barony = b_douai eu5 = douai } # c_lille, from b_lille
+	new = { barony = b_cassel eu5 = cassel } # c_guines, from b_saint_omer
+	new = { barony = b_hulst eu5 = hulst } # c_gent, from b_bruges
+	new = { barony = b_aalst eu5 = aalst } # c_gent, from b_ath
+	new = { barony = b_oudenaarde eu5 = oudenaarde } # c_gent, from b_courtrai
+	new = { barony = b_nivelles eu5 = nivelles } # c_brabant, from b_charleroi
+	new = { barony = b_mechelen eu5 = mechelen } # c_antwerpen, from b_brussels
+	new = { barony = b_shertogenbosch eu5 = hertogenbosch } # c_taxandria, from b_tilburg
+	new = { barony = b_loon eu5 = borgloon } # c_loon, from b_liege
+	new = { barony = b_hasselt eu5 = hasselt } # c_loon, from b_leuven
+	new = { barony = b_roermond eu5 = weert } # c_maastricht, from b_gladbach
+	new = { barony = b_stavelot eu5 = stavelot } # c_stavelot, from b_diekirch
+	new = { barony = b_arlon eu5 = arlon } # c_luxembourg, from b_clervaux
+	new = { barony = b_montmedy eu5 = montmedy } # c_chiny, from b_virton
+	new = { barony = b_aurich eu5 = aurich } # c_ostfriesland, from b_delfzijl
+	new = { barony = b_guise eu5 = guise } # c_vermandois, from b_malboden
+	new = { barony = b_sainte_menehould eu5 = menehould } # c_chalons, from b_grandpre
+	new = { barony = b_wassy eu5 = rosnay } # c_joinville, from b_bar_sur_aube
+	new = { barony = b_ligny eu5 = joinville } # c_joinville, from b_grand
+	new = { barony = b_luxeuil eu5 = luxeuil } # c_luxeuil, from b_ferrette
+	new = { barony = b_charolles eu5 = charolles } # c_macon, from b_cluny
+	new = { barony = b_saint_claude eu5 = saint_claude } # c_salins, from b_geneva
+	new = { barony = b_bage eu5 = bage } # c_bresse, from b_bourg
+	new = { barony = b_trevoux eu5 = trevoux } # c_lyon, from b_villars
+	new = { barony = b_la_tour_du_pin eu5 = la_tour_du_pin } # c_viennois, from b_chartreuse
+	new = { barony = b_saint_marcellin eu5 = saint_marceilin } # c_diois, from b_chartreuse
+	new = { barony = b_vizille eu5 = la_mure } # c_graisivaudan, from b_embrun
+	new = { barony = b_nyons eu5 = condorcet } # c_diois, from b_monteil
+	new = { barony = b_sisteron eu5 = sisteron } # c_forcalquier, from b_digne
+	new = { barony = b_privas eu5 = privas } # c_viviers, from b_annonay
+	new = { barony = b_ales eu5 = french_ales } # c_uses, from b_montlaur
+	new = { barony = b_les_baux eu5 = tarascon } # c_arles, from b_arles
+	new = { barony = b_fischhausen eu5 = fischhausen } # c_konigsberg, from b_konigsberg
+	new = { barony = b_kirsna eu5 = lipsk } # c_yatvyagi, from b_sejny
+	new = { barony = b_asmena eu5 = medininkai_vilna } # c_kreva, from b_valkininkai
+	new = { barony = b_kraziai eu5 = kraziai } # c_medininkai, from b_telsiai
+	new = { barony = b_laukuva eu5 = silale } # c_medininkai, from b_taurage
+	new = { barony = b_kuldiga eu5 = kuldiga } # c_bandava, from b_bandava
+	new = { barony = b_durbe eu5 = durbe } # c_grobin, from b_bandava
+	new = { barony = b_paide eu5 = paide } # c_jarva, from b_jarva
+	new = { barony = b_nowogard eu5 = nowogard } # c_nowogard, from b_stargad
+	new = { barony = b_kamien eu5 = kamien } # c_kolobrzeg, from b_kolobrzeg
+	new = { barony = b_lebork eu5 = lebork } # c_bialogarda, from b_lebno
+	new = { barony = b_nowe eu5 = nowe } # c_berent, from b_schwetz
+	new = { barony = b_gunzburg eu5 = gunzburg } # c_burgau, from b_kirchberg
+	new = { barony = b_polling eu5 = schongau } # c_andechs, from b_lechrain
+	new = { barony = b_ebersberg eu5 = ebersberg } # c_geisenhausen, from b_erding
+	new = { barony = b_aibling eu5 = rosenheim } # c_falkenstein, from b_falkenstein
+	new = { barony = b_chiemsee eu5 = wasserburg } # c_burghausen, from b_marquardstein
+	new = { barony = b_lucca eu5 = lucca eu5 = pescia } # c_lucca, from b_montemagno, b_san_gimignano
+	new = { barony = b_pistoia eu5 = pistoia eu5 = vergato eu5 = prato } # c_lucca, from b_lucca
+
+	new = { barony = b_montemagno } # c_lucca
+	new = { barony = b_avellino } # c_amalfi
+	new = { barony = b_partanna } # c_trapani
+	new = { barony = b_castroreale } # c_messina
+	new = { barony = b_elba } # c_piombino
+	new = { barony = b_morbenno } # c_valtellina
+	new = { barony = b_soltojo } # c_valtellina
+	new = { barony = b_senigallia } # c_rimini
+	new = { barony = b_fivizzano } # c_luni
+	new = { barony = b_pozzuoli } # c_napoli
+	new = { barony = b_subiaco } # c_abruzzi
+	new = { barony = b_sermoneta } # c_tuscolo
+	new = { barony = b_ugento } # c_lecce
+	new = { barony = b_tursi } # c_camarda
+	new = { barony = b_albidona } # c_camarda
+	new = { barony = b_tricarico } # c_acerenza
+	new = { barony = b_marsico } # c_policastro
+	new = { barony = b_buccino } # c_salerno
+	new = { barony = b_travemunde } # c_lubeck
+	new = { barony = b_schonberg } # c_ratzeburg
+	new = { barony = b_wittenburg } # c_schwerin
+	new = { barony = b_poel } # c_mecklenburg
+	new = { barony = b_warnemunde } # c_rostock
+	new = { barony = b_barth } # c_stralsund
+	new = { barony = b_eldena } # c_wolgast
+	new = { barony = b_usedom } # c_wolgast
+	new = { barony = b_bergen } # c_rugen
+	new = { barony = b_arbergen } # c_bremen
+	new = { barony = b_lesum } # c_verden
+	new = { barony = b_preetz } # c_kiel
+	new = { barony = b_bordesholm } # c_kiel
+	new = { barony = b_beckum } # c_munster
+	new = { barony = b_bergedorf } # c_hamburg
+	new = { barony = b_oldesloe } # c_lubeck
+	new = { barony = b_saint_jean_de_maurienne } # c_maurienne
+	new = { barony = b_montmelian } # c_savoie
+	new = { barony = b_bonneville } # c_faucigny
+	new = { barony = b_rumilly } # c_geneva
+	new = { barony = b_saint_nicolas_de_port } # c_nancy
+	new = { barony = b_pont_a_mousson } # c_metz
+	new = { barony = b_echternach } # c_echternach
+	new = { barony = b_diksmuide } # c_yperen
+	new = { barony = b_oudenburg } # c_brugge
+	new = { barony = b_bouchain } # c_cambray
+	new = { barony = b_le_quesnoy } # c_avesnes
+	new = { barony = b_avesnes } # c_avesnes
+	new = { barony = b_tienen } # c_loon
+	new = { barony = b_durbuy } # c_liege
+	new = { barony = b_gembloux } # c_namur
+	new = { barony = b_deventer } # c_oversticht
+	new = { barony = b_hunsingo } # c_groningen
+	new = { barony = b_norden } # c_ostfriesland
+	new = { barony = b_esens } # c_ostringen
+	new = { barony = b_stenay } # c_verdun
+	new = { barony = b_commercy } # c_vaucouleurs
+	new = { barony = b_mirecourt } # c_neufchateau
+	new = { barony = b_auxonne } # c_dijon
+	new = { barony = b_arbois } # c_salins
+	new = { barony = b_coligny } # c_bresse
+	new = { barony = b_pont_d_ain } # c_bresse
+	new = { barony = b_villefranchesursaone } # c_lyon
+	new = { barony = b_crest } # c_valentinois
+	new = { barony = b_kirumpaa } # c_aluksne
+	new = { barony = b_buis } # c_forcalquier
+	new = { barony = b_pont_saint_esprit } # c_uses
+	new = { barony = b_beaucaire } # c_nimes
+	new = { barony = b_aiguesmortes } # c_nimes
+	new = { barony = b_carpentras } # c_venaissin
+	new = { barony = b_salon } # c_arles
+	new = { barony = b_stuhm } # c_malbork
+	new = { barony = b_christburg } # c_pogesania
+	new = { barony = b_kulmsee } # c_torun
+	new = { barony = b_bischofstein } # c_wormditt
+	new = { barony = b_johannisburg } # c_allenstein
+	new = { barony = b_punia } # c_dainava
+	new = { barony = b_kimenava } # c_kimenava
+	new = { barony = b_meruniskiai } # c_yatvyagi
+	new = { barony = b_alsenai } # c_kreva
+	new = { barony = b_ariogala } # c_raseiniai
+	new = { barony = b_karsuva } # c_memel
+	new = { barony = b_sidabre } # c_siauliai
+	new = { barony = b_upmale } # c_selpils
+	new = { barony = b_mezotne } # c_mezotne
+	new = { barony = b_aizpute } # c_bandava
+	new = { barony = b_talsi } # c_vanemane
+	new = { barony = b_daugavgriva } # c_riga
+	new = { barony = b_gaujiena } # c_aluksne
+	new = { barony = b_keila } # c_reval
+	new = { barony = b_nurmekund } # c_jarva
+	new = { barony = b_vasknarva } # c_narva
+	new = { barony = b_vaiga } # c_dorpat
+	new = { barony = b_otepaa } # c_dorpat
+	new = { barony = b_police } # c_stettin
+	new = { barony = b_stargard } # c_pyrzyce
+	new = { barony = b_swidwin } # c_nowogard
+	new = { barony = b_trzebiatow } # c_kolobrzeg
+	new = { barony = b_mysliborz } # c_soldin
+	new = { barony = b_drezdenko } # c_landsberg
+	new = { barony = b_darlowo } # c_slawno
+	new = { barony = b_stolp } # c_slupsk
+	new = { barony = b_koslin } # c_cammin
+	new = { barony = b_polanow } # c_slawno
+	new = { barony = b_starogard } # c_tczew
+	new = { barony = b_raciaz } # c_miastko
+	new = { barony = b_schwabegg } # c_augsburg
+	new = { barony = b_mindelheim } # c_augsburg
+	new = { barony = b_fussen } # c_alpsee
+	new = { barony = b_sonthofen } # c_kempten
+	new = { barony = b_dachau } # c_munchen
+	new = { barony = b_dingolfing } # c_frontenhausen
+	new = { barony = b_osterhofen } # c_passau
+	new = { barony = b_kastl } # c_parsberg
+
+	former = { barony = b_arnstein ck3 = 2933 } # now b_quedlinburg
+	former = { barony = b_besensheim ck3 = 2736 } # now b_lorsch
+	former = { barony = b_camaldoli ck3 = 2551 } # now b_modigliana
+	former = { barony = b_casentino ck3 = 2553 } # now b_dovadola
+	former = { barony = b_cento ck3 = 2541 } # now b_nonantola
+	former = { barony = b_dassel ck3 = 2911 } # now b_corvey
+	former = { barony = b_empoli ck3 = 2563 } # now b_san_gimignano
+	former = { barony = b_florentiola ck3 = 2490 } # now b_bobbio
+	former = { barony = b_larino ck3 = 2605 } # now b_loritello
+	former = { barony = b_lecce ck3 = 8755 } # now b_gallipoli
+	former = { barony = b_loudun ck3 = 2256 } # now b_fontevraud
+	former = { barony = b_lucca ck3 = 2537 } # now b_montemagno
+	former = { barony = b_medinadepomar ck3 = 1812 } # now b_ona
+	former = { barony = b_monaco ck3 = 2022 } # now b_ventimiglia
+	former = { barony = b_pistorja ck3 = 2538 } # now b_lucca
+	former = { barony = b_prato ck3 = 2545 } # now b_pistoia
+	former = { barony = b_terracina ck3 = 2592 } # now b_fondi
+	former = { barony = b_tivoli ck3 = 2589 } # now b_palestrina
+	former = { barony = b_vallombrosa ck3 = 2544 } # now b_castiglione
+	former = { barony = b_zirc ck3 = 3824 } # now b_pannonhalma
+}

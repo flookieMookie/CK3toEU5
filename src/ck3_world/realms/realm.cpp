@@ -1,11 +1,15 @@
 #include "realm.hpp"
 
+#include <map>
+#include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 
 #include "src/ck3_world/characters/character.hpp"
 #include "src/ck3_world/cultures/culture.hpp"
 #include "src/ck3_world/geography/county_detail.hpp"
+#include "src/ck3_world/geography/county_details.hpp"
 #include "src/ck3_world/religions/faith.hpp"
 
 namespace
@@ -17,6 +21,39 @@ ck3::Realm::Realm(std::shared_ptr<Title> primary_title, std::shared_ptr<Characte
     primary_title_(std::move(primary_title)),
     holder_(std::move(holder))
 {
+}
+
+void ck3::Realm::FindCapital(const std::map<long long, std::shared_ptr<Title>>& id_title_map,
+    const CountyDetails& county_details)
+{
+   const auto find = [&id_title_map](const std::optional<IdPointerPair<Title>>& title) -> std::shared_ptr<Title> {
+      const auto found = title.has_value() ? id_title_map.find(title->GetID()) : id_title_map.end();
+      return found == id_title_map.end() ? nullptr : found->second;
+   };
+
+   if (holder_ && holder_->GetCharacterRealm().has_value())
+   {
+      const auto seat = find(holder_->GetCharacterRealm()->GetRealmCapital());
+      const auto county = seat ? find(seat->GetDeJureLiege()) : nullptr;
+      if (county && county->GetLevel() == Level::kCounty)
+      {
+         capital_barony_ = seat;
+         capital_county_ = county;
+      }
+   }
+   if (!capital_county_ && primary_title_)
+   {
+      capital_county_ = find(primary_title_->GetCapitalCounty());
+   }
+   if (!capital_county_)
+   {
+      return;
+   }
+   if (const auto details = county_details.GetCountyDetails().find(capital_county_->GetKey());
+       details != county_details.GetCountyDetails().end())
+   {
+      capital_details_ = details->second;
+   }
 }
 
 ck3::Level ck3::Realm::GetTier() const

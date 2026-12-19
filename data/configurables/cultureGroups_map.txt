@@ -5,7 +5,7 @@
 
 ##Heritage -> Group(s)
 #Listed in the order of their appearance in the heritage heritage file
-#link = { eu5 = ??? heritage = heritage_akan } #Akans/Krus are not in west_african_group for some reason
+link = { eu5 = kwa_group eu5 = west_african_group heritage = heritage_akan } #Krus have a group of their own, below
 link = { eu5 = arabic_group heritage = heritage_arabic }
 link = { eu5 = austronesian_group heritage = heritage_austronesian }
 link = { eu5 = baltic_group heritage = heritage_baltic }
@@ -14,15 +14,15 @@ link = { eu5 = amazigh_group eu5 = maghrebi_group heritage = heritage_berber }
 link = { eu5 = british_group eu5 = celtic_group heritage = heritage_brythonic }
 link = { eu5 = tibeto_burman_group heritage = heritage_burman }
 link = { eu5 = greek_group heritage = heritage_byzantine }
-link = { eu5 = west_african_group heritage = heritage_central_african } #heritage Central Africans are in EU5's West Africa Group
+link = { eu5 = west_african_group eu5 = volta_niger_group heritage = heritage_central_african } #heritage Central Africans are in EU5's West Africa Group
 link = { eu5 = german_group heritage = heritage_central_germanic }
 link = { eu5 = chinese_group eu5 = confucian_group heritage = heritage_chinese }
 link = { eu5 = confucian_group heritage = heritage_korean }
 link = { eu5 = jurchen_group eu5 = tungusic_group heritage = heritage_buyeo }
 link = { eu5 = thai_group heritage = heritage_tai }
-# link = { eu5 = ??? heritage = heritage_hmongic } #Hmong/Yao lack a culture group in EU5
+link = { eu5 = hmong_mien_group heritage = heritage_hmongic }
 link = { eu5 = dravidian_group eu5 = indian_group heritage = heritage_dravidian }
-link = { eu5 = ethiopian_group heritage = heritage_east_african }
+link = { eu5 = ethiopian_group eu5 = cushitic_group heritage = heritage_east_african } #Nubians and Dajus are Nilo-Saharan, below
 link = { eu5 = russian_group eu5 = slavic_group heritage = heritage_east_slavic }
 link = { eu5 = french_group heritage = heritage_frankish }
 link = { eu5 = celtic_group heritage = heritage_goidelic }
@@ -36,18 +36,18 @@ link = { eu5 = mongolian_group heritage = heritage_mongolic }
 link = { eu5 = scandinavian_group heritage = heritage_north_germanic }
 link = { eu5 = tibeto_burman_group heritage = heritage_qiangic }
 link = { eu5 = west_african_group heritage = heritage_sahelian }
-link = { eu5 = west_african_group heritage = heritage_senegambian }
-#link = { eu5 = ??? heritage = heritage_somalian } #Somalis do not have a culture group in EU5
-#link = { eu5 = ??? heritage = heritage_bantu } #No Bantu group in EU5 (shocking honestly)
+link = { eu5 = atlantic_group eu5 = west_african_group heritage = heritage_senegambian }
+link = { eu5 = cushitic_group eu5 = east_african_nomad_group heritage = heritage_somalian }
+link = { eu5 = bantu_group heritage = heritage_bantu }
 link = { eu5 = slavic_group eu5 = south_slavic_group heritage = heritage_south_slavic }
 link = { eu5 = tibetan_group eu5 = tibeto_burman_group heritage = heritage_tibetan }
 link = { eu5 = turkic_group heritage = heritage_turkic }
-#link = { eu5 = ??? heritage = heritage_ugro_permian } #Permic cultures have no culture group in EU5
-#link = { eu5 = ??? heritage = heritage_volga_finnic } #Permic cultures have no culture group in EU5
-link = { eu5 = west_african_group heritage = heritage_west_african }
+link = { eu5 = permic_group eu5 = ob_ugric_group heritage = heritage_ugro_permian }
+link = { eu5 = mordvinic_group heritage = heritage_volga_finnic } #Maris and Meryas have no culture group in EU5
+link = { eu5 = west_african_group eu5 = atlantic_group heritage = heritage_west_african }
 link = { eu5 = british_group heritage = heritage_west_germanic }
 link = { eu5 = slavic_group heritage = heritage_west_slavic }
-link = { eu5 = west_african_group heritage = heritage_yoruba }
+link = { eu5 = volta_niger_group eu5 = west_african_group heritage = heritage_yoruba }
 #link = { eu5 = ??? heritage = heritage_tocharian } #Tocharians extinct by EU5 timeframe, no culture group
 link = { eu5 = carpathian_group eu5 = romanian_group heritage = heritage_vlach }
 link = { eu5 = caucasian_group heritage = heritage_caucasian }
@@ -73,6 +73,10 @@ link = { eu5 = pyrenean_group language = language_basque }
 link = { eu5 = tatar_group language = language_oghur }
 
 ##Complex (Requires BOTH heritage and a language)
+link = { eu5 = kru_group eu5 = west_african_group heritage = heritage_akan language = language_kru }
+link = { eu5 = ethiopian_group eu5 = nilosahelian_group heritage = heritage_east_african language = language_sudanic }
+link = { eu5 = papuan_group eu5 = austronesian_group heritage = heritage_austronesian language = language_papuan }
+link = { eu5 = indian_group eu5 = indo_aryan_group eu5 = nepali_group heritage = heritage_indo_aryan language = language_pahari }
 link = { eu5 = bohemian_group heritage = heritage_west_slavic language = language_czech_slovak }
 link = { eu5 = swiss_group heritage = heritage_central_germanic language = language_french }
 link = { eu5 = swiss_group heritage = heritage_central_germanic language = language_occitano_romance }

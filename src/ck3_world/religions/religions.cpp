@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <utility>
 
@@ -46,6 +47,12 @@ void ck3::Religions::ParseFaithDatabase(std::istream& input_stream)
 void ck3::Religions::ParseRites(std::istream& input_stream)
 {
    const auto parse_rite = [this](const std::string& rite_id, std::istream& input_stream) {
+      const auto rite_blob = commonItems::stringOfItem(input_stream).getString();
+      if (!rite_blob.contains('{'))  // deleted rite, id=none
+      {
+         return;
+      }
+      auto rite_stream = std::stringstream(rite_blob);
       std::string tag;
       std::string name;
       std::string source;
@@ -66,7 +73,7 @@ void ck3::Religions::ParseRites(std::istream& input_stream)
          data = std::make_unique<Faith>(input_stream, std::stoll(rite_id));
       });
       rite_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-      rite_parser.parseStream(input_stream);
+      rite_parser.parseStream(rite_stream);
       if (data)
       {
          if (tag.empty())
@@ -100,7 +107,13 @@ void ck3::Religions::ParseOnlyReligions(std::istream& input_stream)
 {
    commonItems::parser religions_parser;
    religions_parser.registerRegex(R"(\d+)", [this](const std::string& religion_id, std::istream& input_stream) {
-      const std::shared_ptr<Religion> new_religion = std::make_shared<Religion>(input_stream, std::stoll(religion_id));
+      const auto religion_blob = commonItems::stringOfItem(input_stream).getString();
+      if (!religion_blob.contains('{'))  // deleted religion, id=none
+      {
+         return;
+      }
+      auto religion_stream = std::stringstream(religion_blob);
+      const auto new_religion = std::make_shared<Religion>(religion_stream, std::stoll(religion_id));
       religions_.insert(std::make_pair(new_religion->GetID(), new_religion));
    });
    religions_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
@@ -112,7 +125,13 @@ void ck3::Religions::ParseFaiths(std::istream& input_stream)
 {
    commonItems::parser faiths_parser;
    faiths_parser.registerRegex(R"(\d+)", [this](const std::string& faith_id, std::istream& input_stream) {
-      const std::shared_ptr<Faith> new_faith = std::make_shared<Faith>(input_stream, std::stoll(faith_id));
+      const auto faith_blob = commonItems::stringOfItem(input_stream).getString();
+      if (!faith_blob.contains('{'))  // deleted faith, id=none
+      {
+         return;
+      }
+      auto faith_stream = std::stringstream(faith_blob);
+      const auto new_faith = std::make_shared<Faith>(faith_stream, std::stoll(faith_id));
       faiths_.insert(std::make_pair(new_faith->GetID(), new_faith));
    });
    faiths_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);

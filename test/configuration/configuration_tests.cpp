@@ -119,16 +119,7 @@ TEST(ConfigurationTest, BadSaveNameThrowsException)  // NOLINT : clang-tidy doen
        std::invalid_argument);
 }
 
-TEST(ConfigurationTest, TooNewCk3VersionThrowsException)  // NOLINT : clang-tidy doens't like gtest
-{
-   commonItems::ConverterVersion converter_version;
-   converter_version.loadVersion("test_files/version_old.txt");
-   const auto configuration = LoadConfiguration("test_files/configuration/ck3_version.txt");
-   EXPECT_THROW(configuration.Validate(converter_version),  // NOLINT : clang-tidy doens't like gtest
-       std::runtime_error);
-}
-
-TEST(ConfigurationTest, TooNewCk3VersionLogsError)  // NOLINT : clang-tidy doens't like gtest
+TEST(ConfigurationTest, TooNewCk3VersionIsTriedWithAWarning)  // NOLINT : clang-tidy doens't like gtest
 {
    commonItems::ConverterVersion converter_version;
    const std::stringstream log;
@@ -137,23 +128,15 @@ TEST(ConfigurationTest, TooNewCk3VersionLogsError)  // NOLINT : clang-tidy doens
 
    converter_version.loadVersion("test_files/version_old.txt");
    const auto configuration = LoadConfiguration("test_files/configuration/ck3_version.txt");
-   EXPECT_THROW(configuration.Validate(converter_version),  // NOLINT : clang-tidy doens't like gtest
-       std::runtime_error);
+   EXPECT_NO_THROW(configuration.Validate(converter_version));  // NOLINT : clang-tidy doens't like gtest
    EXPECT_THAT(log.str(), testing::HasSubstr(R"(CK3 version: 1.19.11.3)"));
-   EXPECT_THAT(log.str(), testing::HasSubstr(R"(CK3 version is v1.19.11.3, converter requires maximum v1.5!)"));
+   EXPECT_THAT(log.str(),
+       testing::HasSubstr(
+           R"([WARNING] !!! CK3 is 1.19.11.3, newer than the converter was made for, which is up to 1.5.)"));
    std::cout.rdbuf(cout_buffer);
 }
 
-TEST(ConfigurationTest, OldCk3VersionThrowsException)  // NOLINT : clang-tidy doens't like gtest
-{
-   commonItems::ConverterVersion converter_version;
-   converter_version.loadVersion("test_files/version_new.txt");
-   const auto configuration = LoadConfiguration("test_files/configuration/ck3_version.txt");
-   EXPECT_THROW(configuration.Validate(converter_version),  // NOLINT : clang-tidy doens't like gtest
-       std::runtime_error);
-}
-
-TEST(ConfigurationTest, OldCk3VersionLogsError)  // NOLINT : clang-tidy doens't like gtest
+TEST(ConfigurationTest, OldCk3VersionIsTriedWithAWarning)  // NOLINT : clang-tidy doens't like gtest
 {
    commonItems::ConverterVersion converter_version;
    const std::stringstream log;
@@ -163,10 +146,11 @@ TEST(ConfigurationTest, OldCk3VersionLogsError)  // NOLINT : clang-tidy doens't 
    converter_version.loadVersion("test_files/version_new.txt");
    const auto configuration = LoadConfiguration("test_files/configuration/ck3_version.txt");
 
-   EXPECT_THROW(configuration.Validate(converter_version),  // NOLINT : clang-tidy doens't like gtest
-       std::runtime_error);
+   EXPECT_NO_THROW(configuration.Validate(converter_version));  // NOLINT : clang-tidy doens't like gtest
    EXPECT_THAT(log.str(), testing::HasSubstr(R"(CK3 version: 1.19.11.3)"));
-   EXPECT_THAT(log.str(), testing::HasSubstr(R"(CK3 version is v1.19.11.3, converter requires minimum v2.5!)"));
+   EXPECT_THAT(log.str(),
+       testing::HasSubstr(
+           R"([WARNING] !!! CK3 is 1.19.11.3, older than the converter was made for, which is from 2.5 on.)"));
 
    std::cout.rdbuf(cout_buffer);
 }

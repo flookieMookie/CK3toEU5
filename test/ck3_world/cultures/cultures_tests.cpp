@@ -27,3 +27,17 @@ TEST(CK3WorldCulturesTests, BundledCulturesCanBeLoaded)  // NOLINT : clang-tidy 
    EXPECT_EQ("akan", culture1->second->GetTemplate());
    EXPECT_EQ("kru", culture2->second->GetTemplate());
 }
+
+TEST(CK3WorldCulturesTests, DeletedCulturesAreSkipped)  // NOLINT : clang-tidy doens't like gtest
+{
+   std::stringstream input;
+   input << "cultures={\n";
+   input << "\t13=none\n";
+   input << "\t15={culture_template=\"kru\"}\n";
+   input << "}\n";
+
+   const ck3::Cultures cultures(input);
+
+   ASSERT_EQ(1, cultures.GetCultures().size());
+   EXPECT_EQ("kru", cultures.GetCultures().at(15)->GetTemplate());  // NOLINT(readability-magic-numbers)
+}

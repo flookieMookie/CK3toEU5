@@ -3,7 +3,61 @@
 # A CK3 culture EU5 calls by the same name (castilian, czech) needs no link, and one with no EU5
 # equivalent at all gets a culture of its own. Each EU5 culture named here stands in for the CK3 one
 # wherever CK3 has it, and where EU5 already has it in 1337 it stays.
+# link = { ck3 = ck3culture }
+# EU5's culture of that name is another people, and it has none for CK3's, which gets its own.
 
+# Europe
 link = { eu5 = andalusi ck3 = andalusian }    # the Arabised Iberians of al-Andalus
+link = { eu5 = leonese ck3 = asturleonese }
+link = { eu5 = highland ck3 = gaelic }        # the Gaels of Scotland
+link = { eu5 = lower_saxon ck3 = saxon }      # the Old Saxons; EU5's saxon are those of Meissen
 link = { eu5 = slovak ck3 = slovien }         # CK3's Slovaks, who share Czech's language there
 link = { eu5 = slovene ck3 = carantanian }    # the Slovenes' forebears
+link = { eu5 = kashubian ck3 = pommeranian }  # the Slavs of Pomerania
+link = { eu5 = pruthenian ck3 = prussian }    # the Baltic Prussians; EU5's prussian are Germans
+link = { eu5 = latvian ck3 = latgalian }
+link = { eu5 = sapmi ck3 = sami }
+link = { eu5 = bjarmian ck3 = samoyed }       # whom CK3 calls Bjarmians too
+link = { eu5 = meschera_culture ck3 = meshchera }
+link = { ck3 = avar }                         # the Avars of the steppe; EU5's are those of the Caucasus
+
+# Africa
+link = { eu5 = guanche ck3 = guanches }
+link = { eu5 = coptic_culture ck3 = remenkimi }
+link = { eu5 = ometo_culture ck3 = welayta }
+link = { eu5 = kanembu_culture ck3 = kanuri }
+link = { eu5 = fulbe ck3 = pulaar }
+link = { eu5 = mandinka ck3 = malinke }
+
+# The Middle East and the steppe
+link = { eu5 = syriac_culture ck3 = assyrian }
+link = { eu5 = mandean_culture ck3 = mandaean }
+link = { eu5 = farsi_culture ck3 = persian }
+link = { eu5 = kyrgyz_culture ck3 = kirghiz }
+link = { eu5 = tuvan_culture ck3 = uriankhai }
+link = { eu5 = yugur_culture ck3 = yughur }
+link = { eu5 = mongolian_culture ck3 = mongol }
+
+# India
+link = { eu5 = kamarupi ck3 = assamese }
+link = { eu5 = orissan ck3 = oriya }
+link = { eu5 = kannauji ck3 = hindustani }    # whom CK3 calls Kannaujis too
+link = { eu5 = khas_culture ck3 = nepali }
+link = { eu5 = kannadiga ck3 = kannada }
+link = { eu5 = sinhalese ck3 = sinhala }
+link = { eu5 = kochini ck3 = kochinim }
+
+# The Far East
+link = { eu5 = rma_culture ck3 = qiang }
+link = { eu5 = mi_niah_culture ck3 = tangut }  # the Tanguts' own name for themselves
+link = { eu5 = jingpo_culture ck3 = kachin }
+link = { eu5 = yao_china_culture ck3 = yao }  # EU5's yao_culture are the Yao of East Africa
+link = { eu5 = zhuang_culture ck3 = bouxcuengh }
+link = { eu5 = vietnamese_culture ck3 = viet }
+link = { eu5 = ryukyu_culture ck3 = ryukyuan }
+link = { eu5 = formosan_culture ck3 = amis }
+link = { eu5 = ilocano_culture ck3 = iloko }
+link = { eu5 = buginese_culture ck3 = bugis }
+link = { eu5 = torajan_culture ck3 = toraja }
+link = { eu5 = orang_asli_culture ck3 = senoi }
+link = { eu5 = nicobarese_culture ck3 = nakkavaram }

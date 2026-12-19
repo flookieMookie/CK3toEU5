@@ -52,11 +52,9 @@ void Converter::Convert()
    Log(LogLevel::Progress) << "50%";
 
    Log(LogLevel::Info) << "-> Loading mappings.";
-   const mappers::Mappers mappers(std::filesystem::path("configurables"));
-   mappers.LogCoverageReport(ck3_world.GetRealms(),
-       ck3_world.GetReligions(),
-       ck3_world.GetCultures(),
-       ck3_world.GetLandedTitles());
+   mappers::Mappers mappers(std::filesystem::path("configurables"));
+   mappers.FitToSave(ck3_world.GetSaveVersion(), ck3_world.GetTitles(), ck3_world.GetLandedTitles());
+   mappers.LogCoverageReport(ck3_world.GetRealms(), ck3_world.GetCultures(), ck3_world.GetTitles());
 
    Log(LogLevel::Info) << "-> Building EU5 countries.";
    const eu5::GameDefinitions game_definitions(configuration_.GetEU5Directory());

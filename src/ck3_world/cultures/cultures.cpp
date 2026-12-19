@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <utility>
 
@@ -29,7 +30,13 @@ void ck3::Cultures::ParseCultures(std::istream& input_stream)
 {
    commonItems::parser cultures_parser;
    cultures_parser.registerRegex(R"(\d+)", [this](const std::string& culture_id, std::istream& input_stream) {
-      const auto new_culture = std::make_shared<Culture>(input_stream, std::stoll(culture_id));
+      const auto culture_blob = commonItems::stringOfItem(input_stream).getString();
+      if (!culture_blob.contains('{'))  // deleted culture, id=none
+      {
+         return;
+      }
+      auto culture_stream = std::stringstream(culture_blob);
+      const auto new_culture = std::make_shared<Culture>(culture_stream, std::stoll(culture_id));
       cultures_.insert(std::make_pair(new_culture->GetID(), new_culture));
    });
    cultures_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);

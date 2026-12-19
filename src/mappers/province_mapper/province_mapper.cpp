@@ -6,9 +6,11 @@
 #include <vector>
 
 #include "CommonRegexes.h"
+#include "GameVersion.h"
 #include "Log.h"
 #include "Parser.h"
 #include "ParserHelpers.h"
+#include "land_changes.hpp"
 
 namespace
 {
@@ -111,4 +113,70 @@ const std::vector<long long>& mappers::ProvinceMapper::GetCK3Provinces(const std
 {
    const auto mapping = eu5_to_ck3_.find(eu5_location);
    return mapping == eu5_to_ck3_.end() ? kNoProvinces : mapping->second;
+}
+
+const std::vector<std::string>& mappers::ProvinceMapper::GetLocationsOfBarony(const std::string& barony_key) const
+{
+   const auto province = province_of_barony_.find(barony_key);
+   return province == province_of_barony_.end() ? kNoLocations : GetEU5Locations(province->second);
+}
+
+bool mappers::ProvinceMapper::IsKnownToHaveNoLocation(const std::string& barony_key) const
+{
+   const auto province = province_of_barony_.find(barony_key);
+   if (province == province_of_barony_.end())
+   {
+      return false;
+   }
+   // Fitting to a save leaves an empty entry for a province that lost its locations or never had any.
+   const auto mapping = ck3_to_eu5_.find(province->second);
+   return mapping != ck3_to_eu5_.end() && mapping->second.empty();
+}
+
+void mappers::ProvinceMapper::FitToSave(const LandChanges& land_changes,
+    const GameVersion& save_version,
+    const std::set<std::string>& save_baronies,
+    const std::map<std::string, long long>& province_of_barony)
+{
+   province_of_barony_ = province_of_barony;
+   for (const auto& change: land_changes.GetChanges())
+   {
+      const bool is_older = save_version < change.version;
+      for (const auto& [barony, province]: change.former_baronies)
+      {
+         // One the installed game dropped can only be found this way, whatever the save's version.
+         if (is_older || !province_of_barony.contains(barony))
+         {
+            province_of_barony_.insert_or_assign(barony, province);
+         }
+      }
+      if (is_older)
+      {
+         continue;
+      }
+      for (const auto& [barony, locations]: change.new_baronies)
+      {
+         const auto province = province_of_barony_.find(barony);
+         if (province == province_of_barony_.end())
+         {
+            continue;
+         }
+         auto& own_locations = ck3_to_eu5_[province->second];
+         if (!save_baronies.contains(barony))
+         {
+            continue;
+         }
+         // The locations were its neighbours' until now.
+         for (const auto& location: locations)
+         {
+            auto& provinces = eu5_to_ck3_[location];
+            for (const auto neighbour: provinces)
+            {
+               std::erase(ck3_to_eu5_[neighbour], location);
+            }
+            provinces = {province->second};
+            own_locations.emplace_back(location);
+         }
+      }
+   }
 }

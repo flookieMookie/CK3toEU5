@@ -36,15 +36,36 @@ TEST(MappersLanguageMapperTests, SeveralLanguagesShareOne)  // NOLINT : clang-ti
    ASSERT_EQ("serbo_croatian_language", mapper.GetEU5Language("language_slavonic"));
 }
 
-TEST(MappersLanguageMapperTests, NameListResolvesToTheSameLanguage)  // NOLINT : clang-tidy doens't like gtest
+TEST(MappersLanguageMapperTests, NameListsTellSpeakersOfOneLanguageApart)  // NOLINT : clang-tidy doens't like gtest
 {
    std::stringstream input;
-   input << "link = { eu5 = arabic_language ck3 = language_arabic name_list = name_list_levantine }\n";
+   input << "link = { eu5 = galician_dialect ck3 = language_iberian name_list = name_list_galician }\n";
+   input << "link = { eu5 = castilian_dialect ck3 = language_iberian }\n";
+   input << "link = { eu5 = portuguese_dialect ck3 = language_iberian name_list = name_list_portuguese name_list = "
+            "name_list_lusitanian }\n";
    const LanguageMapper mapper(input);
 
-   ASSERT_EQ("arabic_language", mapper.GetEU5LanguageForNameList("name_list_levantine"));
-   // Name lists are kept apart from languages.
-   ASSERT_FALSE(mapper.GetEU5Language("name_list_levantine").has_value());
+   // Cultures have their name lists without the prefix.
+   EXPECT_EQ("galician_dialect", mapper.GetEU5Language("language_iberian", {"galician"}));
+   EXPECT_EQ("portuguese_dialect", mapper.GetEU5Language("language_iberian", {"portuguese"}));
+   EXPECT_EQ("portuguese_dialect", mapper.GetEU5Language("language_iberian", {"name_list_lusitanian"}));
+   // A hybrid has those of both its parents.
+   EXPECT_EQ("galician_dialect", mapper.GetEU5Language("language_iberian", {"french", "galician"}));
+   // Everyone else takes the link without one, wherever it stands in the file.
+   EXPECT_EQ("castilian_dialect", mapper.GetEU5Language("language_iberian", {"visigothic"}));
+   EXPECT_EQ("castilian_dialect", mapper.GetEU5Language("language_iberian"));
+}
+
+TEST(MappersLanguageMapperTests, ANameListAloneIsNoLanguage)  // NOLINT : clang-tidy doens't like gtest
+{
+   std::stringstream input;
+   input << "link = { eu5 = karluk_language ck3 = language_turkic name_list = name_list_karluk }\n";
+   const LanguageMapper mapper(input);
+
+   EXPECT_EQ("karluk_language", mapper.GetEU5Language("language_turkic", {"karluk"}));
+   EXPECT_FALSE(mapper.GetEU5Language("language_turkic", {"turkish"}).has_value());
+   EXPECT_FALSE(mapper.GetEU5Language("language_turkic").has_value());
+   EXPECT_FALSE(mapper.GetEU5Language("language_iranian", {"karluk"}).has_value());
 }
 
 TEST(MappersLanguageMapperTests, UnmappedLanguageReturnsNothing)  // NOLINT : clang-tidy doens't like gtest

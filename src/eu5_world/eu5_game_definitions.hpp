@@ -58,7 +58,14 @@ class GameDefinitions
       religions_.insert(religion);
       religion_blocks_[religion] = block;
    }
+   // The languages and dialects EU5's cultures speak. Where a language has dialects they speak those.
    [[nodiscard]] const auto& GetLanguages() const { return languages_; }
+   // A language's dialects, the default one first where EU5 names one; empty for a language without any.
+   [[nodiscard]] std::vector<std::string> GetDialects(const std::string& language) const;
+   [[nodiscard]] bool HasDefaultDialect(const std::string& language) const
+   {
+      return languages_with_default_dialect_.contains(language);
+   }
    [[nodiscard]] const auto& GetCultureGroups() const { return culture_groups_; }
    [[nodiscard]] const auto& GetCultureDefinitions() const { return culture_definitions_; }
 
@@ -74,12 +81,15 @@ class GameDefinitions
    // Culture definitions need their contents as well as their names.
    void LoadCultures(const std::filesystem::path& folder);
    void LoadReligionBlocks(const std::filesystem::path& folder);
+   void LoadDialects(const std::filesystem::path& folder);
 
    std::set<std::string> tags_;
    std::set<std::string> cultures_;
    std::set<std::string> religions_;
    std::map<std::string, std::string> religion_blocks_;
    std::set<std::string> languages_;
+   std::map<std::string, std::vector<std::string>> dialects_;
+   std::set<std::string> languages_with_default_dialect_;
    std::set<std::string> culture_groups_;
    std::map<std::string, CultureDefinition> culture_definitions_;
 };

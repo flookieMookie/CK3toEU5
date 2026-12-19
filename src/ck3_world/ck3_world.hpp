@@ -17,6 +17,7 @@
 #include "dynasties/dynasties.hpp"
 #include "flags/flags.hpp"
 #include "geography/county_details.hpp"
+#include "geography/districts.hpp"
 #include "geography/province_holdings.hpp"
 #include "realms/realms.hpp"
 #include "relations/opinions.hpp"
@@ -38,6 +39,7 @@ class CK3World
    [[nodiscard]] const auto& GetCultures() const { return cultures_; }
 
    [[nodiscard]] const auto& GetConversionDate() const { return end_date_; }
+   [[nodiscard]] const auto& GetSaveVersion() const { return ck3_version_; }
    [[nodiscard]] const auto& GetTitles() const { return titles_; }
    [[nodiscard]] const auto& GetCharacters() const { return characters_; }
    [[nodiscard]] const auto& GetDynasties() const { return dynasties_; }
@@ -67,6 +69,9 @@ class CK3World
    void LoadMods(const configuration::Configuration& configuration);
    void LoadLandedTitles(const configuration::Configuration& configuration);
    void LoadHouseDefinitions(const configuration::Configuration& configuration);
+   // A CK3 patch that renames what is read here leaves the converter with nothing and no error, so
+   // what no save should lack is checked for, and its absence logged.
+   void WarnOfMissingData() const;
 
    // savegame processing
 
@@ -85,6 +90,7 @@ class CK3World
    // world
    Titles titles_;
    ProvinceHoldings province_holdings_;
+   Districts districts_;
    Characters characters_;
    Dynasties dynasties_;
    Religions religions_;

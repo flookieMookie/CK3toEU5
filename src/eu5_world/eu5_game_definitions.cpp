@@ -13,6 +13,7 @@ namespace
 {
 const std::filesystem::path kCountriesFolder = std::filesystem::path("game") / "in_game" / "setup" / "countries";
 const std::filesystem::path kCulturesFolder = std::filesystem::path("game") / "in_game" / "common" / "cultures";
+const std::filesystem::path kLanguagesFolder = std::filesystem::path("game") / "in_game" / "common" / "languages";
 const std::filesystem::path kReligionsFolder = std::filesystem::path("game") / "in_game" / "common" / "religions";
 
 const std::string kTagPattern = R"([A-Z0-9]{3})";
@@ -23,6 +24,7 @@ eu5::GameDefinitions::GameDefinitions(const std::filesystem::path& eu5_directory
 {
    LoadKeys(eu5_directory / kCountriesFolder, tags_, kTagPattern);
    LoadCultures(eu5_directory / kCulturesFolder);
+   LoadDialects(eu5_directory / kLanguagesFolder);
    LoadKeys(eu5_directory / kReligionsFolder, religions_, kKeyPattern);
    LoadReligionBlocks(eu5_directory / kReligionsFolder);
 
@@ -41,6 +43,12 @@ std::string eu5::GameDefinitions::GetReligionBlock(const std::string& religion) 
 {
    const auto block = religion_blocks_.find(religion);
    return block == religion_blocks_.end() ? std::string() : block->second;
+}
+
+std::vector<std::string> eu5::GameDefinitions::GetDialects(const std::string& language) const
+{
+   const auto dialects = dialects_.find(language);
+   return dialects == dialects_.end() ? std::vector<std::string>() : dialects->second;
 }
 
 bool eu5::GameDefinitions::ReligionHasSchools(const std::string& religion) const
@@ -224,5 +232,59 @@ void eu5::GameDefinitions::LoadCultures(const std::filesystem::path& folder)
          languages_.insert(definition.language);
       }
       culture_groups_.insert(definition.groups.begin(), definition.groups.end());
+   }
+}
+
+void eu5::GameDefinitions::LoadDialects(const std::filesystem::path& folder)
+{
+   if (!std::filesystem::exists(folder))
+   {
+      return;
+   }
+
+   // east_slavic_language = { dialects = { russian_dialect = { default = yes } novgorodian_dialect = { } } }
+   std::string language;
+   bool is_default = false;
+   commonItems::parser dialect_parser;
+   dialect_parser.registerKeyword("default", [&is_default](std::istream& input_stream) {
+      is_default = commonItems::getString(input_stream) == "yes";
+   });
+   dialect_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+   commonItems::parser dialects_parser;
+   dialects_parser.registerRegex(kKeyPattern,
+       [this, &language, &is_default, &dialect_parser](const std::string& dialect, std::istream& input_stream) {
+          is_default = false;
+          dialect_parser.parseStream(input_stream);
+          auto& dialects = dialects_[language];
+          dialects.insert(is_default ? dialects.begin() : dialects.end(), dialect);
+          if (is_default)
+          {
+             languages_with_default_dialect_.insert(language);
+          }
+       });
+   dialects_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+   commonItems::parser language_parser;
+   language_parser.registerKeyword("dialects", [&dialects_parser](std::istream& input_stream) {
+      dialects_parser.parseStream(input_stream);
+   });
+   language_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+   for (const auto& entry: std::filesystem::directory_iterator(folder))
+   {
+      if (!entry.is_regular_file() || entry.path().extension() != ".txt")
+      {
+         continue;
+      }
+      commonItems::parser parser;
+      parser.registerRegex(kKeyPattern,
+          [&language, &language_parser](const std::string& key, std::istream& input_stream) {
+             language = key;
+             language_parser.parseStream(input_stream);
+          });
+      parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+      parser.parseFile(entry.path());
+      parser.clearRegisteredKeywords();
    }
 }

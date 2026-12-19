@@ -24,7 +24,9 @@ ck3::CountyDetail::CountyDetail(std::istream& input_stream, std::string county_k
 void ck3::CountyDetail::ParseCountyDetails(std::istream& input_stream)
 {
    commonItems::parser parser;
-   parser.registerKeyword("development", [this](const std::string&, std::istream& input_stream) {
+   // CK3 1.21 renamed development to prosperity, on the same scale. "axel_30" is what the bundled
+   // rakaly, older than that version, calls it.
+   parser.registerRegex("development|prosperity|axel_30", [this](const std::string&, std::istream& input_stream) {
       development_ = commonItems::singleInt(input_stream).getInt();
    });
    parser.registerKeyword("culture", [this](const std::string&, std::istream& input_stream) {

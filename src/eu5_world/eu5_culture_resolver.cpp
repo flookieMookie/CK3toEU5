@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <utility>
 
 #include "eu5_country.hpp"
 #include "external/commonItems/Localization/LocalizationDatabase.h"
@@ -35,6 +36,32 @@ std::string SanitizeName(const std::string& name)
    }
    return clean;
 }
+
+std::size_t CountShared(const std::vector<std::string>& groups, const std::vector<std::string>& others)
+{
+   return static_cast<std::size_t>(std::ranges::count_if(groups, [&others](const std::string& group) {
+      return std::ranges::find(others, group) != others.end();
+   }));
+}
+
+// Whether a culture is closer to one relative than to another. Speaking its language counts most. Else
+// it has to share both more of its groups and a larger part of them: Walloons, whom EU5 counts among
+// the Dutch and Germans too, are no less French for it, nor are Sorbs less Polabian than Czech.
+bool IsCloser(const eu5::CultureDefinition& culture,
+    const eu5::CultureDefinition& relative,
+    const eu5::CultureDefinition& other)
+{
+   const bool speaks_relatives = !culture.language.empty() && culture.language == relative.language;
+   const bool speaks_others = !culture.language.empty() && culture.language == other.language;
+   if (speaks_relatives != speaks_others)
+   {
+      return speaks_relatives;
+   }
+   const auto shared = CountShared(relative.groups, culture.groups);
+   const auto shared_with_other = CountShared(other.groups, culture.groups);
+   return shared > shared_with_other &&
+          (shared_with_other == 0 || shared * other.groups.size() > shared_with_other * relative.groups.size());
+}
 }  // namespace
 
 eu5::CultureResolver::CultureResolver(const GameDefinitions& game_definitions,
@@ -59,7 +86,7 @@ eu5::CultureResolver::CultureResolver(const GameDefinitions& game_definitions,
    }
 }
 
-std::vector<std::string> eu5::CultureResolver::GroupsFor(const ck3::Culture& ck3_culture) const
+std::vector<std::vector<std::string>> eu5::CultureResolver::LinkedGroups(const ck3::Culture& ck3_culture) const
 {
    if (culture_group_mapper_ == nullptr)
    {
@@ -67,36 +94,50 @@ std::vector<std::string> eu5::CultureResolver::GroupsFor(const ck3::Culture& ck3
    }
 
    // A link for this heritage and language together is the most particular, so it comes first.
-   std::vector<std::string> groups =
-       culture_group_mapper_->GetEU5CultureGroups(ck3_culture.GetHeritage(), ck3_culture.GetLanguage());
-   if (groups.empty())
+   std::vector links{culture_group_mapper_->GetEU5CultureGroups(ck3_culture.GetHeritage(), ck3_culture.GetLanguage()),
+       culture_group_mapper_->GetEU5CultureGroups(ck3_culture.GetHeritage()),
+       culture_group_mapper_->GetEU5CultureGroupsForLanguage(ck3_culture.GetLanguage())};
+   for (const auto& name_list: ck3_culture.GetNameLists())
    {
-      groups = culture_group_mapper_->GetEU5CultureGroups(ck3_culture.GetHeritage());
-   }
-   if (groups.empty())
-   {
-      groups = culture_group_mapper_->GetEU5CultureGroupsForLanguage(ck3_culture.GetLanguage());
-   }
-   if (groups.empty())
-   {
-      for (const auto& name_list: ck3_culture.GetNameLists())
-      {
-         groups = culture_group_mapper_->GetEU5CultureGroupsForNameList(name_list);
-         if (!groups.empty())
-         {
-            break;
-         }
-      }
+      links.emplace_back(culture_group_mapper_->GetEU5CultureGroupsForNameList(name_list));
    }
 
    // A group EU5 does not define would be rejected along with the culture that named it.
    if (game_definitions_ != nullptr && game_definitions_->IsLoaded())
    {
-      std::erase_if(groups, [this](const std::string& group) {
-         return !game_definitions_->HasCultureGroup(group);
-      });
+      for (auto& groups: links)
+      {
+         std::erase_if(groups, [this](const std::string& group) {
+            return !game_definitions_->HasCultureGroup(group);
+         });
+      }
    }
-   return groups;
+   std::erase_if(links, [](const std::vector<std::string>& groups) {
+      return groups.empty();
+   });
+   return links;
+}
+
+std::vector<std::string> eu5::CultureResolver::GroupsFor(const ck3::Culture& ck3_culture) const
+{
+   const auto links = LinkedGroups(ck3_culture);
+   return links.empty() ? std::vector<std::string>() : links.front();
+}
+
+std::vector<std::string> eu5::CultureResolver::AllGroupsFor(const ck3::Culture& ck3_culture) const
+{
+   std::vector<std::string> all;
+   for (const auto& groups: LinkedGroups(ck3_culture))
+   {
+      for (const auto& group: groups)
+      {
+         if (std::ranges::find(all, group) == all.end())
+         {
+            all.push_back(group);
+         }
+      }
+   }
+   return all;
 }
 
 std::optional<std::string> eu5::CultureResolver::LanguageFor(const ck3::Culture& ck3_culture) const
@@ -106,18 +147,7 @@ std::optional<std::string> eu5::CultureResolver::LanguageFor(const ck3::Culture&
       return std::nullopt;
    }
 
-   auto language = language_mapper_->GetEU5Language(ck3_culture.GetLanguage());
-   if (!language.has_value())
-   {
-      for (const auto& name_list: ck3_culture.GetNameLists())
-      {
-         language = language_mapper_->GetEU5LanguageForNameList(name_list);
-         if (language.has_value())
-         {
-            break;
-         }
-      }
-   }
+   auto language = language_mapper_->GetEU5Language(ck3_culture.GetLanguage(), ck3_culture.GetNameLists());
    if (language.has_value() && game_definitions_ != nullptr && game_definitions_->IsLoaded() &&
        !game_definitions_->HasLanguage(*language))
    {
@@ -126,16 +156,119 @@ std::optional<std::string> eu5::CultureResolver::LanguageFor(const ck3::Culture&
    return language;
 }
 
+std::optional<std::string> eu5::CultureResolver::GetSpokenLanguage(const std::string& ck3_language,
+    const ck3::Culture* ck3_culture) const
+{
+   if (language_mapper_ == nullptr)
+   {
+      return std::nullopt;
+   }
+
+   // A foreign language at court says nothing about the culture's own dialect.
+   const bool is_own = ck3_culture != nullptr && ck3_culture->GetLanguage() == ck3_language;
+   auto language =
+       language_mapper_->GetEU5Language(ck3_language, is_own ? ck3_culture->GetNameLists() : std::set<std::string>{});
+   if (!language.has_value() || game_definitions_ == nullptr || !game_definitions_->IsLoaded() ||
+       game_definitions_->HasLanguage(*language))
+   {
+      return language;
+   }
+
+   const auto groups = is_own ? AllGroupsFor(*ck3_culture) : std::vector<std::string>{};
+   std::optional<std::string> spoken;
+   std::pair<std::size_t, int> most_relatives{0, 0};
+   for (const auto& dialect: game_definitions_->GetDialects(*language))
+   {
+      // By how close they are first: the Welsh are British and Celtic, the Bretons French and Celtic.
+      std::pair<std::size_t, int> relatives{0, 0};
+      for (const auto& [name, definition]: game_definitions_->GetCultureDefinitions())
+      {
+         if (definition.language == dialect)
+         {
+            const auto shared = CountShared(definition.groups, groups);
+            relatives = shared > relatives.first
+                            ? std::pair(shared, 1)
+                            : std::pair(relatives.first, relatives.second + (shared == relatives.first));
+         }
+      }
+      if (relatives > most_relatives)
+      {
+         spoken = dialect;
+         most_relatives = relatives;
+      }
+      // The default comes first, and is taken wherever anyone speaks it.
+      if (spoken.has_value() && game_definitions_->HasDefaultDialect(*language))
+      {
+         break;
+      }
+   }
+   return spoken;
+}
+
+eu5::CultureDefinition eu5::CultureResolver::ProfileOf(const ck3::Culture& ck3_culture) const
+{
+   if (game_definitions_ != nullptr)
+   {
+      for (const auto& candidate: CandidatesFor(NameOf(ck3_culture)))
+      {
+         if (const auto* definition = game_definitions_->GetCultureDefinition(candidate); definition != nullptr)
+         {
+            return *definition;
+         }
+      }
+   }
+   CultureDefinition profile;
+   profile.language = GetSpokenLanguage(ck3_culture.GetLanguage(), &ck3_culture).value_or("");
+   profile.groups = AllGroupsFor(ck3_culture);
+   return profile;
+}
+
 bool eu5::CultureResolver::IsCompatible(const ck3::Culture& ck3_culture, const std::string& eu5_culture) const
+{
+   return IsPartOf(eu5_culture, ck3_culture).value_or(true);
+}
+
+bool eu5::CultureResolver::StandsFor(const std::string& eu5_culture, const ck3::Culture& ck3_culture) const
 {
    if (game_definitions_ == nullptr)
    {
-      return true;
+      return false;
+   }
+   const auto candidates = CandidatesFor(NameOf(ck3_culture));
+   if (std::ranges::any_of(candidates, [this](const std::string& candidate) {
+          return game_definitions_->HasCulture(candidate);
+       }))
+   {
+      return std::ranges::find(candidates, eu5_culture) != candidates.end();
+   }
+   const auto* definition = game_definitions_->GetCultureDefinition(eu5_culture);
+   if (definition == nullptr || definition->language.empty())
+   {
+      return false;
+   }
+   const auto noted = ck3_profiles_.find(NameOf(ck3_culture));
+   const auto& language = noted != ck3_profiles_.end() ? noted->second.language : ProfileOf(ck3_culture).language;
+   return definition->language == language && IsPartOf(eu5_culture, ck3_culture).value_or(false);
+}
+
+std::optional<bool> eu5::CultureResolver::IsPartOf(const std::string& eu5_culture,
+    const ck3::Culture& ck3_culture) const
+{
+   if (game_definitions_ == nullptr)
+   {
+      return std::nullopt;
    }
    const auto* definition = game_definitions_->GetCultureDefinition(eu5_culture);
    if (definition == nullptr)
    {
-      // Not a culture we can reason about. Leave whatever EU5 put there.
+      // Not a culture we can reason about.
+      return std::nullopt;
+   }
+
+   // The very culture, by CK3's name or EU5's own for it.
+   const auto candidates = CandidatesFor(NameOf(ck3_culture));
+   if (std::ranges::find(candidates, eu5_culture) != candidates.end())
+   {
       return true;
    }
 
@@ -157,19 +290,17 @@ bool eu5::CultureResolver::IsCompatible(const ck3::Culture& ck3_culture, const s
 
    const auto groups = GroupsFor(ck3_culture);
    const auto language = LanguageFor(ck3_culture);
-   if (groups.empty() && !language.has_value())
+   if (CountShared(definition->groups, groups) == 0 && (!language.has_value() || *language != definition->language))
    {
-      // Nothing maps. Silence is not disagreement, so EU5's own data stands.
-      return true;
+      return false;
    }
 
-   if (std::ranges::any_of(groups, [definition](const std::string& group) {
-          return std::ranges::find(definition->groups, group) != definition->groups.end();
-       }))
-   {
-      return true;
-   }
-   return language.has_value() && *language == definition->language;
+   // Related, but another of CK3's cultures may be closer, and then it is a detail of that one.
+   const auto noted = ck3_profiles_.find(NameOf(ck3_culture));
+   const auto profile = noted != ck3_profiles_.end() ? noted->second : ProfileOf(ck3_culture);
+   return std::ranges::none_of(ck3_profiles_, [definition, &profile](const auto& other) {
+      return IsCloser(*definition, other.second, profile);
+   });
 }
 
 std::string eu5::CultureResolver::NameOf(const ck3::Culture& ck3_culture)
@@ -191,10 +322,10 @@ void eu5::CultureResolver::NoteCK3Cultures(const std::map<long long, std::shared
          continue;
       }
       const auto name = NameOf(*culture);
-      const auto renamed = culture_mapper_ != nullptr ? culture_mapper_->GetEU5Culture(name) : std::nullopt;
-      for (const auto& candidate: {renamed.value_or(""), name, name + "_culture"})
+      ck3_profiles_.try_emplace(name, ProfileOf(*culture));
+      for (const auto& candidate: CandidatesFor(name))
       {
-         if (!name.empty() && game_definitions_->HasCulture(candidate))
+         if (game_definitions_->HasCulture(candidate))
          {
             ck3_counterparts_.emplace(candidate, name);
          }
@@ -202,7 +333,27 @@ void eu5::CultureResolver::NoteCK3Cultures(const std::map<long long, std::shared
    }
 }
 
-std::string eu5::CultureResolver::Resolve(const ck3::Culture& ck3_culture)
+std::vector<std::string> eu5::CultureResolver::CandidatesFor(const std::string& ck3_name) const
+{
+   if (ck3_name.empty() || (culture_mapper_ != nullptr && culture_mapper_->IsUnknownToEU5(ck3_name)))
+   {
+      return {};
+   }
+   // EU5 may have the culture under a name of its own, and then its culture of CK3's name is another
+   // people: CK3's Prussians are EU5's Pruthenians, and its Prussians are Germans.
+   if (culture_mapper_ != nullptr)
+   {
+      if (auto renamed = culture_mapper_->GetEU5Culture(ck3_name); renamed.has_value())
+      {
+         return {std::move(*renamed)};
+      }
+   }
+   // Its keys are inconsistent about the suffix - english and armenian_culture are both top level
+   // culture keys - so both spellings have to be tried.
+   return {ck3_name, ck3_name + "_culture"};
+}
+
+std::string eu5::CultureResolver::Resolve(const ck3::Culture& ck3_culture, const std::string& local_culture)
 {
    const auto& key = ck3_culture.GetName();
    if (const auto cached = resolved_.find(key); cached != resolved_.end())
@@ -220,19 +371,10 @@ std::string eu5::CultureResolver::Resolve(const ck3::Culture& ck3_culture)
       return {};
    }
 
-   // EU5 has this culture under a name of its own.
-   if (const auto renamed = culture_mapper_ != nullptr ? culture_mapper_->GetEU5Culture(name) : std::nullopt;
-       renamed.has_value() && game_definitions_ != nullptr && game_definitions_->HasCulture(*renamed))
-   {
-      resolved_.emplace(key, *renamed);
-      return *renamed;
-   }
-
-   // EU5 already has this culture. Its keys are inconsistent about the suffix - english and
-   // armenian_culture are both top level culture keys - so both spellings have to be tried.
+   // EU5 already has this culture.
    if (game_definitions_ != nullptr)
    {
-      for (const auto& candidate: {name, name + "_culture"})
+      for (const auto& candidate: CandidatesFor(name))
       {
          if (game_definitions_->HasCulture(candidate))
          {
@@ -242,30 +384,32 @@ std::string eu5::CultureResolver::Resolve(const ck3::Culture& ck3_culture)
       }
    }
 
-   const auto groups = GroupsFor(ck3_culture);
-   if (groups.empty())
-   {
-      // Without a group the culture cannot be placed, and a definition naming no group would be
-      // rejected. EU5's own culture stays.
-      unresolved_.insert(key);
-      resolved_.emplace(key, "");
-      return {};
-   }
-
-   auto language = LanguageFor(ck3_culture);
+   // A culture needs a language, but not a group: EU5 gives its Copts and Ainu none.
+   const auto groups = AllGroupsFor(ck3_culture);
+   auto language = GetSpokenLanguage(ck3_culture.GetLanguage(), &ck3_culture);
    if (!language.has_value())
    {
       // Borrow the language of an EU5 culture already in the group. Wrong in detail, but it keeps
       // the culture on the map instead of discarding it.
-      const auto borrowed = group_language_.find(groups.front());
-      if (borrowed == group_language_.end())
+      const auto borrowed = groups.empty() ? group_language_.end() : group_language_.find(groups.front());
+      const auto* locals =
+          game_definitions_ != nullptr ? game_definitions_->GetCultureDefinition(local_culture) : nullptr;
+      if (borrowed != group_language_.end())
       {
+         language = borrowed->second;
+      }
+      else if (locals != nullptr && !locals->language.empty())
+      {
+         language = locals->language;
+      }
+      else
+      {
+         // Not remembered, for there may be locals the next time.
          unresolved_.insert(key);
-         resolved_.emplace(key, "");
          return {};
       }
-      language = borrowed->second;
    }
+   unresolved_.erase(key);
 
    // Two CK3 cultures can sanitize to the same key - a campaign may name a hybrid after a culture
    // that already exists elsewhere in the save.
@@ -282,24 +426,19 @@ std::string eu5::CultureResolver::Resolve(const ck3::Culture& ck3_culture)
        ck3_culture.GetLocalizedName().value_or(""),
        {}};
    // Without graphical culture tags EU5 has no portraits or units for a culture's people. Borrow
-   // those of an EU5 culture speaking the same language, else one in the same group.
+   // those of its nearest EU5 relative: one speaking the same language, else one in the same groups.
    if (game_definitions_ != nullptr)
    {
-      const auto& definitions = game_definitions_->GetCultureDefinitions();
-      const auto relative = std::ranges::find_if(definitions, [&definition](const auto& candidate) {
-         return !candidate.second.gfx_tags.empty() && candidate.second.language == definition.language;
-      });
-      const auto group_member = std::ranges::find_if(definitions, [&definition](const auto& candidate) {
-         return !candidate.second.gfx_tags.empty() && !definition.groups.empty() &&
-                std::ranges::find(candidate.second.groups, definition.groups.front()) != candidate.second.groups.end();
-      });
-      if (relative != definitions.end())
+      std::pair<bool, std::size_t> nearest{false, 0};
+      for (const auto& [relative, candidate]: game_definitions_->GetCultureDefinitions())
       {
-         definition.gfx_tags = relative->second.gfx_tags;
-      }
-      else if (group_member != definitions.end())
-      {
-         definition.gfx_tags = group_member->second.gfx_tags;
+         const std::pair nearness{candidate.language == definition.language,
+             CountShared(candidate.groups, definition.groups)};
+         if (!candidate.gfx_tags.empty() && nearness > nearest)
+         {
+            definition.gfx_tags = candidate.gfx_tags;
+            nearest = nearness;
+         }
       }
    }
    generated_cultures_.insert_or_assign(generated_name, std::move(definition));

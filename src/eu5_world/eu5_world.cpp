@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <iterator>
 #include <map>
 #include <set>
 #include <string>
@@ -54,44 +55,34 @@ std::string JoinNames(const std::set<std::string>& names)
    return joined;
 }
 
-long long ProvinceOfBarony(const std::string& barony_key, const ck3::LandedTitles& landed_titles)
+// The save lists a title's de jure vassals, but leaves the field off entirely for many titles, so fall
+// back to the landed_titles hierarchy from the game files, which is always complete.
+std::vector<std::string> DeJureVassalKeysOf(const ck3::Title& title,
+    const IdTitleMap& id_title_map,
+    const ck3::LandedTitles& landed_titles)
 {
-   const auto landed_title = landed_titles.GetLandedTitles().find(barony_key);
-   if (landed_title == landed_titles.GetLandedTitles().end())
+   std::vector<std::string> keys;
+   for (const auto& vassal: title.GetDeJureVassals())
    {
-      return -1;
+      const auto vassal_title = id_title_map.find(vassal.GetID());
+      if (vassal_title != id_title_map.end())
+      {
+         keys.emplace_back(vassal_title->second->GetKey());
+      }
    }
-   return landed_title->second->GetProvince();
+   return keys.empty() ? landed_titles.GetChildren(title.GetKey()) : keys;
 }
 
-// Only baronies carry the province ID the province mappings are keyed on. The save lists a county's
-// baronies under de_jure_vassals, but leaves the field off entirely for many counties, so fall back
-// to the landed_titles hierarchy from the game files, which is always complete.
+// Only baronies carry the province ID the province mappings are keyed on.
 std::vector<std::string> BaronyKeysOf(const ck3::Title& county,
     const IdTitleMap& id_title_map,
     const ck3::LandedTitles& landed_titles)
 {
-   std::vector<std::string> barony_keys;
-   for (const auto& vassal: county.GetDeJureVassals())
-   {
-      const auto barony = id_title_map.find(vassal.GetID());
-      if (barony != id_title_map.end() && barony->second->GetLevel() == ck3::Level::kBarony)
-      {
-         barony_keys.emplace_back(barony->second->GetKey());
-      }
-   }
-   if (!barony_keys.empty())
-   {
-      return barony_keys;
-   }
-   for (const auto& child_key: landed_titles.GetChildren(county.GetKey()))
-   {
-      if (child_key.starts_with("b_"))
-      {
-         barony_keys.emplace_back(child_key);
-      }
-   }
-   return barony_keys;
+   auto keys = DeJureVassalKeysOf(county, id_title_map, landed_titles);
+   std::erase_if(keys, [](const std::string& key) {
+      return !key.starts_with("b_");
+   });
+   return keys;
 }
 
 // Most of a CK3 save has no EU5 counterpart - single county tribal realms across Asia and Africa
@@ -205,6 +196,11 @@ void GatherLandAndVassals(const std::vector<TitlePtr>& top_titles,
       {
          continue;
       }
+      // A merchant company under a liege has the rank of a county, but no land to give a country.
+      if (title->GetLevel() == ck3::Level::kCounty && title->IsLandless())
+      {
+         continue;
+      }
 
       const bool is_own_top_title = top_title_ids.contains(title->GetID());
       if (!is_own_top_title && title->GetHolder().has_value() && title->GetHolder()->GetID() != holder_id &&
@@ -262,19 +258,7 @@ std::shared_ptr<ck3::Realm> MakeVassalRealm(const std::vector<TitlePtr>& titles,
    {
       realm->AddHeldTitle(title);
    }
-   if ((*primary)->GetCapitalCounty().has_value())
-   {
-      const auto capital = id_title_map.find((*primary)->GetCapitalCounty()->GetID());
-      if (capital != id_title_map.end())
-      {
-         realm->SetCapitalCounty(capital->second);
-         const auto details = ck3_world.GetCountyDetails().GetCountyDetails().find(capital->second->GetKey());
-         if (details != ck3_world.GetCountyDetails().GetCountyDetails().end())
-         {
-            realm->SetCapitalDetails(details->second);
-         }
-      }
-   }
+   realm->FindCapital(id_title_map, ck3_world.GetCountyDetails());
    return realm;
 }
 
@@ -404,8 +388,8 @@ eu5::EU5World::EU5World(const ck3::CK3World& ck3_world,
       // Only a royal court has a language of its own in CK3.
       if (const auto& holder = realm.GetHolder(); holder && holder->GetCharacterRealm())
       {
-         if (const auto language =
-                 context.mappers.GetLanguageMapper().GetEU5Language(holder->GetCharacterRealm()->GetCourtLanguage());
+         if (const auto language = culture_resolver_.GetSpokenLanguage(holder->GetCharacterRealm()->GetCourtLanguage(),
+                 realm.GetCulture().get());
              language.has_value() && context.game_definitions.HasLanguage(*language))
          {
             country->SetCourtLanguage(*language);
@@ -489,53 +473,89 @@ std::optional<std::string> eu5::EU5World::ResolveCapitalLocation(const ck3::Real
    }
    const auto& landed_titles = context.ck3_world.GetLandedTitles();
    const auto& capital_county = *realm.GetCapitalCounty();
-   auto capital_barony_key = CapitalBaronyKey(capital_county, context.id_title_map);
-   const auto barony_keys = BaronyKeysOf(capital_county, context.id_title_map, landed_titles);
-   // CK3 lists a county's capital barony first, which covers counties the save left bare.
-   if (capital_barony_key.empty() && !barony_keys.empty())
+   // The barony the ruler sits in, then the county's own capital, then the rest of the county. CK3
+   // lists a county's capital first, which covers counties the save left bare.
+   std::vector<std::string> barony_keys;
+   if (realm.GetCapitalBarony())
    {
-      capital_barony_key = barony_keys.front();
+      barony_keys.emplace_back(realm.GetCapitalBarony()->GetKey());
    }
-   if (capital_barony_key.empty())
+   barony_keys.emplace_back(CapitalBaronyKey(capital_county, context.id_title_map));
+   std::ranges::copy(BaronyKeysOf(capital_county, context.id_title_map, landed_titles),
+       std::back_inserter(barony_keys));
+   for (const auto& barony_key: barony_keys)
    {
-      return std::nullopt;
+      const auto& locations = context.mappers.GetProvinceMapper().GetLocationsOfBarony(barony_key);
+      if (!locations.empty())
+      {
+         return locations.front();
+      }
    }
-   const auto& locations =
-       context.mappers.GetProvinceMapper().GetEU5Locations(ProvinceOfBarony(capital_barony_key, landed_titles));
-   if (locations.empty())
-   {
-      return std::nullopt;
-   }
-   return locations.front();
+   return std::nullopt;
 }
 
 void eu5::EU5World::SettleCapital(Country& country, const ck3::Realm& realm, const Context& context)
 {
-   const auto& capital = country.GetCapitalLocation();
    const auto& owned = country.GetLocations();
-   if (!capital.has_value() || std::ranges::find(owned, *capital) != owned.end() || !realm.GetCapitalCounty())
+   if (owned.empty())
+   {
+      country.ClearCapitalLocation();
+      return;
+   }
+   const auto is_owned = [&owned](const std::string& location) {
+      return std::ranges::find(owned, location) != owned.end();
+   };
+   if (const auto& capital = country.GetCapitalLocation(); capital.has_value() && is_owned(*capital))
    {
       return;
    }
    // Where two CK3 baronies share an EU5 location, a neighbour may have taken the capital's first. The
-   // capital is then the first place the country does hold in its CK3 capital county, and failing
-   // that EU5 chooses, as it would for a country that names none.
+   // capital is then the first place the country does hold in its CK3 capital county.
    const auto& landed_titles = context.ck3_world.GetLandedTitles();
-   for (const auto& barony_key: BaronyKeysOf(*realm.GetCapitalCounty(), context.id_title_map, landed_titles))
-   {
-      for (const auto& location:
-          context.mappers.GetProvinceMapper().GetEU5Locations(ProvinceOfBarony(barony_key, landed_titles)))
+   const auto settle_in = [&](const ck3::Title& county) {
+      for (const auto& barony_key: BaronyKeysOf(county, context.id_title_map, landed_titles))
       {
-         if (std::ranges::find(owned, location) != owned.end())
+         const auto& locations = context.mappers.GetProvinceMapper().GetLocationsOfBarony(barony_key);
+         if (const auto held = std::ranges::find_if(locations, is_owned); held != locations.end())
          {
-            country.SetCapitalLocation(location);
-            ++capitals_moved_;
+            country.SetCapitalLocation(*held);
+            return true;
+         }
+      }
+      return false;
+   };
+   if (realm.GetCapitalCounty() && settle_in(*realm.GetCapitalCounty()))
+   {
+      ++capitals_moved_;
+      return;
+   }
+   // Failing that the ruler moves to another county of their own, and failing that to the place in the
+   // realm where the most people live.
+   ++capitals_moved_away_;
+   if (const auto& holder = realm.GetHolder(); holder && holder->GetCharacterRealm().has_value())
+   {
+      for (const auto& title: holder->GetCharacterRealm()->GetDomain())
+      {
+         const auto county = title.GetPointer().lock();
+         if (county && county->GetLevel() == ck3::Level::kCounty && settle_in(*county))
+         {
             return;
          }
       }
    }
-   country.ClearCapitalLocation();
-   ++capitals_left_to_eu5_;
+   const auto& all_pops = context.location_data.GetPops();
+   const auto population_of = [&all_pops](const std::string& location) {
+      double population = 0.0;
+      if (const auto pops = all_pops.find(location); pops != all_pops.end())
+      {
+         for (const auto& pop: pops->second)
+         {
+            population += pop.size;
+         }
+      }
+      return population;
+   };
+   country.SetCapitalLocation(*std::ranges::max_element(owned, {}, population_of));
 }
 
 std::optional<eu5::EU5World::TagChoice> eu5::EU5World::ChooseTag(const ck3::Realm& realm,
@@ -654,8 +674,7 @@ void eu5::EU5World::AddCounty(Country& country, const ck3::Title& county, Contex
    const auto county_data = ReadCountyData(county, context);
    for (const auto& barony_key: barony_keys)
    {
-      for (const auto& location:
-          context.mappers.GetProvinceMapper().GetEU5Locations(ProvinceOfBarony(barony_key, landed_titles)))
+      for (const auto& location: context.mappers.GetProvinceMapper().GetLocationsOfBarony(barony_key))
       {
          if (context.claimed_locations.insert(location).second)
          {
@@ -714,12 +733,13 @@ void eu5::EU5World::ClaimLocation(Country& country,
    {
       return;
    }
+   county_cultures_.insert_or_assign(location, county_data.culture);
    const auto vanilla_culture = context.location_data.GetDominantCulture(location);
    if (vanilla_culture.empty() || culture_resolver_.IsCompatible(*county_data.culture, vanilla_culture))
    {
       return;
    }
-   const auto converted_culture = culture_resolver_.Resolve(*county_data.culture);
+   const auto converted_culture = culture_resolver_.Resolve(*county_data.culture, vanilla_culture);
    if (converted_culture.empty())
    {
       return;
@@ -729,7 +749,9 @@ void eu5::EU5World::ClaimLocation(Country& country,
    ++cultures_replaced_;
 }
 
-eu5::EU5World::PopulationWeights eu5::EU5World::WeighPopulation(const Country& country, const Context& context) const
+eu5::EU5World::PopulationWeights eu5::EU5World::WeighPopulation(const Country& country,
+    const std::shared_ptr<ck3::Culture>& rulers_culture,
+    const Context& context) const
 {
    PopulationWeights weights;
    const auto& location_data = context.location_data;
@@ -746,10 +768,20 @@ eu5::EU5World::PopulationWeights eu5::EU5World::WeighPopulation(const Country& c
       const auto vanilla_culture = location_data.GetDominantCulture(location);
       const auto converted_religion = location_religions_.find(location);
       const auto vanilla_religion = location_data.GetDominantReligion(location);
+      // The majority are whom CK3 says they are. It has no word on the rest.
+      const auto county_culture = county_cultures_.find(location);
+      const bool rulers_county = rulers_culture && county_culture != county_cultures_.end() &&
+                                 county_culture->second->GetID() == rulers_culture->GetID();
       for (const auto& pop: pops->second)
       {
-         const bool culture_rewritten = converted_culture != location_cultures_.end() && pop.culture == vanilla_culture;
-         weights.culture[culture_rewritten ? converted_culture->second : pop.culture] += pop.size;
+         const bool is_majority = pop.culture == vanilla_culture;
+         const auto& culture =
+             is_majority && converted_culture != location_cultures_.end() ? converted_culture->second : pop.culture;
+         weights.culture[culture] += pop.size;
+         if (is_majority ? rulers_county : rulers_culture && culture_resolver_.StandsFor(culture, *rulers_culture))
+         {
+            weights.rulers_culture[culture] += pop.size;
+         }
          const bool religion_rewritten =
              converted_religion != location_religions_.end() && pop.religion == vanilla_religion;
          weights.religion[religion_rewritten ? converted_religion->second : pop.religion] += pop.size;
@@ -765,20 +797,17 @@ void eu5::EU5World::AssignPopulationFaithAndCulture(Country& country,
 {
    // Now that the land is known, the country's religion and culture are settled against the pops
    // it actually holds. Its ruler's come first, as they did in CK3; the people's largest stands in
-   // for a faith EU5 has no religion for, and for a culture none of the country's people have.
-   const auto weights = WeighPopulation(country, context);
-   const auto& definitions = context.game_definitions;
-   const auto any = [](const std::string& /*name*/) {
-      return true;
-   };
-
+   // for a faith or culture EU5 has no place for.
    const auto rulers_culture = realm.GetCulture();
-   const auto resolved_culture = rulers_culture ? culture_resolver_.Resolve(*rulers_culture) : std::string{};
-   const auto is_rulers = [this, &rulers_culture, &resolved_culture](const std::string& culture) {
-      return rulers_culture &&
-             (culture == resolved_culture || culture_resolver_.IsCompatible(*rulers_culture, culture));
-   };
-   if (const auto culture = ChoosePrimaryCulture(is_rulers, weights.culture); culture.has_value())
+   const auto weights = WeighPopulation(country, rulers_culture, context);
+   country.SetUninhabited(weights.culture.empty() && !context.location_data.GetPops().empty());
+   const auto& definitions = context.game_definitions;
+   const auto locals = country.GetCapitalLocation().has_value()
+                           ? context.location_data.GetDominantCulture(*country.GetCapitalLocation())
+                           : std::string{};
+   const auto resolved_culture = rulers_culture ? culture_resolver_.Resolve(*rulers_culture, locals) : std::string{};
+   if (const auto culture = ChoosePrimaryCulture(resolved_culture, weights.rulers_culture, weights.culture);
+       culture.has_value())
    {
       // A generated culture is not in EU5's own definitions but will be shipped alongside.
       if (!definitions.IsLoaded() || definitions.HasCulture(*culture) ||
@@ -786,11 +815,16 @@ void eu5::EU5World::AssignPopulationFaithAndCulture(Country& country,
       {
          country.SetCulture(*culture);
          culture_resolver_.MarkUsed(*culture);
-         if (const auto peoples = ChoosePrimaryCulture(any, weights.culture); culture != peoples)
+         // A country without people has nobody to differ from.
+         const auto peoples = ChoosePrimaryCulture({}, {}, weights.culture);
+         if (peoples.has_value() && culture != peoples)
          {
             ++minority_culture_rulers_;
+            const bool shared = weights.culture.contains(*culture);
+            cultures_without_people_ += shared ? 0 : 1;
             Log(LogLevel::Debug) << "   " << country.GetTag() << " has its ruler's culture, " << *culture
-                                 << "; the largest among its people is " << peoples.value_or("none") << ".";
+                                 << (shared ? "" : ", which none of its people share") << "; the largest among them is "
+                                 << *peoples << ".";
          }
       }
    }
@@ -919,11 +953,17 @@ void eu5::EU5World::FitSubjectTypes(const GameDefinitions& game_definitions)
 
 void eu5::EU5World::AssignBuildings(const Context& context)
 {
-   // CK3 building to the EU5 one closest to it. A castle makes a stockade obsolete in EU5, so the
-   // walls outrank the hill fort where a holding had both.
+   // CK3 building to the EU5 one closest to it, first by its name until CK3 1.21 and then by those of
+   // the districts since. A castle makes a stockade obsolete in EU5, so the walls outrank the hill
+   // fort where a holding had both.
    static const std::vector<std::pair<std::string, std::string>> kBuildings = {{"curtain_walls", "castle"},
+       {"pb_walls", "castle"},
        {"hill_forts", "stockade"},
-       {"market_villages", "market_village"}};
+       {"pb_border_forts", "stockade"},
+       {"fortified_holds", "stockade"},
+       {"market_villages", "market_village"},
+       {"market_fairs", "market_village"},
+       {"pb_market", "market_village"}};
    std::map<std::string, std::string> owner_of_location;
    for (const auto& country: countries_)
    {
@@ -1084,8 +1124,9 @@ void eu5::EU5World::AssignWars(const Context& context)
          }
       }
    }
+   const auto& titles = context.ck3_world.GetTitles().GetTitles();
    const auto& landed_titles = context.ck3_world.GetLandedTitles();
-   // Every EU5 location under a CK3 title, down through the game files' hierarchy to its baronies.
+   // Every EU5 location under a CK3 title, down through its de jure vassals to its baronies.
    const auto locations_under = [&](const std::string& title_key) {
       std::vector<std::string> locations;
       std::vector<std::string> pending{title_key};
@@ -1095,15 +1136,15 @@ void eu5::EU5World::AssignWars(const Context& context)
          pending.pop_back();
          if (key.starts_with("b_"))
          {
-            const auto mapped =
-                context.mappers.GetProvinceMapper().GetEU5Locations(ProvinceOfBarony(key, landed_titles));
+            const auto mapped = context.mappers.GetProvinceMapper().GetLocationsOfBarony(key);
             locations.insert(locations.end(), mapped.begin(), mapped.end());
             continue;
          }
-         for (const auto& child: landed_titles.GetChildren(key))
-         {
-            pending.push_back(child);
-         }
+         const auto title = titles.find(key);
+         const auto children = title == titles.end()
+                                   ? landed_titles.GetChildren(key)
+                                   : DeJureVassalKeysOf(*title->second, context.id_title_map, landed_titles);
+         pending.insert(pending.end(), children.begin(), children.end());
       }
       return locations;
    };
@@ -1872,16 +1913,40 @@ void eu5::EU5World::LogReport() const
 void eu5::EU5World::LogLandReport() const
 {
    std::size_t total_locations = 0;
+   std::size_t without_land = 0;
+   std::size_t without_people = 0;
    std::size_t without_capital = 0;
    std::size_t without_religion = 0;
    for (const auto& country: countries_)
    {
+      if (country->GetLocations().empty())
+      {
+         ++without_land;
+         continue;
+      }
+      if (country->IsUninhabited())
+      {
+         ++without_people;
+         continue;
+      }
       total_locations += country->GetLocations().size();
       without_capital += country->GetCapitalLocation().has_value() ? 0 : 1;
       without_religion += country->GetReligion().has_value() ? 0 : 1;
    }
 
-   Log(LogLevel::Info) << "<> " << countries_.size() << " EU5 countries holding " << total_locations << " locations.";
+   Log(LogLevel::Info) << "<> " << countries_.size() - without_land - without_people << " EU5 countries holding "
+                       << total_locations << " locations.";
+   if (without_land > 0)
+   {
+      Log(LogLevel::Info) << "   " << without_land
+                          << " realms are too small for EU5's map, where a neighbour holds the same places, and are "
+                             "left out.";
+   }
+   if (without_people > 0)
+   {
+      Log(LogLevel::Info) << "   " << without_people
+                          << " realms have only land where nobody lives in EU5, and are left out.";
+   }
    if (realms_without_tag_ > 0)
    {
       Log(LogLevel::Warning) << "   " << realms_without_tag_ << " realms could not be given any tag and were dropped.";
@@ -1936,8 +2001,8 @@ void eu5::EU5World::LogTagReport() const
    }
    if (duplicate_tags_regenerated_ > 0)
    {
-      Log(LogLevel::Warning) << "   " << duplicate_tags_regenerated_
-                             << " realms mapped to a tag already taken and were given a generated one.";
+      Log(LogLevel::Info) << "   " << duplicate_tags_regenerated_
+                          << " realms mapped to a tag already taken and were given a generated one.";
    }
    if (!undefined_tags_.empty())
    {
@@ -1964,11 +2029,11 @@ void eu5::EU5World::LogFaithAndCultureReport() const
       Log(LogLevel::Info) << "   " << custom_religions_.size()
                           << " CK3 faiths EU5 has no religion for become religions of their own: " << names;
    }
-   if (capitals_moved_ + capitals_left_to_eu5_ > 0)
+   if (capitals_moved_ + capitals_moved_away_ > 0)
    {
       Log(LogLevel::Info) << "   " << capitals_moved_
-                          << " capitals moved to a place of their own in the same CK3 county, which a neighbour"
-                          << " shared, and " << capitals_left_to_eu5_ << " left for EU5 to choose.";
+                          << " capitals moved to another place in the same CK3 county, a neighbour holding theirs, and "
+                          << capitals_moved_away_ << " to another county, where neighbours hold all of theirs.";
    }
    if (!faiths_by_relative_.empty())
    {
@@ -1993,6 +2058,11 @@ void eu5::EU5World::LogFaithAndCultureReport() const
       Log(LogLevel::Info) << "   In " << faiths_without_followers_
                           << " of those, none of the people share their ruler's faith yet.";
    }
+   if (cultures_without_people_ > 0)
+   {
+      Log(LogLevel::Info) << "   In " << cultures_without_people_
+                          << " countries, none of the people share their ruler's culture.";
+   }
    const auto generated_cultures = culture_resolver_.GetUsedGeneratedCultures();
    if (!generated_cultures.empty())
    {
@@ -2001,8 +2071,10 @@ void eu5::EU5World::LogFaithAndCultureReport() const
    }
    if (!culture_resolver_.GetUnresolved().empty())
    {
-      Log(LogLevel::Warning) << "   " << culture_resolver_.GetUnresolved().size()
-                             << " CK3 cultures map to no EU5 culture group; EU5's own culture stands there.";
+      Log(LogLevel::Warning)
+          << "   " << culture_resolver_.GetUnresolved().size()
+          << " CK3 cultures could not be placed in EU5 by group, language or land, and are left out: "
+          << JoinNames(culture_resolver_.GetUnresolved());
    }
 }
 

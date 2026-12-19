@@ -4,6 +4,7 @@
 #include <iostream>
 #include <string>
 
+#include "CommonRegexes.h"
 #include "Log.h"
 #include "Parser.h"
 #include "ParserHelpers.h"
@@ -31,7 +32,8 @@ void ck3::Building::ParseBuilding(std::istream& input_stream)
          }
          catch (std::exception&)
          {
-            Log(LogLevel::Warning) << "Province building level stoi fail: " << level_string << " from " << type;
+            // Nothing wrong with that: special buildings like generic_university have no level.
+            Log(LogLevel::Debug) << "Province building level stoi fail: " << level_string << " from " << type;
          }
       }
       level_ = 1;
@@ -40,6 +42,7 @@ void ck3::Building::ParseBuilding(std::istream& input_stream)
    parser.registerKeyword("disabled", [this](const std::string&, std::istream& input_stream) {
       disabled_ = (commonItems::singleString(input_stream).getString() == "yes");
    });
+   parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
    parser.parseStream(input_stream);
    parser.clearRegisteredKeywords();
 }

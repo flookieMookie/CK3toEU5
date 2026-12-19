@@ -81,6 +81,9 @@ TEST(MappersCultureGroupMapperTests, NameListMapsToGroups)  // NOLINT : clang-ti
    const CultureGroupMapper mapper(input);
 
    ASSERT_EQ("hibernian_group", mapper.GetEU5CultureGroupsForNameList("name_list_irish").front());
+   // Cultures have their name lists without the prefix.
+   ASSERT_FALSE(mapper.GetEU5CultureGroupsForNameList("irish").empty());
+   ASSERT_EQ("hibernian_group", mapper.GetEU5CultureGroupsForNameList("irish").front());
    ASSERT_TRUE(mapper.GetEU5CultureGroups("name_list_irish").empty());
 }
 

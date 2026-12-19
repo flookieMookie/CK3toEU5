@@ -256,6 +256,8 @@ class EU5World
    struct PopulationWeights
    {
       std::map<std::string, double> culture;
+      // Of those, the people who are of the ruler's CK3 culture.
+      std::map<std::string, double> rulers_culture;
       std::map<std::string, double> religion;
    };
 
@@ -288,9 +290,12 @@ class EU5World
        const std::string& location,
        const CountyData& county_data,
        const Context& context);
-   [[nodiscard]] PopulationWeights WeighPopulation(const Country& country, const Context& context) const;
+   [[nodiscard]] PopulationWeights WeighPopulation(const Country& country,
+       const std::shared_ptr<ck3::Culture>& rulers_culture,
+       const Context& context) const;
    void AssignReligiousSchool(Country& country, const ck3::Realm& realm, const Context& context);
-   // The capital, once the land is known: one of the country's own places in its CK3 capital county.
+   // The capital, once the land is known: a place of the country's own, in its CK3 capital county if
+   // it holds any there.
    void SettleCapital(Country& country, const ck3::Realm& realm, const Context& context);
    void AssignPopulationFaithAndCulture(Country& country,
        const ck3::Realm& realm,
@@ -309,6 +314,8 @@ class EU5World
    std::map<std::string, std::string> location_religions_;
    // EU5 location to the culture converted from the CK3 county, where the two disagree.
    std::map<std::string, std::string> location_cultures_;
+   // EU5 location to the CK3 culture of its county, which is that of most people there.
+   std::map<std::string, std::shared_ptr<ck3::Culture>> county_cultures_;
    CultureResolver culture_resolver_;
    std::vector<Dependency> dependencies_;
    std::set<std::pair<std::string, std::string>> alliances_;
@@ -340,12 +347,13 @@ class EU5World
    std::map<const ck3::Faith*, std::string> custom_religion_of_faith_;  // empty: the faith needs none
    std::size_t religions_replaced_ = 0;
    std::size_t capitals_moved_ = 0;
-   std::size_t capitals_left_to_eu5_ = 0;
+   std::size_t capitals_moved_away_ = 0;
    std::size_t cultures_replaced_ = 0;
    // Countries whose ruler and people differ, and which of the two the country followed.
    std::size_t minority_faith_rulers_ = 0;
    std::size_t faiths_without_followers_ = 0;
    std::size_t minority_culture_rulers_ = 0;
+   std::size_t cultures_without_people_ = 0;
    std::size_t realms_with_generated_tag_ = 0;
    std::size_t duplicate_tags_regenerated_ = 0;
    std::size_t vassals_demoted_ = 0;

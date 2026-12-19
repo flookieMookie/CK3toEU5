@@ -192,25 +192,19 @@ namespace
 {
 // The largest share among those `wanted` accepts. Shares of equal size go to the first by name, so
 // the same save always converts the same way.
-std::optional<std::string> LargestShare(const eu5::PopulationShares& population,
-    const std::function<bool(const std::string&)>& wanted)
+std::optional<std::string> LargestShare(const eu5::PopulationShares& population)
 {
    std::optional<std::string> largest;
    double size = 0.0;
    for (const auto& [name, share]: population)
    {
-      if (share > 0.0 && wanted(name) && (!largest.has_value() || share > size))
+      if (share > 0.0 && (!largest.has_value() || share > size))
       {
          largest = name;
          size = share;
       }
    }
    return largest;
-}
-
-bool Any(const std::string& /*name*/)
-{
-   return true;
 }
 }  // namespace
 
@@ -289,17 +283,18 @@ std::optional<std::string> eu5::ChooseStateReligion(const std::optional<std::str
    {
       return rulers_religion;
    }
-   return LargestShare(population, Any);
+   return LargestShare(population);
 }
 
-std::optional<std::string> eu5::ChoosePrimaryCulture(const std::function<bool(const std::string&)>& is_rulers,
+std::optional<std::string> eu5::ChoosePrimaryCulture(const std::string& rulers_culture,
+    const PopulationShares& rulers_people,
     const PopulationShares& population)
 {
-   if (auto culture = LargestShare(population, is_rulers); culture.has_value())
+   if (auto culture = LargestShare(rulers_people); culture.has_value())
    {
       return culture;
    }
-   return LargestShare(population, Any);
+   return rulers_culture.empty() ? LargestShare(population) : rulers_culture;
 }
 
 int eu5::StartingGoldFor(const double ck3_gold)

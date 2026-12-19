@@ -172,8 +172,8 @@ link = { eu5 = andamanese_religion ck3 = bilikuism ck3 = pulugaism }
 #link = { eu5 = chukchi_shamanism ck3 = ??? }
 link = { eu5 = hmongism ck3 = dab_qhuas } #CK3 File is named "hmongism"
 link = { eu5 = moism ck3 = moism }
-link = { eu5 = rmaism ck3 = rrmeaism }
-#link = { eu5 = shamanism ck3 = ??? }
+link = { eu5 = rmaism ck3 = rrmeaism ck3 = melieism } # the Qiang, and the Tanguts who are their kin
+link = { eu5 = shamanism ck3 = mu } # the spirit-mediums of Korea, whom EU5 has only as a policy
 link = { eu5 = tengri ck3 = tengri_pagan }
 link = { eu5 = tungusic_shamanism ck3 = shamanism }
 #link = { eu5 = yukaghir_shamanism ck3 = ??? }
@@ -294,7 +294,7 @@ link = { eu5 = samaritanism ck3 = samaritan } #But no Karaites? Really?
 link = { eu5 = mandeaism ck3 = mandeaism ck3 = mandaean_faith ck3 = sabianism }
 
 ##Manichaeism
-link = { eu5 = manichaeism ck3 = manichean }
+link = { eu5 = manichaeism ck3 = manichean ck3 = mingism }
 
 ##Muslim
 link = { eu5 = sunni ck3 = ashari school = ashari_school }
@@ -335,7 +335,7 @@ link = { eu5 = muonyjang_religion ck3 = dinka_pagan }
 link = { eu5 = nahuatl ck3 = cult_of_tlaloc ck3 = cult_of_tezcatlipoca ck3 = cult_of_quetzalcoatl }
 
 # Mod: East Asia Reboot
-link = { eu5 = protestant ck3 = protestant }
+link = { eu5 = lutheran ck3 = protestant }
 link = { eu5 = calvinist ck3 = reformed }
 link = { eu5 = sanjiao ck3 = tianrenganying ck3 = sanjiaoheliu ck3 = lixue ck3 = zhengyi ck3 = shangqing ck3 = quanzhen }
 link = { eu5 = ainu_religion ck3 = ainuism ck3 = ainu_paganism }

@@ -8,6 +8,7 @@
 
 namespace ck3
 {
+class Districts;
 class ProvinceHoldings
 {
   public:
@@ -15,6 +16,8 @@ class ProvinceHoldings
    explicit ProvinceHoldings(std::istream& input_stream);
 
    [[nodiscard]] const auto& GetProvinceHoldings() const { return province_holdings_; }
+
+   void LinkDistricts(const Districts& districts);
 
   private:
    void ParseProvinceHoldings(std::istream& input_stream);

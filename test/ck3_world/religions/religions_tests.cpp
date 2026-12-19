@@ -248,4 +248,25 @@ TEST(CK3WorldReligionsTests, ARiteKeepsItsOwnDoctrinesAndTenets)  // NOLINT : cl
    EXPECT_EQ((std::array{1, 2, 3}), rite->GetColor()->getRgbComponents());
 }
 
+TEST(CK3WorldReligionsTests, DeletedReligionsFaithsAndRitesAreSkipped)  // NOLINT : clang-tidy doens't like gtest
+{
+   Religions religions;
+   std::stringstream religion_input;
+   religion_input << "religions={ 3=none 7={ tag=\"christianity_religion\" faiths={ 12 } } }";
+   religions.ParseReligions(religion_input);
+   std::stringstream faith_input;
+   faith_input << "database={ 11=none 12={ religion=7 tag=\"christian_faith\" } }";
+   religions.ParseFaithDatabase(faith_input);
+   std::stringstream rite_input;
+   rite_input << "database={ 5=none 6={ rite_type=\"byzantine_rite\" faith=12 } }";
+   religions.ParseRites(rite_input);
+
+   ASSERT_EQ(1, religions.GetReligions().size());
+   EXPECT_EQ("christianity_religion", religions.GetReligions().at(7)->GetTag());
+   ASSERT_EQ(1, religions.GetFaiths().size());
+   EXPECT_EQ("christian_faith", religions.GetFaiths().at(12)->GetTag());
+   ASSERT_EQ(1, religions.GetRites().size());
+   EXPECT_EQ("byzantine_rite", religions.GetRites().at(6)->GetTag());
+}
+
 }  // namespace ck3

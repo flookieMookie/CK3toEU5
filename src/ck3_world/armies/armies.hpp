@@ -17,6 +17,7 @@ class Armies
 
    // Ruler character ID to the soldiers in the men-at-arms regiments they own.
    [[nodiscard]] const auto& GetMenAtArms() const { return men_at_arms_; }
+   [[nodiscard]] long long CountMenAtArms() const;
 
   private:
    std::map<long long, int> men_at_arms_;

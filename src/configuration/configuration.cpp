@@ -141,18 +141,19 @@ void Configuration::VerifyCK3Version(const commonItems::ConverterVersion& conver
 
    Log(LogLevel::Info) << "CK3 version: " << ck3_version->toShortString();
 
+   // Refusing would shut everyone out with each new patch, and most change nothing the converter reads.
    if (converter_version.getMinSource() > *ck3_version)
    {
-      Log(LogLevel::Error) << "CK3 version is v" << ck3_version->toShortString() << ", converter requires minimum v"
-                           << converter_version.getMinSource().toShortString() << "!";
-      throw std::runtime_error("Converter vs CK3 installation mismatch!");
+      Log(LogLevel::Warning) << "!!! CK3 is " << ck3_version->toShortString()
+                             << ", older than the converter was made for, which is from "
+                             << converter_version.getMinSource().toShortString() << " on. Some things may go wrong.";
    }
-
-   if (!converter_version.getMaxSource().isLargerishThan(*ck3_version))
+   else if (!converter_version.getMaxSource().isLargerishThan(*ck3_version))
    {
-      Log(LogLevel::Error) << "CK3 version is v" << ck3_version->toShortString() << ", converter requires maximum v"
-                           << converter_version.getMaxSource().toShortString() << "!";
-      throw std::runtime_error("Converter vs CK3 installation mismatch!");
+      Log(LogLevel::Warning) << "!!! CK3 is " << ck3_version->toShortString()
+                             << ", newer than the converter was made for, which is up to "
+                             << converter_version.getMaxSource().toShortString()
+                             << ". Some things may go wrong. If so, look for a newer converter.";
    }
 }
 

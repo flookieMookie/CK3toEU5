@@ -49,8 +49,15 @@ bool IsIndependent(const ck3::Title& title, const IdTitleMap& id_title_map)
    return !liege_title->second->GetHolder().has_value();
 }
 
-// Filters out landless titular titles - mercenary companies, holy orders, a landless Pope. Only the
-// holder needs checking: a ruler holding a titular title alongside real land is independent anyway.
+// A merchant company or a noble family is a county by rank, but there is no land to it.
+bool IsCountyWithLand(const ck3::Title& title)
+{
+   return title.GetLevel() == ck3::Level::kCounty && !title.IsLandless();
+}
+
+// Filters out landless titular titles - mercenary and merchant companies, holy orders, a landless
+// Pope. Only the holder needs checking: a ruler holding a titular title alongside real land is
+// independent anyway.
 bool HoldsLand(const ck3::Character& character)
 {
    if (!character.GetCharacterRealm().has_value())
@@ -60,7 +67,7 @@ bool HoldsLand(const ck3::Character& character)
    for (const auto& domain_title: character.GetCharacterRealm()->GetDomain())
    {
       const auto held = domain_title.GetPointer().lock();
-      if (held && (held->GetLevel() == ck3::Level::kCounty || held->GetLevel() == ck3::Level::kBarony))
+      if (held && (IsCountyWithLand(*held) || held->GetLevel() == ck3::Level::kBarony))
       {
          return true;
       }
@@ -102,7 +109,7 @@ void GatherCounties(const std::vector<TitlePtr>& held_titles,
       {
          continue;
       }
-      if (title->GetLevel() == ck3::Level::kCounty)
+      if (IsCountyWithLand(*title))
       {
          realm.AddCounty(title);
       }
@@ -158,19 +165,7 @@ ck3::Realms::Realms(const Titles& titles, const Characters& characters, const Co
       }
       GatherCounties(held_titles, de_facto_children, *realm);
 
-      if (realm->GetPrimaryTitle() && realm->GetPrimaryTitle()->GetCapitalCounty().has_value())
-      {
-         const auto capital = id_title_map.find(realm->GetPrimaryTitle()->GetCapitalCounty()->GetID());
-         if (capital != id_title_map.end())
-         {
-            realm->SetCapitalCounty(capital->second);
-            const auto details = county_details.GetCountyDetails().find(capital->second->GetKey());
-            if (details != county_details.GetCountyDetails().end())
-            {
-               realm->SetCapitalDetails(details->second);
-            }
-         }
-      }
+      realm->FindCapital(id_title_map, county_details);
       realms_.emplace_back(std::move(realm));
    }
 

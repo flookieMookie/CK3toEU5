@@ -147,3 +147,20 @@ TEST(CK3WorldCountyDetailsTests, LinkingMissingCultureIsIgnored)  // NOLINT : cl
 
    EXPECT_NO_THROW(details.LinkCultures(cultures));  // NOLINT : clang-tidy doens't like gtest
 }
+
+TEST(CK3WorldCountyDetailsTests, ProsperityIsDevelopment)  // NOLINT : clang-tidy doens't like gtest
+{
+   // CK3 1.21 renamed it, and the bundled rakaly has a name of its own for that.
+   std::stringstream input;
+   input << "counties={\n";
+   input << "c_middlesex={ axel_30=9 axel_03=0 opinion_of_liege=0 axel_21=4 county_control=25 culture=242 rite=0 }\n";
+   input << "c_essex={ prosperity=6 culture=242 rite=0 }\n";
+   input << "c_kent={ development=12 development_progress=0.5 culture=242 faith=0 }\n";
+   input << "}";
+
+   const ck3::CountyDetails details(input);
+
+   ASSERT_EQ(9, details.GetCountyDetails().at("c_middlesex")->GetDevelopment());
+   ASSERT_EQ(6, details.GetCountyDetails().at("c_essex")->GetDevelopment());
+   ASSERT_EQ(12, details.GetCountyDetails().at("c_kent")->GetDevelopment());
+}

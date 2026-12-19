@@ -6,16 +6,19 @@
 #include "culture_group_mapper/culture_group_mapper.hpp"
 #include "culture_mapper/culture_mapper.hpp"
 #include "language_mapper/language_mapper.hpp"
+#include "province_mapper/land_changes.hpp"
 #include "province_mapper/province_mapper.hpp"
 #include "religion_mapper/religion_mapper.hpp"
 #include "tag_mapper/tag_mapper.hpp"
+
+class GameVersion;
 
 namespace ck3
 {
 class Cultures;
 class LandedTitles;
 class Realms;
-class Religions;
+class Titles;
 }  // namespace ck3
 
 namespace mappers
@@ -36,11 +39,10 @@ class Mappers
    [[nodiscard]] const auto& GetLanguageMapper() const { return language_mapper_; }
    [[nodiscard]] const auto& GetProvinceMapper() const { return province_mapper_; }
 
+   // Fits the province links to the save, whose CK3 version decides which baronies there are.
+   void FitToSave(const GameVersion& save_version, const ck3::Titles& titles, const ck3::LandedTitles& landed_titles);
    // Reports what in this particular save fails to map, so the gaps can be filled in by hand.
-   void LogCoverageReport(const ck3::Realms& realms,
-       const ck3::Religions& religions,
-       const ck3::Cultures& cultures,
-       const ck3::LandedTitles& landed_titles) const;
+   void LogCoverageReport(const ck3::Realms& realms, const ck3::Cultures& cultures, const ck3::Titles& titles) const;
 
   private:
    TagMapper tag_mapper_;
@@ -49,6 +51,7 @@ class Mappers
    CultureMapper culture_mapper_;
    LanguageMapper language_mapper_;
    ProvinceMapper province_mapper_;
+   LandChanges land_changes_;
 };
 
 }  // namespace mappers

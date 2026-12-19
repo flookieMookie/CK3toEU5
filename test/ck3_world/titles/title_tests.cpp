@@ -135,3 +135,45 @@ TEST(CK3WorldTitleTests, SuccessionElectionCanBeLoaded)  // NOLINT : clang-tidy 
    ASSERT_EQ(43082, title.GetElectors()[1].GetID());
    ASSERT_EQ(16968, title.GetElectors()[2].GetID());
 }
+
+TEST(CK3WorldTitleTests, TitleTypesWithoutLandAreLandless)  // NOLINT : clang-tidy doens't like gtest
+{
+   const auto is_landless = [](const std::string& title) {
+      std::stringstream input(title);
+      return ck3::Title(input, 1).IsLandless();
+   };
+
+   ASSERT_TRUE(is_landless(R"(type="title_type_merchant_family" key="c_merchant_anjuvannam")"));
+   ASSERT_TRUE(is_landless(R"(type="title_type_noble_family" key="c_nf_doukas")"));
+   ASSERT_TRUE(is_landless(R"(key="x_mc_0" landless=yes)"));
+   ASSERT_FALSE(is_landless(R"(type="title_type_default_static" key="c_middlesex")"));
+   ASSERT_FALSE(is_landless(R"(type="title_type_nomad" key="x_nomad_3")"));
+   ASSERT_FALSE(is_landless(R"(key="c_middlesex")"));
+}
+
+TEST(CK3WorldTitleTests, NobleFamiliesHoldNoLandInOlderSavesEither)  // NOLINT : clang-tidy doens't like gtest
+{
+   std::stringstream family_input;
+   family_input << "{ key=\"c_nf_yamato\" capital=13179 }";
+   const ck3::Title family(family_input, 1);
+   std::stringstream county_input;
+   county_input << "{ key=\"c_yamato\" capital=13179 }";
+   const ck3::Title county(county_input, 2);
+
+   EXPECT_EQ(ck3::Level::kCounty, family.GetLevel());
+   EXPECT_TRUE(family.IsLandless());
+   EXPECT_FALSE(county.IsLandless());
+}
+
+TEST(CK3WorldTitleTests, LandlessTitlesKeepWhatFollowsTheFlag)  // NOLINT : clang-tidy doens't like gtest
+{
+   // As a mercenary company is saved, its type and the flag both saying the same.
+   std::stringstream input;
+   input << "type=\"title_type_mercenary_company\" landless=yes destroy_if_invalid_heir=yes key=\"x_d_mc_0\" holder=7";
+   const ck3::Title title(input, 1);
+
+   ASSERT_TRUE(title.IsLandless());
+   ASSERT_EQ("x_d_mc_0", title.GetKey());
+   ASSERT_TRUE(title.GetHolder().has_value());
+   ASSERT_EQ(7, title.GetHolder()->GetID());
+}

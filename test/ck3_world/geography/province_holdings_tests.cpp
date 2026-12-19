@@ -29,3 +29,15 @@ TEST(CK3WorldProvinceHoldingsTests, ProvinceHoldingsCanBeLoadedIfPresent)  // NO
    ASSERT_EQ("castle_holding", barony3->second->GetHoldingType());
    ASSERT_EQ(2, barony3->second->GetBuildings().size());
 }
+
+TEST(CK3WorldProvinceHoldingsTests, EmptyProvincesAreSkipped)  // NOLINT : clang-tidy doens't like gtest
+{
+   std::stringstream input;
+   input << "11=none\n";
+   input << "13={holding={type=\"castle_holding\"}}\n";
+
+   const ck3::ProvinceHoldings baronies(input);
+
+   ASSERT_EQ(1, baronies.GetProvinceHoldings().size());
+   EXPECT_EQ("castle_holding", baronies.GetProvinceHoldings().at(13)->GetHoldingType());  // NOLINT
+}

@@ -1,7 +1,6 @@
 #ifndef EU5_COUNTRY_H
 #define EU5_COUNTRY_H
 
-#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -66,11 +65,13 @@ using PopulationShares = std::map<std::string, double>;
 [[nodiscard]] std::optional<std::string> ChooseStateReligion(const std::optional<std::string>& rulers_religion,
     const PopulationShares& population);
 
-// The country's primary culture, on the same principle. CK3's cultures are broader than EU5's, so the
-// ruler's is whichever of the country's own cultures `is_rulers` accepts, the largest if several do.
-// A primary culture has to be one the country's people have, so a ruler with none of their own
-// people rules in the largest culture of those they do have.
-[[nodiscard]] std::optional<std::string> ChoosePrimaryCulture(const std::function<bool(const std::string&)>& is_rulers,
+// The country's primary culture, on the same principle. CK3's cultures are broader than EU5's, so
+// where some of the country's people are of the ruler's, it is the largest of EU5's cultures among
+// those: a French duke in Burgundy is Burgundian. With none of them it is the ruler's own all the
+// same, as EU5 itself has French princes over the Greeks of Achaea and Catalan dukes over those of
+// Athens. Only a culture EU5 has no place for, and so an empty one, leaves it to the people.
+[[nodiscard]] std::optional<std::string> ChoosePrimaryCulture(const std::string& rulers_culture,
+    const PopulationShares& rulers_people,
     const PopulationShares& population);
 
 // A country's starting treasury from its CK3 ruler's gold. The two games count money on much the same
@@ -121,12 +122,16 @@ class Country
    [[nodiscard]] const auto& GetFamily() const { return family_; }
    // Empty when the heir isn't converted.
    [[nodiscard]] const auto& GetHeirId() const { return heir_id_; }
+   // Whether nobody lives on its land in EU5, as on Madeira and the highest plains of Tibet.
+   [[nodiscard]] auto IsUninhabited() const { return uninhabited_; }
    // Whether the country makes it into the mod at all. One with no land is left out, and so is one
-   // needing a definition that lacks the culture or religion a definition requires, since EU5 would
-   // reject it. Anything else that names a country must check this, or it names one EU5 lacks.
+   // without people, of which EU5 starts none, and one needing a definition that lacks the culture or
+   // religion a definition requires, since EU5 would reject it. Anything else that names a country
+   // must check this, or it names one EU5 lacks.
    [[nodiscard]] bool IsWritten() const
    {
-      return !locations_.empty() && (!needs_definition_ || (culture_.has_value() && religion_.has_value()));
+      return !locations_.empty() && !uninhabited_ &&
+             (!needs_definition_ || (culture_.has_value() && religion_.has_value()));
    }
 
    // A ruler can only be written when the realm has a holder and EU5 will accept their culture and
@@ -144,6 +149,7 @@ class Country
    void SetReligiousSchool(std::string school) { religious_school_ = std::move(school); }
    void SetCulture(std::string culture) { culture_ = std::move(culture); }
    void SetNeedsDefinition(bool needs_definition) { needs_definition_ = needs_definition; }
+   void SetUninhabited(bool uninhabited) { uninhabited_ = uninhabited; }
    void SetTechnologyLevel(int level) { technology_level_ = level; }
    void SetCourtLanguage(std::string language) { court_language_ = std::move(language); }
    void SetRank(std::string rank) { rank_ = std::move(rank); }
@@ -161,6 +167,7 @@ class Country
    std::optional<std::string> religious_school_;
    std::optional<std::string> culture_;
    bool needs_definition_ = false;
+   bool uninhabited_ = false;
    std::string rank_ = "rank_county";
    int technology_level_ = 3;
    std::optional<std::string> court_language_;

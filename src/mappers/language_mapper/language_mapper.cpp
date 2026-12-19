@@ -9,6 +9,7 @@
 #include "Log.h"
 #include "Parser.h"
 #include "ParserHelpers.h"
+#include "src/mappers/name_list_key.hpp"
 
 namespace
 {
@@ -53,7 +54,7 @@ mappers::LanguageMapper::LanguageMapper(const std::filesystem::path& file_path)
    }
    ParseMappings(file_stream);
    Log(LogLevel::Info) << "<> Loaded " << ck3_language_to_eu5_language_.size() << " language mappings and "
-                       << ck3_name_list_to_eu5_language_.size() << " name list mappings.";
+                       << ck3_language_and_name_list_to_eu5_language_.size() << " for particular name lists.";
 }
 
 void mappers::LanguageMapper::ParseMappings(std::istream& input_stream)
@@ -67,11 +68,16 @@ void mappers::LanguageMapper::ParseMappings(std::istream& input_stream)
       }
       for (const auto& ck3_language: link.ck3_languages)
       {
-         ck3_language_to_eu5_language_.insert_or_assign(ck3_language, *link.eu5_language);
-      }
-      for (const auto& ck3_name_list: link.ck3_name_lists)
-      {
-         ck3_name_list_to_eu5_language_.insert_or_assign(ck3_name_list, *link.eu5_language);
+         if (link.ck3_name_lists.empty())
+         {
+            ck3_language_to_eu5_language_.insert_or_assign(ck3_language, *link.eu5_language);
+         }
+         for (const auto& ck3_name_list: link.ck3_name_lists)
+         {
+            ck3_language_and_name_list_to_eu5_language_.insert_or_assign(
+                std::pair(ck3_language, NameListKey(ck3_name_list)),
+                *link.eu5_language);
+         }
       }
    });
    parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
@@ -79,20 +85,20 @@ void mappers::LanguageMapper::ParseMappings(std::istream& input_stream)
    parser.clearRegisteredKeywords();
 }
 
-std::optional<std::string> mappers::LanguageMapper::GetEU5Language(const std::string& ck3_language) const
+std::optional<std::string> mappers::LanguageMapper::GetEU5Language(const std::string& ck3_language,
+    const std::set<std::string>& ck3_name_lists) const
 {
+   for (const auto& ck3_name_list: ck3_name_lists)
+   {
+      const auto mapping =
+          ck3_language_and_name_list_to_eu5_language_.find(std::pair(ck3_language, NameListKey(ck3_name_list)));
+      if (mapping != ck3_language_and_name_list_to_eu5_language_.end())
+      {
+         return mapping->second;
+      }
+   }
    const auto mapping = ck3_language_to_eu5_language_.find(ck3_language);
    if (mapping == ck3_language_to_eu5_language_.end())
-   {
-      return std::nullopt;
-   }
-   return mapping->second;
-}
-
-std::optional<std::string> mappers::LanguageMapper::GetEU5LanguageForNameList(const std::string& ck3_name_list) const
-{
-   const auto mapping = ck3_name_list_to_eu5_language_.find(ck3_name_list);
-   if (mapping == ck3_name_list_to_eu5_language_.end())
    {
       return std::nullopt;
    }
