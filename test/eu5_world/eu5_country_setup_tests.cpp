@@ -1,4 +1,5 @@
 #include <map>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -102,6 +103,17 @@ TEST(EU5WorldCountrySetupTests, TagsThatDontExistAreMarkedHistoric)  // NOLINT :
        "DAN = { # Denmark\n\tis_historic = yes\n\tcolor = map_DAN\n}\nCRI = {\n\tcolor = rgb { 1 2 3 }\n}\n"
        "SWE = {\n\tcolor = map_SWE\n}",
        Redefine(definitions, {{"DAN", {.historic = true}}, {"CRI", {.historic = false}}}));
+}
+
+TEST(EU5WorldCountrySetupTests, ReformsComeThroughTheTemplates)  // NOLINT : clang-tidy doens't like gtest
+{
+   CountrySetup setup;
+   setup.AddTemplate("south_east_asia_monarchy",
+       "type = monarchy\nreforms = {\n\tmandala_system # and no other\n}\ninclude = \"shared\"\n");
+   setup.AddTemplate("shared", "reforms = { one two }\ninclude = \"south_east_asia_monarchy\"\n");
+
+   EXPECT_EQ((std::set<std::string>{"mandala_system", "one", "two"}), setup.ReformsOf({"south_east_asia_monarchy"}));
+   EXPECT_TRUE(setup.ReformsOf({"unheard_of"}).empty());
 }
 
 }  // namespace eu5

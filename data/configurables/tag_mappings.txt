@@ -125,7 +125,7 @@ link = { ck3 = e_latin_empire eu5 = LAT }
 
 # British Isles
 
-link = { ck3 = c_brecknockshire eu5 = BRO }
+link = { ck3 = c_brecknockshire eu5 = BCN }
 link = { ck3 = c_cheshire eu5 = CET }
 link = { ck3 = d_connacht eu5 = CNN }
 link = { ck3 = k_cornwall eu5 = CRN }
@@ -1643,8 +1643,8 @@ link = { ck3 = c_malindi eu5 = MLI }
 link = { ck3 = d_mombasa eu5 = MBA }
 link = { ck3 = c_mombasa eu5 = MBA }
 link = { ck3 = k_zanj eu5 = ZAN }
-link = { ck3 = d_zanzibar eu5 = ZAN }
-link = { ck3 = c_zanzibar eu5 = ZAN }
+link = { ck3 = d_zanzibar eu5 = ZZB }
+link = { ck3 = c_zanzibar eu5 = ZZB }
 link = { ck3 = c_pemba eu5 = PEM }
 link = { ck3 = c_SUM_dharmasraya eu5 = SGT }
 link = { ck3 = c_SUM_barus eu5 = BUS }
@@ -1702,3 +1702,68 @@ link = { ck3 = d_IDO_bali eu5 = BLI }
 link = { ck3 = c_IDO_bali eu5 = BLI }
 link = { ck3 = c_IDO_wehale eu5 = WHL }
 link = { ck3 = k_siam eu5 = SIA }
+
+# Titles with the name and place of a country EU5 has, which would otherwise start beside their double
+
+link = { ck3 = c_subay eu5 = SBY } # Subay
+link = { ck3 = d_slavonia eu5 = SVN } # Slavonia
+link = { ck3 = c_riga eu5 = RIG } # Riga
+link = { ck3 = c_galloway eu5 = GLY } # Galloway
+link = { ck3 = c_orkney eu5 = ORK } # Orkney
+link = { ck3 = d_badakhshan eu5 = BKH } # Badakhshan
+link = { ck3 = c_badakhshan eu5 = BKH } # Badakhshan
+link = { ck3 = d_dali eu5 = CDL } # Dali
+link = { ck3 = c_dali eu5 = CDL } # Dali
+link = { ck3 = d_tamna eu5 = TMN } # Tamna
+link = { ck3 = c_tamna eu5 = TMN } # Tamna
+link = { ck3 = k_tuva eu5 = TVA } # Tuva
+link = { ck3 = d_aquitaine eu5 = AQN } # Aquitaine
+link = { ck3 = c_verdun eu5 = VDU } # Verdun
+link = { ck3 = c_valois eu5 = VLS } # Valois
+link = { ck3 = d_sennar eu5 = ALO } # Alodia
+link = { ck3 = d_baqlin eu5 = BQL } # Baqlin
+link = { ck3 = c_baqlin eu5 = BQL } # Baqlin
+link = { ck3 = d_bazin eu5 = BZN } # Bazin
+link = { ck3 = c_dahlak eu5 = DHK } # Dahlak
+link = { ck3 = c_dara eu5 = DRA } # Dara
+link = { ck3 = c_berta eu5 = FNJ } # Berta
+link = { ck3 = c_gumuz eu5 = GUM } # Gumuz
+link = { ck3 = d_algarve eu5 = ALV } # Algarve
+link = { ck3 = k_asturias eu5 = ATU } # Asturias
+link = { ck3 = d_asturias eu5 = ATU } # Asturias
+link = { ck3 = c_andujar eu5 = JAE } # Jaén
+link = { ck3 = d_murcia eu5 = MUC } # Murcia
+link = { ck3 = c_murcia eu5 = MUC } # Murcia
+link = { ck3 = c_sevilla eu5 = SEV } # Sevilla
+link = { ck3 = d_toledo eu5 = TOL } # Toledo
+link = { ck3 = c_toledo eu5 = TOL } # Toledo
+link = { ck3 = c_kangra eu5 = KGR } # Kangra
+link = { ck3 = c_SuMa_gorontalo eu5 = GRT } # Gorontalo
+link = { ck3 = c_PHI_lanao eu5 = LNO } # Lanao
+link = { ck3 = c_PHI_ma-i eu5 = MYI } # Ma-i
+link = { ck3 = c_novara eu5 = NVA } # Novara
+link = { ck3 = c_piacenza eu5 = PCZ } # Piacenza
+link = { ck3 = c_piombino eu5 = PIO } # Piombino
+link = { ck3 = c_rimini eu5 = RIM } # Rimini
+link = { ck3 = c_saluzzo eu5 = SAL } # Saluzzo
+link = { ck3 = c_volterra eu5 = VLT } # Volterra
+link = { ck3 = d_artois eu5 = ARS } # Artois
+link = { ck3 = c_artois eu5 = ARS } # Artois
+link = { ck3 = c_chiny eu5 = CHN } # Chiny
+link = { ck3 = c_loon eu5 = LOO } # Loon
+link = { ck3 = d_touat eu5 = TAT } # Touat
+link = { ck3 = c_touat eu5 = TAT } # Touat
+link = { ck3 = c_naumburg eu5 = NMB } # Naumburg
+link = { ck3 = c_ratzeburg eu5 = RZB } # Ratzeburg
+link = { ck3 = c_schwerin eu5 = SWR } # Schwerin
+link = { ck3 = c_verden eu5 = VRD } # Verden
+link = { ck3 = d_khuttal eu5 = KTT } # Khuttal
+link = { ck3 = c_khuttal eu5 = KTT } # Khuttal
+link = { ck3 = c_konstanz eu5 = KNZ } # Konstanz
+link = { ck3 = c_leuchtenburg eu5 = LEU } # Leuchtenberg
+link = { ck3 = d_passau eu5 = PSS } # Passau
+link = { ck3 = e_mongolia eu5 = MGE } # Mongolia
+link = { ck3 = d_baguirmi eu5 = BGI } # Baguirmi
+link = { ck3 = c_baguirmi eu5 = BGI } # Baguirmi
+link = { ck3 = c_ketu eu5 = KET } # Ketu
+link = { ck3 = k_sao eu5 = KOT } # Sao

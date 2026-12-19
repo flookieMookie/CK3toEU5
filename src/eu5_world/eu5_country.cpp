@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <map>
 #include <utility>
 
 #include "src/ck3_world/realms/realm.hpp"
@@ -110,6 +111,31 @@ bool IsSurrogate(unsigned int codepoint)
    return codepoint >= 0xD800U && codepoint <= 0xDFFFU;
 }
 }  // namespace
+
+eu5::TitleNaming eu5::TitleNamingOf(const std::string& title_key)
+{
+   // By key, since a save has its titles' names in whatever language it was played in.
+   static const std::map<std::string, TitleNaming> kNamings = {{"e_arabia", TitleNaming::kEmpire},
+       {"e_byzantium", TitleNaming::kEmpire},
+       {"e_latin_empire", TitleNaming::kEmpire},
+       {"e_mongol_empire", TitleNaming::kEmpire},
+       {"e_persia", TitleNaming::kEmpire},
+       {"h_eastern_roman_empire", TitleNaming::kEmpire},
+       {"h_roman_empire", TitleNaming::kEmpire},
+       {"e_deccan", TitleNaming::kPeople},
+       {"e_kirghiz_khanate", TitleNaming::kPeople},
+       {"e_uyghur_khanate", TitleNaming::kPeople},
+       {"e_wendish_empire", TitleNaming::kPeople},
+       {"k_magyar", TitleNaming::kPeople},
+       {"k_naiman", TitleNaming::kPeople}};
+   const auto naming = kNamings.find(title_key);
+   return naming == kNamings.end() ? TitleNaming::kPlain : naming->second;
+}
+
+std::string eu5::Country::GetName() const
+{
+   return name_.empty() ? CleanCK3Name(source_realm_->GetRealmName()) : name_;
+}
 
 std::string eu5::CleanCK3Name(const std::string& name)
 {

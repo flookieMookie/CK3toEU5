@@ -2767,7 +2767,7 @@
 	link = { ck3 = 1646 eu5 = shrewsbury eu5 = oswestry } # SHREWSBURY -> Shrewsbury, Oswestry
 	link = { ck3 = 1648 ck3 = 1647 eu5 = ludlow } # BISHOP'S CASTLE, LUDLOW -> Ludlow
 	link = { ck3 = 1663 eu5 = montgomery } # WELSHPOOL -> Montgomery
-	link = { ck3 = 1666 eu5 = penllyn eu5 = snowdon } # CORWEN -> Penllyn, Snowdon
+	link = { ck3 = 1666 eu5 = penllyn } # CORWEN -> Penllyn (Snowdon is a mountain nobody can own)
 	link = { ck3 = 1670 ck3 = 1672 eu5 = flint } # DENBIGH, RUTHIN -> Flint
 	link = { ck3 = 1669 eu5 = denbigh } # LLANDUDNO -> Denbigh
 	link = { ck3 = 1667 eu5 = conwy } # CAERNARFON -> Conway

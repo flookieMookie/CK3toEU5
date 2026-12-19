@@ -20,7 +20,7 @@ const std::string kTagPattern = R"([A-Z0-9]{3})";
 const std::string kKeyPattern = R"([a-z_0-9]+)";
 }  // namespace
 
-eu5::GameDefinitions::GameDefinitions(const std::filesystem::path& eu5_directory)
+eu5::GameDefinitions::GameDefinitions(const std::filesystem::path& eu5_directory): text_keys_(eu5_directory)
 {
    LoadKeys(eu5_directory / kCountriesFolder, tags_, kTagPattern);
    LoadCultures(eu5_directory / kCulturesFolder);
@@ -36,7 +36,7 @@ eu5::GameDefinitions::GameDefinitions(const std::filesystem::path& eu5_directory
    }
    Log(LogLevel::Info) << "<> EU5 defines " << tags_.size() << " country tags, " << cultures_.size() << " cultures in "
                        << culture_groups_.size() << " groups speaking " << languages_.size() << " languages, and "
-                       << religions_.size() << " religions.";
+                       << religions_.size() << " religions, and has " << text_keys_.size() << " texts.";
 }
 
 std::string eu5::GameDefinitions::GetReligionBlock(const std::string& religion) const

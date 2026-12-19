@@ -185,7 +185,7 @@ void WarsFile::Create(const std::filesystem::path& folder_path)
    }
    auto wars = KeepEntriesAbout(contents, 1, kept_tags);
 
-   // The converted ones go inside war_manager, before its closing brace.
+   // The converted ones join them.
    std::string converted;
    for (const auto& war: eu5_world_.GetWars())
    {
@@ -195,8 +195,7 @@ void WarsFile::Create(const std::filesystem::path& folder_path)
    {
       converted += "\n" + WriteTruce(truce);
    }
-   const auto closing = wars.rfind('}');
-   wars.insert(closing == std::string::npos ? wars.size() : closing, converted);
+   wars = AddToSection(wars, "war_manager", converted);
 
    Log(LogLevel::Info) << "\t<> Wrote " << eu5_world_.GetWars().size() << " wars and " << eu5_world_.GetTruces().size()
                        << " truces from the CK3 save.";

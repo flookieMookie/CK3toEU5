@@ -2,6 +2,7 @@
 #define OUT_COUNTRIES_FILE_H
 
 #include <filesystem>
+#include <map>
 #include <optional>
 #include <set>
 #include <string>
@@ -58,6 +59,11 @@ namespace out
 [[nodiscard]] std::optional<std::string> ReligiousSchoolFor(const std::optional<std::string>& religion);
 // Whether a school is one of law, which EU5 opens only to a country leaning to jurisprudence.
 [[nodiscard]] bool SchoolNeedsJurisprudence(const std::string& school);
+
+// The templates - laws, estate privileges, parliament - each converted country takes up from the one that
+// held its capital in EU5's 1337, by tag. Nothing for a country that doesn't: see TemplatesFor.
+[[nodiscard]] std::map<std::string, std::vector<std::string>> TemplatesOfCountries(const eu5::EU5World& eu5_world,
+    const eu5::VanillaCountries& vanilla_countries);
 
 // Writes setup/start/10_countries.txt: which EU5 locations each country owns at the start date.
 class CountriesFile: public OutputFile

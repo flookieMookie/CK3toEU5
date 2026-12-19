@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -40,6 +41,8 @@ class CountrySetup
    [[nodiscard]] std::optional<std::string> GovernmentTypeOf(const std::string& block) const;
    // The templates a country block includes that describe its government rather than its exploration.
    [[nodiscard]] std::vector<std::string> GovernmentTemplatesOf(const std::string& block) const;
+   // The government reforms a country starts with through templates like those.
+   [[nodiscard]] std::set<std::string> ReformsOf(const std::vector<std::string>& template_names) const;
    // The landlocked variant of a template where EU5 has one: the coastal ones add naval laws, which a
    // country without a port may not hold.
    [[nodiscard]] std::string LandlockedVariantOf(const std::string& template_name) const;

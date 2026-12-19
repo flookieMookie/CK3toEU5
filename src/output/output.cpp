@@ -20,6 +20,7 @@
 #include "out_file_classes/setup/development_file.hpp"
 #include "out_file_classes/setup/diplomacy_file.hpp"
 #include "out_file_classes/setup/dynasties_file.hpp"
+#include "out_file_classes/setup/government_reforms_file.hpp"
 #include "out_file_classes/setup/international_organizations_file.hpp"
 #include "out_file_classes/setup/pops_file.hpp"
 #include "out_file_classes/setup/religions_file.hpp"
@@ -115,8 +116,8 @@ Output::Output(std::string name,
        vanilla_countries,
        eu5_directory,
        1,
-       [&eu5_world]() {
-          return WriteSubjectsAndAlliances(eu5_world);
+       [&eu5_world](const std::string& kept) {
+          return AddToSection(kept, "diplomacy_manager", WriteSubjectsAndAlliances(eu5_world));
        }));
 
    auto development_file =
@@ -142,8 +143,8 @@ Output::Output(std::string name,
        vanilla_countries,
        eu5_directory,
        1,
-       [&eu5_world]() {
-          return WriteGoodRelations(eu5_world.GetGoodRelations());
+       [&eu5_world](const std::string& kept) {
+          return AddToSection(kept, "diplomacy_manager", WriteGoodRelations(eu5_world.GetGoodRelations()));
        }));
    start_folder->RegisterFileOrResource(std::make_unique<VanillaStartFile>("20_rivals.txt",
        file_writer_,
@@ -151,8 +152,8 @@ Output::Output(std::string name,
        vanilla_countries,
        eu5_directory,
        1,
-       [&eu5_world]() {
-          return WriteRivals(eu5_world.GetRivals());
+       [&eu5_world](const std::string& kept) {
+          return AddToSection(kept, "diplomacy_manager", WriteRivals(eu5_world.GetRivals()));
        }));
 
    // EU5's own colonial claims and AI personalities, kept only for the vanilla countries on land
@@ -176,7 +177,7 @@ Output::Output(std::string name,
        vanilla_countries,
        eu5_directory,
        1,
-       [&eu5_world, map_areas = map_areas_]() {
+       [&eu5_world, map_areas = map_areas_](const std::string& kept) {
           std::map<std::string, std::string> capitals;
           for (const auto& country: eu5_world.GetCountries())
           {
@@ -185,8 +186,10 @@ Output::Output(std::string name,
                 capitals.emplace(country->GetTag(), *country->GetCapitalLocation());
              }
           }
-          return WriteStandingArmies(eu5_world.GetStandingArmies(), capitals) +
-                 WriteLevies(eu5_world.GetWars(), capitals, *map_areas);
+          return AddToSection(kept,
+              "unit_manager",
+              WriteStandingArmies(eu5_world.GetStandingArmies(), capitals) +
+                  WriteLevies(eu5_world.GetWars(), capitals, *map_areas));
        }));
 
    // EU5's own buildings, cardinals' seats, saints and works of art: buildings handed to whoever
@@ -200,15 +203,20 @@ Output::Output(std::string name,
        eu5_directory,
        [&eu5_world](const std::string& fitted) {
           std::map<std::string, double> fort_limits;
+          std::map<std::string, std::string> capitals;
           for (const auto& country: eu5_world.GetCountries())
           {
              if (country->IsWritten())
              {
                 fort_limits.emplace(country->GetTag(),
                     FortLimitFor(country->GetLocations().size(), country->GetRank()));
+                capitals.emplace(country->GetTag(), country->GetCapitalLocation().value_or(""));
              }
           }
-          return WriteConvertedBuildings(eu5_world.GetBuildings(), fitted, fort_limits);
+          const auto within = WithinFortLimits(fitted, fort_limits, capitals);
+          return AddToSection(within,
+              "building_manager",
+              WriteConvertedBuildings(eu5_world.GetBuildings(), within, fort_limits));
        }));
    // The artifacts CK3 rulers kept join EU5's own works of art.
    start_folder->RegisterFileOrResource(std::make_unique<VanillaLocationsFile>("11_art.txt",
@@ -217,9 +225,16 @@ Output::Output(std::string name,
        vanilla_countries,
        vanilla_characters,
        eu5_directory,
-       [&eu5_world](const std::string&) {
-          return WriteWorksOfArt(eu5_world.GetWorksOfArt());
+       [&eu5_world](const std::string& fitted) {
+          return AddToSection(fitted, "work_of_art_manager", WriteWorksOfArt(eu5_world.GetWorksOfArt()));
        }));
+   // EU5's religious orders, without the heads they had in its 1337.
+   start_folder->RegisterFileOrResource(std::make_unique<VanillaLocationsFile>("04_religious_orders.txt",
+       file_writer_,
+       eu5_world,
+       vanilla_countries,
+       vanilla_characters,
+       eu5_directory));
    start_folder->RegisterFileOrResource(std::make_unique<VanillaLocationsFile>("13_religion.txt",
        file_writer_,
        eu5_world,
@@ -272,6 +287,12 @@ Output::Output(std::string name,
    religion_icons_folder->RegisterFileOrResource(
        std::make_unique<ReligionIcons>("religion_icons", file_writer_, eu5_world, eu5_directory));
    icons_folder->RegisterSubfolder(std::move(religion_icons_folder));
+   auto reform_icons_folder = std::make_unique<OutputFolder>("government_reforms", folder_manager_);
+   auto reform_pictures_folder = std::make_unique<OutputFolder>("illustrations", folder_manager_);
+   reform_pictures_folder->RegisterFileOrResource(
+       std::make_unique<GovernmentReformPicture>("government_reform_picture", file_writer_, eu5_directory));
+   reform_icons_folder->RegisterSubfolder(std::move(reform_pictures_folder));
+   icons_folder->RegisterSubfolder(std::move(reform_icons_folder));
    interface_folder->RegisterSubfolder(std::move(icons_folder));
    gfx_folder->RegisterSubfolder(std::move(interface_folder));
    main_menu_folder->RegisterSubfolder(std::move(gfx_folder));
@@ -307,6 +328,12 @@ Output::Output(std::string name,
    religions_folder->RegisterFileOrResource(
        std::make_unique<ReligionsFile>("00_converted_religions.txt", file_writer_, eu5_world));
    in_game_common_folder->RegisterSubfolder(std::move(religions_folder));
+
+   // The government reform CK3's overlords of settled tributaries need.
+   auto reforms_folder = std::make_unique<OutputFolder>("government_reforms", folder_manager_);
+   reforms_folder->RegisterFileOrResource(
+       std::make_unique<GovernmentReformsFile>("00_converted_reforms.txt", file_writer_));
+   in_game_common_folder->RegisterSubfolder(std::move(reforms_folder));
    in_game_folder->RegisterSubfolder(std::move(in_game_common_folder));
    mod_folder->RegisterSubfolder(std::move(in_game_folder));
 

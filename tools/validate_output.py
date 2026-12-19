@@ -4,7 +4,9 @@ Usage: python tools/validate_output.py <converted mod folder> [<EU5 install fold
 
 Checks every file is valid UTF-8 with balanced braces, that every country tag, character and
 dynasty the mod refers to is defined, that every localisation key it uses exists in every language,
-and that each ruler trait passes the allow rules in EU5's in_game/common/traits/00_ruler.txt.
+that each ruler trait passes the allow rules in EU5's in_game/common/traits/00_ruler.txt, that armies,
+buildings, forts and land are where EU5 accepts them, that every country has people of its religion,
+and that none of the mod's texts takes the place of one of EU5's.
 Prints the problems found and exits non-zero if there are any.
 """
 import re, os, sys, glob
@@ -86,8 +88,14 @@ used=set(k for k in re.findall(r'\b(ck3_(?:name|nick|house|war)_[a-z0-9_]+)',cha
 for key in re.findall(r'\bkey\s*=\s*(ck3_artifact_[0-9]+)',nocomment(files.get(S+'11_art.txt',''))):
     used.update({key,key+'_desc'})
 conv_tags={t for t in re.findall(r'^\t\t([A-Z][A-Z0-9]{2}) = \{ #',files[S+'10_countries.txt'],re.M)}
+# Some keep EU5's own name for their tag.
+eu5_named=set(re.findall(r'^ *([A-Z][A-Z0-9]{2}):',read(V+'/main_menu/localization/english/country_names_l_english.yml'),re.M))
+for t in conv_tags:
+    if t not in loc.get('english',set()) and t not in eu5_named: bad('country without a name',t)
+for name in re.findall(r'^ [A-Z][A-Z0-9]{2}: "([^"]*)"',next((t for p,t in files.items() if p.endswith('_l_english.yml')),''),re.M):
+    if re.search(r'\bempire\b',name,re.I): bad('rank in a country\'s name',name)
 for lang,keys in sorted(loc.items()):
-    miss=[k for k in used if k not in keys]; misst=[t for t in conv_tags if t not in keys]
+    miss=[k for k in used if k not in keys]; misst=[t for t in conv_tags if t not in keys and t not in eu5_named]
     if miss or misst: bad(lang,'missing loc keys',len(miss),miss[:3],'tags',len(misst),misst[:3])
 # An entry with no text shows as its raw key in game, as a nameless dynasty once did.
 for p,t in files.items():
@@ -139,8 +147,8 @@ for p,t in files.items():
         for ref in set(re.findall(r'\breligion_definition\s*=\s*([a-z_0-9]+)',nocomment(t))):
             if ref not in known: bad('undefined religion',ref,'in',os.path.basename(p))
 for p in mod_religion_files:
-    for block in re.finditer(r'\bopinions\s*=\s*\{([^}]*)\}',nocomment(files[p])):
-        for ref in re.findall(r'([a-z_0-9]+)\s*=',block.group(1)):
+    for opinions in re.finditer(r'\bopinions\s*=\s*\{([^}]*)\}',nocomment(files[p])):
+        for ref in re.findall(r'([a-z_0-9]+)\s*=',opinions.group(1)):
             if ref not in known: bad('opinion of an undefined religion',ref)
 for key in mod_religions:
     if key in eu5_religions: bad('religion defined again',key)
@@ -149,6 +157,117 @@ for key in mod_religions:
         missing=[k for k in (key,key+'_ADJ',key+'_desc') if k not in keys]
         if missing: bad(lang,'religion without names',missing)
 print(len(mod_religions),'religions of the mod\'s own')
+
+# Where things stand. Each start file's sections are read for one kind of entry, and anything else in
+# them is passed over without a word.
+def sections(text):
+    found=[]; depth=0; start=0; key=''
+    text=nocomment(text)
+    for i,c in enumerate(text):
+        if c=='{':
+            if depth==0: key=re.search(r'(\w+)\s*=\s*$',text[:i]).group(1); start=i+1
+            depth+=1
+        elif c=='}':
+            depth-=1
+            if depth==0: found.append((key,text[start:i]))
+    return found
+if S+'27_armies.txt' in files:
+    for key,text in sections(files[S+'27_armies.txt']):
+        n=len(re.findall(r'^\t(?:army|levy|navy)\s*=\s*\{',text,re.M))
+        if n and key!='unit_manager': bad(n,'armies in',key)
+        if n: print(n,'armies and levies in',key)
+templates=nocomment(read(V+'/in_game/map_data/location_templates.txt'))
+ownable={m.group(1) for m in re.finditer(r"^\s*([\w'-]+)\s*=\s*\{([^}]*)\}",templates,re.M) if 'raw_material' in m.group(2)}
+country_blocks={m.group(1):block(countries,m.end()) for m in re.finditer(r'^\s{1,2}([A-Z][A-Z0-9]{2})\s*=\s*\{',countries,re.M)}
+land={}
+for t,b in country_blocks.items():
+    for held in re.findall(r'\bown_[a-z_]+\s*=\s*\{([^{}]*)\}',b):
+        for l in held.split():
+            if l in land: bad('owned twice',l,land[l],t)
+            land[l]=t
+            if l not in ownable: bad('land nobody can own',l,t)
+capital={t:m.group(1) for t,b in country_blocks.items() for m in [re.search(r"\bcapital\s*=\s*([\w'-]+)",b)] if m}
+for t in conv_tags:
+    if t in capital and land.get(capital[t])!=t: bad('capital on land it does not hold',t,capital[t])
+building_rules={}
+for p in glob.glob(V+'/in_game/common/building_types/*.txt'):
+    if p.endswith('readme.txt'): continue
+    for key,text in sections(read(p)):
+        place=re.search(r'\blocation_potential\s*=\s*\{',text)
+        building_rules[key]=(bool(re.search(r'\bis_foreign\s*=\s*yes',text)),bool(place and re.search(r'\bcounts_as_capital\s*=\s*yes',re.sub(r'\{[^{}]*\}','',block(text,place.end())))))
+forts={}
+for kind,t,l in re.findall(r"\b(\w+)\s*=\s*\{\s*tag\s*=\s*(\w+)[^{}]*?\blocation\s*=\s*([\w'-]+)",nocomment(files[S+'07_cities_and_buildings.txt'])):
+    if t not in conv_tags and land.get(l) not in conv_tags: continue
+    foreign,capital_only=building_rules.get(kind,(False,False))
+    if kind not in building_rules: bad('unknown building',kind)
+    elif foreign: bad('building of one country in the land of another',kind,t,l)
+    elif land.get(l)!=t: bad('building of a country that does not hold the land',kind,t,l)
+    elif capital_only and capital.get(t)!=l: bad('building for a capital elsewhere',kind,t,l)
+    forts[t]=forts.get(t,0)+{'stockade':.5,'castle':1,'bastion':1,'star_fort':1,'fortress':1}.get(kind,0)
+size={t:sum(1 for l in land.values() if l==t) for t in forts}
+for t,n in forts.items():
+    rank=re.search(r'\bcountry_rank\s*=\s*rank_(\w+)',country_blocks.get(t,''))
+    limit=1+size[t]/10+{'empire':2,'kingdom':1}.get(rank.group(1) if rank else '',0)
+    if n>limit+1e-9: bad('more forts than its limit',t,n,round(limit,1))
+reform_names=set(re.findall(r'^\s?(\w+)\s*=\s*\{',''.join(nocomment(read(p)) for p in glob.glob(V+'/in_game/common/government_reforms/*.txt')+[p for p in files if '/government_reforms/' in p]),re.M))
+for t in conv_tags:
+    for names in re.findall(r'\breforms\s*=\s*\{([^}]*)\}',country_blocks[t]):
+        for r in names.split():
+            if r not in reform_names: bad('undefined reform',r,t)
+# EU5 drops a tributary on the first day unless its overlord ranks at least as high, and either of them is
+# a horde, the tributary a tribe, or the overlord has a reform for it (in_game/common/subject_types).
+templates_text={}
+for p in glob.glob(V+'/main_menu/setup/templates/*.txt'): templates_text[os.path.basename(p)[:-4]]=nocomment(read(p))
+def with_templates(text,seen=()):
+    for name in re.findall(r'\binclude\s*=\s*"?(\w+)"?',text):
+        if name in templates_text and name not in seen: text+=with_templates(templates_text[name],(*seen,name))
+    return text
+def word(pattern,text):
+    m=re.search(pattern,text); return m.group(1) if m else ''
+RANKS=['rank_county','rank_duchy','rank_kingdom','rank_empire']
+tribute_reforms={key for p in glob.glob(V+'/in_game/common/government_reforms/*.txt')+[p for p in files if '/government_reforms/' in p]
+    for key,text in sections(read(p)) if re.search(r'\ballow_tributary_subject\s*=\s*yes',text)}
+tributaries=0; reforms_of={}
+for first,second in re.findall(r'\{\s*first\s*=\s*(\w+)\s+second\s*=\s*(\w+)\s+subject_type\s*=\s*tributary\b',nocomment(files[S+'12_diplomacy.txt'])):
+    if first not in conv_tags or second not in conv_tags: continue
+    tributaries+=1
+    above,below=with_templates(country_blocks[first]),with_templates(country_blocks[second])
+    rank=[RANKS.index(word(r'\bcountry_rank\s*=\s*(\w+)',x) or 'rank_county') for x in (above,below)]
+    government=[word(r'\btype\s*=\s*(\w+)',x) for x in (above,below)]
+    reforms_of[first]={r for names in re.findall(r'\breforms\s*=\s*\{([^}]*)\}',above) for r in names.split()}
+    if rank[0]<rank[1]: bad('tributary above its overlord',second,first)
+    if 'steppe_horde' not in government and government[1]!='tribe' and not reforms_of[first]&tribute_reforms: bad('tributary EU5 would drop',second,first,government)
+print(tributaries,'tributaries of converted countries;',sum(len(r)>1 for r in reforms_of.values()),'of their overlords have more than one reform')
+if S+'04_religious_orders.txt' in files:
+    for ref in re.findall(r'\bhead_character\s*=\s*(\w+)',nocomment(files[S+'04_religious_orders.txt'])):
+        if ref not in chars: bad('religious order headed by nobody',ref)
+
+# Every inhabited country needs somebody of its official religion.
+faithful={}
+for m in re.finditer(r"^\t([\w'-]+)\s*=\s*\{",files[S+'06_pops.txt'],re.M):
+    here=block(files[S+'06_pops.txt'],m.end()); t=land.get(m.group(1))
+    if t in conv_tags: faithful.setdefault(t,set()).update(re.findall(r'\breligion\s*=\s*(\w+)',here))
+definitions=nocomment(''.join(t for p,t in files.items() if '/setup/countries/' in p))
+for t,religions in faithful.items():
+    own=re.search(r'\breligion(?:_definition)?\s*=\s*(\w+)',country_blocks[t])
+    if not own and (d:=re.search(r'\b'+t+r'\s*=\s*\{',definitions)): own=re.search(r'\breligion_definition\s*=\s*(\w+)',block(definitions,d.end()))
+    if own and religions and own.group(1) not in religions: bad('religion nobody in the country follows',own.group(1),t)
+# EU5 finds texts by a hash of their keys, the 32 bit MurmurHash3.
+def text_hash(key):
+    M=0xffffffff; b=key.encode(); h=0; n=len(b)//4*4
+    for i in range(0,n,4):
+        k=int.from_bytes(b[i:i+4],'little')*0xcc9e2d51&M; h^=((k<<15|k>>17)&M)*0x1b873593&M; h=((h<<13|h>>19)&M)*5+0xe6546b64&M
+    k=int.from_bytes(b[n:],'little')*0xcc9e2d51&M; h^=((k<<15|k>>17)&M)*0x1b873593&M; h^=len(b)
+    h=(h^h>>16)*0x85ebca6b&M; h=(h^h>>13)*0xc2b2ae35&M
+    return h^h>>16
+eu5_texts={}
+for part in ('loading_screen','main_menu','in_game'):
+    for p in glob.glob(V+'/'+part+'/localization/english/**/*.yml',recursive=True):
+        for key in re.findall(r'^[ \t]*([^\s:#"]+):\d*[ \t]*"',read(p),re.M): eu5_texts[text_hash(key)]=key
+print(len(eu5_texts),'texts of EU5\'s own')
+for key in loc.get('english',set()):
+    other=eu5_texts.get(text_hash(key))
+    if other and not (key==other and re.fullmatch(r'[A-Z][A-Z0-9]{2}(_ADJ)?',key)): bad('text in the place of one of EU5\'s',key,other)
 
 print('PROBLEMS:',problems)
 sys.exit(1 if problems else 0)

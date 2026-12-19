@@ -3,6 +3,7 @@
 #include <external/commonItems/Log.h>
 
 #include <format>
+#include <map>
 #include <sstream>
 #include <string>
 
@@ -31,6 +32,20 @@ void PopsFile::Create(const std::filesystem::path& folder_path)
    output << "# sizes are EU5's own. EU5's culture stands wherever CK3 has nothing finer to say\n";
    output << "# than the group it already belongs to; only land the two disagree about is rewritten.\n\n";
    output << "locations = {\n";
+
+   // A ruler none of whose people share their faith or culture still has a court that does, as the
+   // Mongols have above the Muslims of EU5's own Sarai. It is as large as the nobility of most of
+   // EU5's capitals. A state religion nobody at all follows is an error in EU5's log.
+   constexpr double kCourtSize = 0.015;
+   std::map<std::string, const eu5::Country*> courts;
+   for (const auto& country: eu5_world_.GetCountries())
+   {
+      if (country->IsWritten() && country->RulesStrangers() && country->GetCapitalLocation().has_value() &&
+          country->GetCulture().has_value() && country->GetReligion().has_value())
+      {
+         courts.emplace(*country->GetCapitalLocation(), country.get());
+      }
+   }
 
    int converted_locations = 0;
    int converted_pops = 0;
@@ -76,6 +91,13 @@ void PopsFile::Create(const std::filesystem::path& folder_path)
              culture,
              religion);
       }
+      if (const auto court = courts.find(location); court != courts.end())
+      {
+         output << std::format("\t\tdefine_pop = {{ type = nobles size = {:.3f} culture = {} religion = {} }}\n",
+             kCourtSize,
+             *court->second->GetCulture(),
+             *court->second->GetReligion());
+      }
       output << "\t}\n";
    }
 
@@ -84,7 +106,7 @@ void PopsFile::Create(const std::filesystem::path& folder_path)
    Log(LogLevel::Info) << "\t<> Wrote pops for " << location_data_.GetPops().size() << " locations, converting "
                        << converted_pops << " pops across " << converted_locations << " locations, and "
                        << converted_culture_pops << " pop cultures across " << location_cultures.size()
-                       << " locations.";
+                       << " locations. " << courts.size() << " rulers of strangers hold court in their capitals.";
    UseFileWriter().CreateEmptyAndWrite(folder_path / GetName(), output.str());
 }
 

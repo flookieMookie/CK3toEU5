@@ -7,6 +7,8 @@
 #include <string>
 #include <vector>
 
+#include "src/eu5_world/eu5_text_keys.hpp"
+
 namespace eu5
 {
 
@@ -69,6 +71,9 @@ class GameDefinitions
    [[nodiscard]] const auto& GetCultureGroups() const { return culture_groups_; }
    [[nodiscard]] const auto& GetCultureDefinitions() const { return culture_definitions_; }
 
+   // The keys of its texts, which the mod's own have to stay clear of.
+   [[nodiscard]] const auto& GetTextKeys() const { return text_keys_; }
+
    // Null when EU5 does not define this culture.
    [[nodiscard]] const CultureDefinition* GetCultureDefinition(const std::string& culture) const;
 
@@ -92,6 +97,7 @@ class GameDefinitions
    std::set<std::string> languages_with_default_dialect_;
    std::set<std::string> culture_groups_;
    std::map<std::string, CultureDefinition> culture_definitions_;
+   TextKeys text_keys_;
 };
 
 }  // namespace eu5

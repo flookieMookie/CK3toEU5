@@ -173,6 +173,41 @@ std::vector<std::string> eu5::CountrySetup::GovernmentTemplatesOf(const std::str
    return names;
 }
 
+std::set<std::string> eu5::CountrySetup::ReformsOf(const std::vector<std::string>& template_names) const
+{
+   static const std::regex kReforms(R"(\breforms\s*=\s*\{([^{}]*)\})");
+   static const std::regex kInclude(R"re(\binclude\s*=\s*"?([A-Za-z0-9_]+)"?)re");
+   std::set<std::string> reforms;
+   std::set<std::string> read;
+   auto pending = template_names;
+   while (!pending.empty())
+   {
+      const auto name = pending.back();
+      pending.pop_back();
+      const auto found = templates_.find(name);
+      if (found == templates_.end() || !read.insert(name).second)
+      {
+         continue;
+      }
+      const auto code = WithoutComments(found->second);
+      for (auto block = std::sregex_iterator(code.begin(), code.end(), kReforms); block != std::sregex_iterator();
+          ++block)
+      {
+         std::istringstream names((*block)[1].str());
+         for (std::string reform; names >> reform;)
+         {
+            reforms.insert(reform);
+         }
+      }
+      for (auto include = std::sregex_iterator(code.begin(), code.end(), kInclude); include != std::sregex_iterator();
+          ++include)
+      {
+         pending.push_back((*include)[1].str());
+      }
+   }
+   return reforms;
+}
+
 std::string eu5::CountrySetup::LandlockedVariantOf(const std::string& template_name) const
 {
    if (template_name.ends_with("_no_coast"))

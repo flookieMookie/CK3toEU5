@@ -11,11 +11,10 @@
 namespace out
 {
 
-// Rewrites setup/start pops so populations follow the CK3 save's religion.
+// Rewrites setup/start pops so populations follow the CK3 save's religion and culture.
 //
-// Only religion is converted. EU5's own pop types, sizes and cultures are kept, because there is no
-// CK3 culture to EU5 culture mapping to convert cultures with - the configurables cover culture
-// groups by heritage and nothing finer - and EU5's sizes carry its economic balance.
+// EU5's own pop types and sizes are kept, as they carry its economic balance. The majority in each
+// location takes the faith of its CK3 county, and its culture where CK3 and EU5 disagree.
 class PopsFile: public OutputFile
 {
   public:

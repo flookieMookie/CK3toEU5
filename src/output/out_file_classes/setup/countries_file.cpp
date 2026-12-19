@@ -15,6 +15,7 @@
 #include "src/ck3_world/titles/title.hpp"
 #include "src/eu5_world/eu5_country.hpp"
 #include "src/eu5_world/eu5_ruler_traits.hpp"
+#include "src/output/out_file_classes/setup/government_reforms_file.hpp"
 
 namespace
 {
@@ -95,15 +96,53 @@ std::vector<std::string> TemplatesFor(const eu5::Country& country,
    return templates;
 }
 
+// The country that owned each location in EU5's 1337.
+std::map<std::string, const eu5::VanillaCountry*> VanillaOwners(const eu5::VanillaCountries& vanilla_countries)
+{
+   std::map<std::string, const eu5::VanillaCountry*> owners;
+   for (const auto& vanilla: vanilla_countries.GetCountries())
+   {
+      for (const auto& location: vanilla.owned)
+      {
+         owners.emplace(location, &vanilla);
+      }
+   }
+   return owners;
+}
+
+// Who owned a converted country's capital then, whose exploration and government it takes on.
+const eu5::VanillaCountry* CapitalOwner(const eu5::Country& country,
+    const std::map<std::string, const eu5::VanillaCountry*>& vanilla_owners)
+{
+   const auto& capital = country.GetCapitalLocation();
+   const auto owner = capital.has_value() ? vanilla_owners.find(*capital) : vanilla_owners.end();
+   return owner == vanilla_owners.end() ? nullptr : owner->second;
+}
+
+// The group of a country's religion. One the conversion adds is in its base's: an Iconoclast country
+// is Christian.
+std::optional<std::string> ReligionGroupOf(const eu5::Country& country,
+    const eu5::EU5World& eu5_world,
+    const eu5::CountrySetup& setup)
+{
+   return country.GetReligion().has_value() ? setup.GroupOf(eu5_world.BaseReligionOf(*country.GetReligion()))
+                                            : std::nullopt;
+}
+
 void WriteGovernment(std::ostringstream& output,
     const eu5::Country& country,
     const std::optional<std::string>& religion_group,
     const date& conversion_date,
-    const bool from_template)
+    const bool from_template,
+    const std::optional<std::string>& reform)
 {
    const auto government = eu5::GovernmentTypeFor(country.GetSourceRealm()->GetGovernment());
    output << "\t\t\tgovernment = {\n";
    output << "\t\t\t\ttype = " << government << "\n";
+   if (reform.has_value())
+   {
+      output << "\t\t\t\treforms = { " << *reform << " }\n";
+   }
    const auto& holder = country.GetSourceRealm()->GetHolder();
    const std::set<std::string> no_laws;
    const auto& laws = holder && holder->GetCharacterRealm() ? holder->GetCharacterRealm()->GetLaws() : no_laws;
@@ -182,7 +221,8 @@ void WriteCountry(std::ostringstream& output,
     const std::vector<std::string>& templates,
     const std::optional<std::string>& religion_group,
     const std::string& discoveries,
-    const date& conversion_date)
+    const date& conversion_date,
+    const std::optional<std::string>& reform)
 {
    output << "\n\t\t" << country.GetTag() << " = { # " << country.GetSourceRealm()->GetRealmName() << "\n";
    // Templates first, so what the conversion says about the country overrides them.
@@ -217,7 +257,7 @@ void WriteCountry(std::ostringstream& output,
       }
    }
    output << "\n";
-   WriteGovernment(output, country, religion_group, conversion_date, !templates.empty());
+   WriteGovernment(output, country, religion_group, conversion_date, !templates.empty(), reform);
    WriteLocations(output, country);
    output << "\t\t}\n";
 }
@@ -288,6 +328,30 @@ std::size_t ClosingBrace(const std::string& text, std::size_t open)
    return std::string::npos;
 }
 }  // namespace
+
+std::map<std::string, std::vector<std::string>> out::TemplatesOfCountries(const eu5::EU5World& eu5_world,
+    const eu5::VanillaCountries& vanilla_countries)
+{
+   const auto vanilla_owners = VanillaOwners(vanilla_countries);
+   const auto& setup = vanilla_countries.GetSetup();
+   std::map<std::string, std::vector<std::string>> templates;
+   for (const auto& country: eu5_world.GetCountries())
+   {
+      if (ShouldWrite(*country))
+      {
+         auto own = TemplatesFor(*country,
+             eu5::GovernmentTypeFor(country->GetSourceRealm()->GetGovernment()),
+             ReligionGroupOf(*country, eu5_world, setup),
+             CapitalOwner(*country, vanilla_owners),
+             setup);
+         if (!own.empty())
+         {
+            templates.emplace(country->GetTag(), std::move(own));
+         }
+      }
+   }
+   return templates;
+}
 
 std::string out::WriteDiscoveries(const std::vector<std::string>& locations,
     const std::string& capital_owner_block,
@@ -551,55 +615,41 @@ void CountriesFile::Create(const std::filesystem::path& folder_path)
    output << "countries = {\n";
    output << "\tcountries = {\n";
 
-   // Who held each location in EU5's 1337, whose exploration and government a converted country
-   // takes on.
-   std::map<std::string, const eu5::VanillaCountry*> vanilla_owner_of_location;
-   for (const auto& vanilla: vanilla_countries_.GetCountries())
-   {
-      for (const auto& location: vanilla.locations)
-      {
-         vanilla_owner_of_location.emplace(location, &vanilla);
-      }
-   }
-
-   int templated = 0;
+   const auto vanilla_owners = VanillaOwners(vanilla_countries_);
+   const auto templates_of = TemplatesOfCountries(eu5_world_, vanilla_countries_);
+   const auto& setup = vanilla_countries_.GetSetup();
    for (const auto& country: eu5_world_.GetCountries())
    {
-      if (ShouldWrite(*country))
+      if (!ShouldWrite(*country))
       {
-         const eu5::VanillaCountry* capital_owner = nullptr;
-         if (const auto& capital = country->GetCapitalLocation(); capital.has_value())
-         {
-            if (const auto owner = vanilla_owner_of_location.find(*capital); owner != vanilla_owner_of_location.end())
-            {
-               capital_owner = owner->second;
-            }
-         }
-         // A religion the conversion adds is in its base's group: an Iconoclast country is Christian.
-         const auto& setup = vanilla_countries_.GetSetup();
-         const auto religion_group = country->GetReligion().has_value()
-                                         ? setup.GroupOf(eu5_world_.BaseReligionOf(*country->GetReligion()))
-                                         : std::nullopt;
-         const auto templates = TemplatesFor(*country,
-             eu5::GovernmentTypeFor(country->GetSourceRealm()->GetGovernment()),
-             religion_group,
-             capital_owner,
-             setup);
-         templated += templates.empty() ? 0 : 1;
-         WriteCountry(output,
-             *country,
-             templates,
-             religion_group,
-             WriteDiscoveries(country->GetLocations(),
-                 capital_owner == nullptr ? std::string() : capital_owner->block,
-                 map_areas_),
-             eu5_world_.GetConversionDate());
+         continue;
       }
+      const auto own_templates = templates_of.find(country->GetTag());
+      const auto templates = own_templates == templates_of.end() ? std::vector<std::string>{} : own_templates->second;
+      const auto religion_group = ReligionGroupOf(*country, eu5_world_, setup);
+      const auto& capital = country->GetCapitalLocation();
+      const auto reform =
+          country->TakesTribute()
+              ? TributeReformFor(capital.has_value() ? map_areas_.SubContinentOf(*capital) : std::nullopt,
+                    country->GetReligion(),
+                    religion_group,
+                    setup.ReformsOf(templates))
+              : std::nullopt;
+      const auto* capital_owner = CapitalOwner(*country, vanilla_owners);
+      WriteCountry(output,
+          *country,
+          templates,
+          religion_group,
+          WriteDiscoveries(country->GetLocations(),
+              capital_owner == nullptr ? std::string() : capital_owner->block,
+              map_areas_),
+          eu5_world_.GetConversionDate(),
+          reform);
    }
 
    const auto preserved = WriteUntouchedVanillaCountries(output, eu5_world_, vanilla_countries_);
    const auto not_present = WriteCountriesNotPresent(output, eu5_world_, vanilla_countries_, map_areas_);
-   Log(LogLevel::Info) << "\t<> " << templated
+   Log(LogLevel::Info) << "\t<> " << templates_of.size()
                        << " converted countries took up the government of who held their capital, " << preserved
                        << " vanilla countries were kept on land the conversion did not reach, and " << not_present
                        << " others start without land.";

@@ -32,8 +32,8 @@ void eu5::MapAreas::Parse(std::istream& input_stream)
    }
 
    // The blocks open around each location: the nearest one whose name ends in _area is its area, and
-   // the nearest ending in _region its region. A word followed by { names a block; any other word is
-   // a location.
+   // the nearest ending in _region its region, inside its sub-continent. A word followed by { names a
+   // block; any other word is a location.
    std::vector<std::string> open_blocks;
    std::string previous_word;
    std::string token;
@@ -52,6 +52,10 @@ void eu5::MapAreas::Parse(std::istream& input_stream)
          else if (block->ends_with("_region"))
          {
             region_of_location_.emplace(previous_word, *block);
+            if (const auto sub_continent = std::next(block); sub_continent != open_blocks.rend())
+            {
+               sub_continent_of_location_.emplace(previous_word, *sub_continent);
+            }
             break;
          }
       }
@@ -119,6 +123,16 @@ std::optional<std::string> eu5::MapAreas::RegionOf(const std::string& location) 
    if (const auto region = region_of_location_.find(location); region != region_of_location_.end())
    {
       return region->second;
+   }
+   return std::nullopt;
+}
+
+std::optional<std::string> eu5::MapAreas::SubContinentOf(const std::string& location) const
+{
+   if (const auto sub_continent = sub_continent_of_location_.find(location);
+       sub_continent != sub_continent_of_location_.end())
+   {
+      return sub_continent->second;
    }
    return std::nullopt;
 }

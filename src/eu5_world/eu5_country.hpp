@@ -85,6 +85,16 @@ using PopulationShares = std::map<std::string, double>;
 // lines the two up, so an average CK3 ruler is an average EU5 one and a 14 is as good as EU5 gets.
 [[nodiscard]] int AbilityFromSkill(int ck3_skill);
 
+// How a CK3 title is named. EU5 puts a country's rank into its full name itself, so one whose CK3 name
+// has it already would be the Arabian Empire Empire.
+enum class TitleNaming
+{
+   kPlain,   // after its land alone, as nearly all are: Egypt
+   kEmpire,  // after its land and its rank: the Arabian Empire
+   kPeople   // after its people and its rank, the people being its adjective: the Kirghiz Khanate
+};
+[[nodiscard]] TitleNaming TitleNamingOf(const std::string& title_key);
+
 // Someone from the ruler's family converted alongside them. Parents and spouse are EU5 character
 // IDs, set only where that person is converted too.
 struct FamilyMember
@@ -105,6 +115,10 @@ class Country
 
    [[nodiscard]] const auto& GetTag() const { return tag_; }
    [[nodiscard]] const auto& GetSourceRealm() const { return source_realm_; }
+   // What the country is called: what its realm was in CK3, unless it was given a name without its rank.
+   [[nodiscard]] std::string GetName() const;
+   // Whether EU5's own name for the tag serves, in each of EU5's languages.
+   [[nodiscard]] auto KeepsEU5Name() const { return keeps_eu5_name_; }
    [[nodiscard]] const auto& GetCapitalLocation() const { return capital_location_; }
    [[nodiscard]] const auto& GetLocations() const { return locations_; }
    [[nodiscard]] const auto& GetReligion() const { return religion_; }
@@ -119,11 +133,15 @@ class Country
    // The EU5 language the CK3 ruler's court spoke, where CK3 kept one and EU5 has it.
    [[nodiscard]] const auto& GetCourtLanguage() const { return court_language_; }
    [[nodiscard]] const auto& GetLiegeTag() const { return liege_tag_; }
+   // Whether settled countries pay it tribute, which takes a government reform in EU5.
+   [[nodiscard]] auto TakesTribute() const { return takes_tribute_; }
    [[nodiscard]] const auto& GetFamily() const { return family_; }
    // Empty when the heir isn't converted.
    [[nodiscard]] const auto& GetHeirId() const { return heir_id_; }
    // Whether nobody lives on its land in EU5, as on Madeira and the highest plains of Tibet.
    [[nodiscard]] auto IsUninhabited() const { return uninhabited_; }
+   // Whether none of its people share its ruler's faith, or none their culture.
+   [[nodiscard]] auto RulesStrangers() const { return rules_strangers_; }
    // Whether the country makes it into the mod at all. One with no land is left out, and so is one
    // without people, of which EU5 starts none, and one needing a definition that lacks the culture or
    // religion a definition requires, since EU5 would reject it. Anything else that names a country
@@ -143,6 +161,8 @@ class Country
    // The localisation key the ruler's name is written under.
    [[nodiscard]] std::string GetRulerNameKey() const;
 
+   void SetName(std::string name) { name_ = std::move(name); }
+   void SetKeepsEU5Name(bool keeps_eu5_name) { keeps_eu5_name_ = keeps_eu5_name; }
    void SetCapitalLocation(std::string location) { capital_location_ = std::move(location); }
    void ClearCapitalLocation() { capital_location_.reset(); }
    void SetReligion(std::string religion) { religion_ = std::move(religion); }
@@ -150,10 +170,12 @@ class Country
    void SetCulture(std::string culture) { culture_ = std::move(culture); }
    void SetNeedsDefinition(bool needs_definition) { needs_definition_ = needs_definition; }
    void SetUninhabited(bool uninhabited) { uninhabited_ = uninhabited; }
+   void SetRulesStrangers(bool rules_strangers) { rules_strangers_ = rules_strangers; }
    void SetTechnologyLevel(int level) { technology_level_ = level; }
    void SetCourtLanguage(std::string language) { court_language_ = std::move(language); }
    void SetRank(std::string rank) { rank_ = std::move(rank); }
    void SetLiegeTag(std::string liege_tag) { liege_tag_ = std::move(liege_tag); }
+   void SetTakesTribute(bool takes_tribute) { takes_tribute_ = takes_tribute; }
    void AddFamilyMember(FamilyMember member) { family_.push_back(std::move(member)); }
    void SetHeirId(std::string heir_id) { heir_id_ = std::move(heir_id); }
    void AddLocation(std::string location) { locations_.emplace_back(std::move(location)); }
@@ -162,16 +184,20 @@ class Country
    std::string tag_;
    std::shared_ptr<ck3::Realm> source_realm_;
 
+   std::string name_;
+   bool keeps_eu5_name_ = false;
    std::optional<std::string> capital_location_;
    std::optional<std::string> religion_;
    std::optional<std::string> religious_school_;
    std::optional<std::string> culture_;
    bool needs_definition_ = false;
    bool uninhabited_ = false;
+   bool rules_strangers_ = false;
    std::string rank_ = "rank_county";
    int technology_level_ = 3;
    std::optional<std::string> court_language_;
    std::string liege_tag_;
+   bool takes_tribute_ = false;
    std::vector<FamilyMember> family_;
    std::string heir_id_;
    std::vector<std::string> locations_;

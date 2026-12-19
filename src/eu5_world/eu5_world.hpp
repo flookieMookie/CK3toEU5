@@ -33,6 +33,7 @@ class VassalContracts;
 class Relations;
 class Opinions;
 class Artifacts;
+class Wars;
 }  // namespace ck3
 
 namespace mappers
@@ -201,6 +202,8 @@ class EU5World
    [[nodiscard]] const auto& GetWorksOfArt() const { return works_of_art_; }
    // Country tag to the CK3 coat of arms it flies, for the tags the conversion invents.
    [[nodiscard]] const auto& GetFlags() const { return flags_; }
+   // The keys of EU5's texts, which those of the conversion's own have to stay clear of.
+   [[nodiscard]] const auto& GetTextKeys() const { return *text_keys_; }
    // The EU5 dynasty a converted character belongs to, or empty.
    [[nodiscard]] std::string DynastyIdOf(const ck3::Character& character) const;
    [[nodiscard]] const auto& GetDevelopmentBonuses() const { return development_bonuses_; }
@@ -212,11 +215,14 @@ class EU5World
    void InheritLandLeftBehind(const VanillaCountries& vanilla_countries);
 
   private:
-   // CK3 tributaries rule their own land, so they are already countries; this makes them subjects.
-   void AssignTributaries(const ck3::VassalContracts& contracts);
+   // CK3 tributaries rule their own land, so they are already countries; this makes them subjects. One
+   // at war with its overlord has thrown the tribute off.
+   void AssignTributaries(const ck3::VassalContracts& contracts, const ck3::Wars& wars);
    // Each subject in the form EU5 accepts at game start: Indian overlords hold samantas rather than
-   // vassals, and only tribes can be tributaries.
+   // vassals, and those who take tribute from settled countries need a reform for it.
    void FitSubjectTypes(const GameDefinitions& game_definitions);
+   // The countries that pay tribute, who unlike other subjects fight wars of their own.
+   [[nodiscard]] std::set<std::string> GetTributaryTags() const;
    // Alliances between CK3 rulers who both became independent countries.
    void AssignAlliances(const ck3::Relations& relations);
    // Truces between CK3 rulers who both became independent countries, and aren't at war again.
@@ -246,6 +252,11 @@ class EU5World
       std::string tag;
       bool generated = false;
    };
+   // Gives a country whose CK3 title has its rank in its name - the Arabian Empire - one without.
+   static void NameCountry(Country& country,
+       const ck3::Title& title,
+       const TagChoice& tag_choice,
+       const Context& context);
    // What a CK3 county carries onto every EU5 location made from it.
    struct CountyData
    {
@@ -317,6 +328,7 @@ class EU5World
    // EU5 location to the CK3 culture of its county, which is that of most people there.
    std::map<std::string, std::shared_ptr<ck3::Culture>> county_cultures_;
    CultureResolver culture_resolver_;
+   const TextKeys* text_keys_;
    std::vector<Dependency> dependencies_;
    std::set<std::pair<std::string, std::string>> alliances_;
    std::vector<ConvertedWar> wars_;
@@ -328,7 +340,8 @@ class EU5World
    std::vector<ConvertedWorkOfArt> works_of_art_;
    int wars_skipped_ = 0;
    int samantas_ = 0;
-   int tributaries_dropped_ = 0;
+   int settled_tributaries_ = 0;
+   int tributaries_at_war_ = 0;
    int overlords_raised_to_subject_nations_ = 0;
    int raised_to_era_ = 0;
    int councillors_ = 0;

@@ -412,10 +412,11 @@ std::string eu5::CultureResolver::Resolve(const ck3::Culture& ck3_culture, const
    unresolved_.erase(key);
 
    // Two CK3 cultures can sanitize to the same key - a campaign may name a hybrid after a culture
-   // that already exists elsewhere in the save.
+   // that already exists elsewhere in the save. The key is also its name's, which mustn't be EU5's.
    std::string generated_name = name;
    int suffix = 2;
-   while (generated_cultures_.contains(generated_name))
+   while (generated_cultures_.contains(generated_name) ||
+          (game_definitions_ != nullptr && !game_definitions_->GetTextKeys().IsFree(generated_name)))
    {
       generated_name = name + "_" + std::to_string(suffix++);
    }

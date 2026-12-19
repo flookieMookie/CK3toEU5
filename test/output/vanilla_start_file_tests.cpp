@@ -229,4 +229,116 @@ TEST(OutputVanillaStartFileTests, TheFortLimitGrowsWithLandAndRank)  // NOLINT :
    EXPECT_DOUBLE_EQ(5.0, FortLimitFor(20, "rank_empire"));
 }
 
+TEST(OutputVanillaStartFileTests, EntriesGoIntoTheirOwnSection)  // NOLINT : clang-tidy doens't like gtest
+{
+   // The shape of EU5 1.4's 27_armies.txt: armies before its last brace would be among the sieges.
+   const std::string armies =
+       "# Scaliger War\n"
+       "unit_manager = {\n"
+       "}\n"
+       "unit_manager = {\n"
+       "\tlevy = { country = MOR }\n"
+       "} # } the second\n"
+       "\n"
+       "siege_manager = {\n"
+       "}\n";
+
+   EXPECT_EQ(
+       "# Scaliger War\n"
+       "unit_manager = {\n"
+       "}\n"
+       "unit_manager = {\n"
+       "\tlevy = { country = MOR }\n"
+       "\tarmy = { country = FRA }\n"
+       "} # } the second\n"
+       "\n"
+       "siege_manager = {\n"
+       "}\n",
+       AddToSection(armies, "unit_manager", "\tarmy = { country = FRA }\n"));
+   EXPECT_EQ("a = { b }\n", AddToSection("a = { }\n", "a", "b "));
+}
+
+TEST(OutputVanillaStartFileTests, AMissingSectionIsMade)  // NOLINT : clang-tidy doens't like gtest
+{
+   EXPECT_EQ("siege_manager = {\n}\n\nunit_manager = {\n\tarmy = { country = FRA }\n}\n",
+       AddToSection("siege_manager = {\n}\n", "unit_manager", "\tarmy = { country = FRA }\n"));
+}
+
+TEST(OutputVanillaStartFileTests, EntriesAboutTakenPlacesGo)  // NOLINT : clang-tidy doens't like gtest
+{
+   // The siege of Tlemcen names no country, but nobody besieges the converted world's.
+   const std::string sieges =
+       "locations = {\n"
+       "\ttlemcen = {\n"
+       "\t\tsiege = 8\n"
+       "\t}\n"
+       "\tcuzco = {\n"
+       "\t\tsiege = 2\n"
+       "\t}\n"
+       "}\n";
+
+   EXPECT_EQ("locations = {\n\tcuzco = {\n\t\tsiege = 2\n\t}\n}\n", KeepEntriesAbout(sieges, 1, {}, {"tlemcen"}));
+}
+
+TEST(OutputVanillaStartFileTests, BuildingsGoOnlyToWhoCanHaveThem)  // NOLINT : clang-tidy doens't like gtest
+{
+   auto ownership = MakeOwnership();
+   ownership.governments = {{"DAN", "monarchy"}, {"TOU", "republic"}, {"NOR", "monarchy"}};
+   ownership.capitals = {{"DAN", "stockholm"}, {"TOU", "toulouse"}, {"NOR", "oslo"}};
+   ownership.religion_groups = {{"DAN", "christian"}, {"TOU", "christian"}, {"NOR", "christian"}};
+   ownership.reforms = {{"TOU", {"military_order_reform"}}};
+   ownership.building_types.Add(
+       "royal_court = { location_potential = { counts_as_capital = yes } "
+       "country_potential = { government_type ?= government_type:monarchy } }\n"
+       "madrasa = { country_potential = { religion.group = religion_group:muslim } }\n"
+       "order_stronghold = { country_potential = { has_reform = government_reform:military_order_reform } }\n"
+       "trade_office = { is_foreign = yes }\n"
+       "castle = { }\n");
+   const auto fits = [&ownership](const std::string& type, const std::string& tag, const std::string& location) {
+      return FitBuilding("\t" + type + " = { tag = " + tag + " level = 1 location = " + location + " }\n", ownership)
+          .has_value();
+   };
+
+   EXPECT_TRUE(fits("royal_court", "SWE", "stockholm"));
+   EXPECT_FALSE(fits("royal_court", "NOR", "bergen"));    // not the capital
+   EXPECT_FALSE(fits("royal_court", "FRA", "toulouse"));  // a republic now
+   EXPECT_FALSE(fits("madrasa", "SWE", "stockholm"));
+   EXPECT_TRUE(fits("order_stronghold", "FRA", "toulouse"));
+   EXPECT_FALSE(fits("order_stronghold", "SWE", "stockholm"));
+   // EU5 gives some of its own buildings to a country that doesn't hold the land: a castle is the
+   // land's all the same, and a trade office never its own.
+   EXPECT_TRUE(fits("castle", "SWE", "toulouse"));
+   EXPECT_FALSE(fits("trade_office", "FRA", "toulouse"));
+}
+
+TEST(OutputVanillaStartFileTests, EU5sFortsStayWithinTheNewOwnersLimit)  // NOLINT : clang-tidy doens't like gtest
+{
+   const std::string forts =
+       "building_manager = {\n"
+       "\tstockade = { tag = PRU level = 1 location = elbing }\n"
+       "\tcastle = { tag = PRU level = 1 location = malbork }\n"
+       "\tcastle = { tag = PRU level = 1 location = torun }\n"
+       "\tstockade = { tag = PRU level = 1 location = konigsberg }\n"
+       "\tcathedral = { tag = PRU level = 1 location = konigsberg }\n"
+       "\tcastle = { tag = INC level = 1 location = cuzco }\n"
+       "}\n";
+
+   // Room for two: the capital's stockade first, then a castle, then the other stockade.
+   EXPECT_EQ(
+       "building_manager = {\n"
+       "\tstockade = { tag = PRU level = 1 location = elbing }\n"
+       "\tcastle = { tag = PRU level = 1 location = malbork }\n"
+       "\tstockade = { tag = PRU level = 1 location = konigsberg }\n"
+       "\tcathedral = { tag = PRU level = 1 location = konigsberg }\n"
+       "\tcastle = { tag = INC level = 1 location = cuzco }\n"
+       "}\n",
+       WithinFortLimits(forts, {{"PRU", 2.0}}, {{"PRU", "konigsberg"}}));
+}
+
+TEST(OutputVanillaStartFileTests, OrdersLoseHeadsWhoNeverLived)  // NOLINT : clang-tidy doens't like gtest
+{
+   EXPECT_EQ("\torder = {\n\t\tzeal = 85\n\t}\n",
+       WithoutMissingCharacters("\torder = {\n\t\tzeal = 85\n\t\thead_character = nap_raymond_gramat\n\t}\n", {}));
+}
+
 }  // namespace out

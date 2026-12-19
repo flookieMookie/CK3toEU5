@@ -14,6 +14,7 @@
 #include "src/ck3_world/realms/realm.hpp"
 #include "src/ck3_world/titles/title.hpp"
 #include "src/eu5_world/eu5_country.hpp"
+#include "src/output/out_file_classes/setup/government_reforms_file.hpp"
 #include "src/output/out_file_classes/setup/religions_file.hpp"
 
 namespace
@@ -125,19 +126,22 @@ void CountryNamesFile::Create(const std::filesystem::path& folder_path)
       {
          continue;
       }
-      const auto name = eu5::CleanCK3Name(country->GetSourceRealm()->GetRealmName());
+      const auto name = country->GetName();
       if (Sanitize(name).empty())
       {
          continue;
       }
-      WriteEntry(output, country->GetTag(), name);
-      WriteEntry(output, country->GetTag() + "_ADJ", AdjectiveFor(*country->GetSourceRealm(), name));
-      ++written;
+      if (!country->KeepsEU5Name())
+      {
+         WriteEntry(output, country->GetTag(), name);
+         WriteEntry(output, country->GetTag() + "_ADJ", AdjectiveFor(*country->GetSourceRealm(), name));
+         ++written;
+      }
 
       // Ruler names are written as keys so the game shows them properly rather than a raw token.
       if (country->HasRuler())
       {
-         const auto key = country->GetRulerNameKey();
+         const auto key = eu5_world_.GetTextKeys().Free(country->GetRulerNameKey());
          if (!key.empty() && ruler_names.insert(key).second)
          {
             WriteEntry(output, key, country->GetRulerName());
@@ -146,7 +150,7 @@ void CountryNamesFile::Create(const std::filesystem::path& folder_path)
       for (const auto& member: country->GetFamily())
       {
          const auto member_name = eu5::CleanCK3Name(member.character->GetName());
-         const auto key = eu5::CharacterNameKey(member_name);
+         const auto key = eu5_world_.GetTextKeys().Free(eu5::CharacterNameKey(member_name));
          if (!key.empty() && ruler_names.insert(key).second)
          {
             WriteEntry(output, key, member_name);
@@ -165,7 +169,8 @@ void CountryNamesFile::Create(const std::filesystem::path& folder_path)
       }
       for (const auto* person: people)
       {
-         const auto key = eu5::NicknameKey(person->GetNickname(), person->GetNicknameText());
+         const auto key =
+             eu5_world_.GetTextKeys().Free(eu5::NicknameKey(person->GetNickname(), person->GetNicknameText()));
          if (!key.empty() && ruler_names.insert(key).second)
          {
             WriteEntry(output,
@@ -208,6 +213,10 @@ void CountryNamesFile::Create(const std::filesystem::path& folder_path)
       WriteEntry(output, key + "_ADJ", texts.adjective);
       WriteEntry(output, key + "_desc", texts.description);
    }
+
+   // What it does, in EU5's own words.
+   WriteEntry(output, kTributeReform, TributeReformName(language_));
+   WriteEntry(output, kTributeReform + "_desc", "$MODIFIER_TYPE_DESC_allow_tributary_subject$");
 
    Log(LogLevel::Info) << "\t<> Wrote " << written << " country names, " << cultures.size() << " culture names and "
                        << eu5_world_.GetCustomReligions().size() << " religion names in " << language_ << ".";

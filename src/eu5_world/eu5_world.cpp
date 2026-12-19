@@ -342,7 +342,8 @@ eu5::EU5World::EU5World(const ck3::CK3World& ck3_world,
     culture_resolver_(game_definitions,
         mappers.GetCultureGroupMapper(),
         mappers.GetLanguageMapper(),
-        &mappers.GetCultureMapper())
+        &mappers.GetCultureMapper()),
+    text_keys_(&game_definitions.GetTextKeys())
 {
    culture_resolver_.NoteCK3Cultures(ck3_world.GetCultures().GetCultures());
    Context context{ck3_world,
@@ -384,6 +385,7 @@ eu5::EU5World::EU5World(const ck3::CK3World& ck3_world,
          country->SetCapitalLocation(*capital_location);
       }
       MarkForDefinition(*country, *tag_choice, context);
+      NameCountry(*country, *realm.GetPrimaryTitle(), *tag_choice, context);
       const auto rulers_religion = AssignCapitalFaithAndCulture(*country, realm, capital_location, context);
       // Only a royal court has a language of its own in CK3.
       if (const auto& holder = realm.GetHolder(); holder && holder->GetCharacterRealm())
@@ -432,7 +434,7 @@ eu5::EU5World::EU5World(const ck3::CK3World& ck3_world,
       countries_.emplace_back(std::move(country));
    }
 
-   AssignTributaries(ck3_world.GetVassalContracts());
+   AssignTributaries(ck3_world.GetVassalContracts(), ck3_world.GetWars());
    FitSubjectTypes(game_definitions);
    AssignAlliances(ck3_world.GetRelations());
    AssignWars(context);
@@ -575,6 +577,12 @@ std::optional<eu5::EU5World::TagChoice> eu5::EU5World::ChooseTag(const ck3::Real
    }
 
    auto generated = GenerateTag(title_key, context.used_tags);
+   // A tag is also the key of the country's name.
+   while (!generated.empty() && !text_keys_->IsFree(generated, {"", "_ADJ"}))
+   {
+      context.used_tags.insert(generated);
+      generated = GenerateTag(title_key, context.used_tags);
+   }
    if (generated.empty())
    {
       ++realms_without_tag_;
@@ -607,6 +615,37 @@ void eu5::EU5World::MarkForDefinition(Country& country, const TagChoice& tag_cho
    {
       country.SetNeedsDefinition(true);
       undefined_tags_.insert(tag_choice.tag);
+   }
+}
+
+void eu5::EU5World::NameCountry(Country& country,
+    const ck3::Title& title,
+    const TagChoice& tag_choice,
+    const Context& context)
+{
+   // A name the player gave it stands.
+   const auto naming = TitleNamingOf(title.GetKey());
+   if (naming == TitleNaming::kPlain || (title.GetCustomName().has_value() && !title.GetCustomName()->empty()))
+   {
+      return;
+   }
+   if (naming == TitleNaming::kPeople)
+   {
+      country.SetName(CleanCK3Name(title.GetAdjective()));
+      return;
+   }
+   // EU5's own name for the country the title stands for - Arabia, Byzantium - or else CK3's for the
+   // kingdom of the same land.
+   if (!tag_choice.generated && context.game_definitions.HasTag(tag_choice.tag) &&
+       context.mappers.GetTagMapper().GetEU5Tag(title.GetKey(), std::nullopt) == tag_choice.tag)
+   {
+      country.SetKeepsEU5Name(true);
+      return;
+   }
+   const auto& titles = context.ck3_world.GetTitles().GetTitles();
+   if (const auto kingdom = titles.find("k_" + title.GetKey().substr(2)); kingdom != titles.end())
+   {
+      country.SetName(CleanCK3Name(kingdom->second->GetName()));
    }
 }
 
@@ -822,6 +861,7 @@ void eu5::EU5World::AssignPopulationFaithAndCulture(Country& country,
             ++minority_culture_rulers_;
             const bool shared = weights.culture.contains(*culture);
             cultures_without_people_ += shared ? 0 : 1;
+            country.SetRulesStrangers(country.RulesStrangers() || !shared);
             Log(LogLevel::Debug) << "   " << country.GetTag() << " has its ruler's culture, " << *culture
                                  << (shared ? "" : ", which none of its people share") << "; the largest among them is "
                                  << *peoples << ".";
@@ -841,6 +881,7 @@ void eu5::EU5World::AssignPopulationFaithAndCulture(Country& country,
             const auto followers = weights.religion.find(*religion);
             const bool shared = followers != weights.religion.end() && followers->second > 0.0;
             faiths_without_followers_ += shared ? 0 : 1;
+            country.SetRulesStrangers(country.RulesStrangers() || !shared);
             Log(LogLevel::Debug) << "   " << country.GetTag() << " follows its ruler's faith, " << *religion
                                  << (shared ? "" : ", which none of its people share") << "; the largest among them is "
                                  << *peoples << ".";
@@ -934,21 +975,34 @@ void eu5::EU5World::FitSubjectTypes(const GameDefinitions& game_definitions)
          dependency.subject_type = "samanta";
          ++samantas_;
       }
-      // A tributary must be a tribe or a horde, or pay a horde (tributary.txt). CK3 pays tribute from
-      // settled kingdoms to settled kingdoms too; EU5 would drop those on the first day, so they stay
-      // independent from the start. A Rus principality paying the nomads of the steppe stays theirs.
+      // EU5 has tribes and hordes pay tribute to anyone, and anyone to a horde; a settled country to a
+      // settled one only where that one has a government reform for it (tributary.txt), or it drops the
+      // tributary on the first day. CK3 has no such rule - the mandalas of Southeast Asia and the
+      // emperors of Constantinople live off such tribute - so those overlords start with the reform.
       const auto subject_government = GovernmentTypeFor(subject->second->GetSourceRealm()->GetGovernment());
       const auto liege_government = GovernmentTypeFor(liege->second->GetSourceRealm()->GetGovernment());
       if (dependency.subject_type == "tributary" && subject_government != "tribe" &&
           subject_government != "steppe_horde" && liege_government != "steppe_horde")
       {
-         subject->second->SetLiegeTag("");
-         ++tributaries_dropped_;
-         continue;
+         liege->second->SetTakesTribute(true);
+         ++settled_tributaries_;
       }
       fitted.push_back(dependency);
    }
    dependencies_ = std::move(fitted);
+}
+
+std::set<std::string> eu5::EU5World::GetTributaryTags() const
+{
+   std::set<std::string> tags;
+   for (const auto& dependency: dependencies_)
+   {
+      if (dependency.subject_type == "tributary")
+      {
+         tags.insert(dependency.vassal_tag);
+      }
+   }
+   return tags;
 }
 
 void eu5::EU5World::AssignBuildings(const Context& context)
@@ -1028,15 +1082,21 @@ void eu5::EU5World::AssignTruces(const ck3::Relations& relations)
       }
    }
 
+   const auto tributaries = GetTributaryTags();
+   const auto makes_peace = [&tributaries](const Country& country) {
+      return country.GetLiegeTag().empty() || tributaries.contains(country.GetTag());
+   };
    std::map<std::pair<std::string, std::string>, int> months_left;
    for (const auto& [characters, end]: relations.GetTruces())
    {
       const auto first = country_of_ruler.find(characters.first);
       const auto second = country_of_ruler.find(characters.second);
-      // Truces bind rulers; only those of independent countries mean anything in EU5, where a subject
-      // makes no peace of its own.
+      // Truces bind rulers; only those of countries that fight their own wars mean anything in EU5,
+      // where other subjects make no peace of their own. A tributary needs none with its overlord.
       if (first == country_of_ruler.end() || second == country_of_ruler.end() || first->second == second->second ||
-          !first->second->GetLiegeTag().empty() || !second->second->GetLiegeTag().empty())
+          !makes_peace(*first->second) || !makes_peace(*second->second) ||
+          first->second->GetLiegeTag() == second->second->GetTag() ||
+          second->second->GetLiegeTag() == first->second->GetTag())
       {
          continue;
       }
@@ -1149,15 +1209,20 @@ void eu5::EU5World::AssignWars(const Context& context)
       return locations;
    };
 
+   const auto tributaries = GetTributaryTags();
+   const auto fights_for_itself = [&tributaries](const Country& country) {
+      return country.GetLiegeTag().empty() || tributaries.contains(country.GetTag());
+   };
    for (const auto& war: context.ck3_world.GetWars().GetWars())
    {
       const auto attacker = country_of_ruler.find(war.attacker);
       const auto defender = country_of_ruler.find(war.defender);
-      // Only wars between independent countries: EU5 subjects fight their overlords' wars, not their
-      // own, and a war inside one realm has nothing to be fought over once it is one country.
+      // Only wars between independent countries and tributaries: EU5's other subjects fight their
+      // overlords' wars, not their own, and a war inside one realm has nothing to be fought over once
+      // it is one country.
       if (attacker == country_of_ruler.end() || defender == country_of_ruler.end() ||
-          attacker->second == defender->second || !attacker->second->GetLiegeTag().empty() ||
-          !defender->second->GetLiegeTag().empty())
+          attacker->second == defender->second || !fights_for_itself(*attacker->second) ||
+          !fights_for_itself(*defender->second))
       {
          ++wars_skipped_;
          continue;
@@ -1171,7 +1236,8 @@ void eu5::EU5World::AssignWars(const Context& context)
       converted.defenders.push_back({defender->second->GetTag(), "Target", ""});
 
       // Everyone else joins behind a country already in the war: a subject behind its liege, anyone
-      // independent behind the leader as an ally. Subjects of countries sitting the war out stay out.
+      // independent behind the leader as an ally. Subjects of countries sitting the war out stay out,
+      // except tributaries, who join by themselves where their overlord isn't in it.
       const auto join = [&](const std::vector<long long>& characters, std::vector<WarParticipant>& side) {
          std::vector<std::shared_ptr<Country>> waiting;
          for (const auto character: characters)
@@ -1182,6 +1248,7 @@ void eu5::EU5World::AssignWars(const Context& context)
                waiting.push_back(country->second);
             }
          }
+         bool tributaries_join = false;
          for (bool progress = true; progress;)
          {
             progress = false;
@@ -1195,15 +1262,23 @@ void eu5::EU5World::AssignWars(const Context& context)
                const bool liege_on_side = std::ranges::any_of(side, [&liege](const WarParticipant& participant) {
                   return participant.tag == liege;
                });
-               if (liege.empty() || liege_on_side)
+               const bool by_itself =
+                   liege.empty() || (tributaries_join && fights_for_itself(*country) && !joined.contains(liege));
+               if (by_itself || liege_on_side)
                {
                   side.push_back({country->GetTag(),
-                      liege.empty() ? "Scripted" : "Subject",
-                      liege.empty() ? side.front().tag : liege});
+                      liege_on_side ? "Subject" : "Scripted",
+                      liege_on_side ? liege : side.front().tag});
                   joined.insert(country->GetTag());
                   country.reset();
                   progress = true;
                }
+            }
+            // Tributaries last, once it is clear which overlords are in the war.
+            if (!progress && !tributaries_join)
+            {
+               tributaries_join = true;
+               progress = true;
             }
          }
       };
@@ -1255,7 +1330,7 @@ void eu5::EU5World::AssignWars(const Context& context)
       }
       if (!converted.name.empty())
       {
-         converted.name_key = "ck3_war_" + std::to_string(wars_.size());
+         converted.name_key = text_keys_->Free("ck3_war_" + std::to_string(wars_.size()));
       }
       wars_.push_back(std::move(converted));
    }
@@ -1372,7 +1447,9 @@ void eu5::EU5World::AssignDynasties()
          return;
       }
       dynasties_.try_emplace(house->GetID(),
-          ConvertedDynasty{"ck3_house_" + std::to_string(house->GetID()), house, *country.GetCapitalLocation()});
+          ConvertedDynasty{text_keys_->Free("ck3_house_" + std::to_string(house->GetID())),
+              house,
+              *country.GetCapitalLocation()});
    };
    for (const auto& country: countries_)
    {
@@ -1478,7 +1555,7 @@ void eu5::EU5World::AssignWorksOfArt(const ck3::Artifacts& artifacts)
          ConvertedWorkOfArt work{.type = kind,
              .location = capital_of.at(tag),
              .quality = kQualities.at(artifact->rarity),
-             .key = "ck3_artifact_" + std::to_string(artifact->id),
+             .key = text_keys_->Free("ck3_artifact_" + std::to_string(artifact->id), {"", "_desc"}),
              .name = artifact->name,
              .description = artifact->description};
          // Made as long before EU5's start as it was before the save.
@@ -1724,7 +1801,9 @@ std::optional<std::string> eu5::EU5World::CustomReligionFor(const ck3::Faith& fa
    CustomReligion religion;
    const auto stem = "ck3_" + ReligionKeyFrom(owner.GetTag().empty() ? owner.GetCustomName() : owner.GetTag());
    religion.key = stem;
-   for (int suffix = 2; custom_religions_.contains(religion.key) || definitions.HasReligion(religion.key); ++suffix)
+   for (int suffix = 2; custom_religions_.contains(religion.key) || definitions.HasReligion(religion.key) ||
+                        !text_keys_->IsFree(religion.key, {"", "_ADJ", "_desc"});
+       ++suffix)
    {
       religion.key = stem + "_" + std::to_string(suffix);
    }
@@ -1856,8 +1935,14 @@ std::map<long long, std::shared_ptr<eu5::Country>> eu5::EU5World::MapCountriesBy
    return country_of_ruler;
 }
 
-void eu5::EU5World::AssignTributaries(const ck3::VassalContracts& contracts)
+void eu5::EU5World::AssignTributaries(const ck3::VassalContracts& contracts, const ck3::Wars& wars)
 {
+   std::set<std::pair<long long, long long>> opponents;
+   for (const auto& war: wars.GetWars())
+   {
+      opponents.emplace(war.attacker, war.defender);
+      opponents.emplace(war.defender, war.attacker);
+   }
    // The country each ruler became, to find both sides of a contract.
    const auto country_of_ruler = MapCountriesByRuler();
    std::map<std::string, std::shared_ptr<Country>> country_of_tag;
@@ -1887,6 +1972,11 @@ void eu5::EU5World::AssignTributaries(const ck3::VassalContracts& contracts)
           tributary->second == suzerain->second)
       {
          ++tributaries_skipped_;
+         continue;
+      }
+      if (opponents.contains({contract.vassal_id, contract.liege_id}))
+      {
+         ++tributaries_at_war_;
          continue;
       }
       // EU5 gives a country one overlord, so one that is already a subject stays with that one; and a
@@ -1967,11 +2057,13 @@ void eu5::EU5World::LogLandReport() const
    {
       Log(LogLevel::Info) << "   " << tributaries_ << " CK3 tributaries became EU5 tributaries; "
                           << tributaries_skipped_
-                          << " could not, their ruler having no country or already being a subject.";
+                          << " could not, their ruler having no country or already being a subject, and "
+                          << tributaries_at_war_ << " are at war with their overlord and start free.";
+      Log(LogLevel::Info) << "   " << settled_tributaries_
+                          << " tributaries are settled countries, and their overlords start with the government "
+                             "reform EU5 asks for to keep them.";
    }
-   Log(LogLevel::Info) << "   " << samantas_ << " subjects of Indian overlords are samantas, as EU5 has them; "
-                       << tributaries_dropped_
-                       << " CK3 tributaries are not tribes, which EU5 requires, and start free.";
+   Log(LogLevel::Info) << "   " << samantas_ << " subjects of Indian overlords are samantas, as EU5 has them.";
    Log(LogLevel::Info) << "   " << alliances_.size() << " alliances between independent countries.";
    Log(LogLevel::Info) << "   " << truces_.size() << " truces between independent countries.";
    Log(LogLevel::Info) << "   " << standing_armies_.size()
@@ -2056,12 +2148,12 @@ void eu5::EU5World::LogFaithAndCultureReport() const
    if (faiths_without_followers_ > 0)
    {
       Log(LogLevel::Info) << "   In " << faiths_without_followers_
-                          << " of those, none of the people share their ruler's faith yet.";
+                          << " of those, only the court in the capital shares the ruler's faith yet.";
    }
    if (cultures_without_people_ > 0)
    {
       Log(LogLevel::Info) << "   In " << cultures_without_people_
-                          << " countries, none of the people share their ruler's culture.";
+                          << " countries, only the court in the capital shares the ruler's culture.";
    }
    const auto generated_cultures = culture_resolver_.GetUsedGeneratedCultures();
    if (!generated_cultures.empty())

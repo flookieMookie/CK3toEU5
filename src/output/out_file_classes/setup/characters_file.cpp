@@ -57,9 +57,10 @@ void WriteAbilities(std::ostringstream& output,
 }
 
 // The CK3 nickname, as EU5 writes one: nickname = { name = key }. The text is in the localisation.
-void WriteNickname(std::ostringstream& output, const ck3::Character& character)
+void WriteNickname(std::ostringstream& output, const ck3::Character& character, const eu5::TextKeys& text_keys)
 {
-   if (const auto key = eu5::NicknameKey(character.GetNickname(), character.GetNicknameText()); !key.empty())
+   if (const auto key = text_keys.Free(eu5::NicknameKey(character.GetNickname(), character.GetNicknameText()));
+       !key.empty())
    {
       output << "\t\tnickname = { name = \"" << key << "\" }\n";
    }
@@ -101,7 +102,7 @@ void CharactersFile::Create(const std::filesystem::path& folder_path)
 
       output << "\n\t" << country->GetRulerId() << " = { # " << country->GetRulerName() << " of "
              << country->GetSourceRealm()->GetRealmName() << "\n";
-      output << "\t\tfirst_name = { name = " << country->GetRulerNameKey() << " }\n";
+      output << "\t\tfirst_name = { name = " << eu5_world_.GetTextKeys().Free(country->GetRulerNameKey()) << " }\n";
       output << "\t\tculture = " << *country->GetCulture() << "\n";
       output << "\t\treligion = " << *country->GetReligion() << "\n";
       // EU5 allows a ruler only the traits their years on the throne have earned.
@@ -109,7 +110,7 @@ void CharactersFile::Create(const std::filesystem::path& folder_path)
       const auto reign_start =
           title ? eu5::ReignStart(title->GetLastHolderChangeDate(), eu5_world_.GetConversionDate()) : std::nullopt;
       WriteAbilities(output, *holder, eu5_world_.GetCK3TraitNames(), eu5::RulerTraitSlots(reign_start));
-      WriteNickname(output, *holder);
+      WriteNickname(output, *holder, eu5_world_.GetTextKeys());
       if (holder->IsFemale())
       {
          output << "\t\tfemale = yes\n";
@@ -133,11 +134,11 @@ void CharactersFile::Create(const std::filesystem::path& folder_path)
       {
          const auto name = eu5::CleanCK3Name(member.character->GetName());
          output << "\n\t" << member.id << " = { # " << name << ", at the court of " << country->GetRulerName() << "\n";
-         output << "\t\tfirst_name = { name = " << eu5::CharacterNameKey(name) << " }\n";
+         output << "\t\tfirst_name = { name = " << eu5_world_.GetTextKeys().Free(eu5::CharacterNameKey(name)) << " }\n";
          output << "\t\tculture = " << *country->GetCulture() << "\n";
          output << "\t\treligion = " << *country->GetReligion() << "\n";
          WriteAbilities(output, *member.character, eu5_world_.GetCK3TraitNames(), 3);
-         WriteNickname(output, *member.character);
+         WriteNickname(output, *member.character, eu5_world_.GetTextKeys());
          if (member.character->IsFemale())
          {
             output << "\t\tfemale = yes\n";
