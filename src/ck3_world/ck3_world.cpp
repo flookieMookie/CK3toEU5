@@ -88,6 +88,10 @@ ck3::CK3World::CK3World(const configuration::Configuration& configuration,
    Log(LogLevel::Info) << "-> Determining independent realms.";
    realms_ = Realms(titles_, characters_, county_details_);
    realms_.LogRealmReport();
+   if (realms_.GetRealms().empty())
+   {
+      throw std::runtime_error("No realm could be read from this save, so there is nothing to convert.");
+   }
 
    Log(LogLevel::Info) << "*** Good-bye CK3, rest in peace. ***";
    Log(LogLevel::Progress) << "47 %";

@@ -66,6 +66,16 @@ ck3::SaveData ck3::SaveMelter::MeltSave(const std::filesystem::path& save_game_p
       Log(LogLevel::Error) << "Rakaly reports errors while melting save!";
    }
 
+   // CK3 writes plain text in debug mode. Rakaly has nothing to melt in that, so it gives back nothing.
+   if (save_game.metadata.empty())
+   {
+      save_game.metadata = save_game_string;
+   }
+   if (save_game.gamestate.empty())
+   {
+      save_game.gamestate = save_game_string;
+   }
+
    if (debug)
    {
       Log(LogLevel::Info) << "Debug is active: Dumping metadata and gamestate to txt files.";
