@@ -7,6 +7,7 @@
 #include <set>
 #include <string>
 
+#include "src/eu5_world/eu5_empire.hpp"
 #include "src/eu5_world/eu5_vanilla_characters.hpp"
 #include "src/eu5_world/eu5_vanilla_countries.hpp"
 #include "src/eu5_world/eu5_world.hpp"
@@ -34,6 +35,17 @@ struct OrganizationMembership
 // that isn't a member in good standing. Empty when it goes.
 [[nodiscard]] std::optional<std::string> FitOrganization(const std::string& organization,
     const OrganizationMembership& membership);
+
+// EU5's entry for its Holy Roman Empire with the converted world's in its place: the emperor, the
+// electors and princes, and their land. EU5's laws, colour and imperial authority stay, but not its
+// emperors of the past, who never lived in this world. The Empire's religion is the emperor's where
+// EU5 has a law for that (religion_laws, like hre_religion_catholic); elsewhere it asks for none.
+// Empty when the entry has no members to replace.
+[[nodiscard]] std::optional<std::string> RefoundEmpire(const std::string& organization,
+    const eu5::HolyRomanEmpire& empire,
+    const std::set<std::string>& locations,
+    const std::string& emperors_id,
+    const std::set<std::string>& religion_laws);
 
 // Writes EU5's international organisations - churches, patriarchates, sects, the HRE, the
 // Ilkhanate - fitted to the converted world. Left as they were, they named countries the conversion

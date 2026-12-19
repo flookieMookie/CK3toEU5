@@ -25,6 +25,7 @@ TEST(ConfigurationTest, DefaultsAreDefaulted)  // NOLINT : clang-tidy doens't li
        "test_save.ck3");  // a missing save would throw an exception, so this is set in the 'blank' config
    EXPECT_FALSE(configuration.GetDebug());
    EXPECT_EQ(configuration.GetOutputName(), "test_save");  // if not specified, derived from the save
+   EXPECT_TRUE(configuration.GetImperialPrinces());
 }
 
 
@@ -39,6 +40,7 @@ TEST(ConfigurationTest, ItemsCanBeImported)  // NOLINT : clang-tidy doens't like
    EXPECT_EQ(configuration.GetSaveGamePath(), "test_save.ck3");
    EXPECT_TRUE(configuration.GetDebug());
    EXPECT_EQ(configuration.GetOutputName(), "test_output_name");
+   EXPECT_FALSE(configuration.GetImperialPrinces());
 }
 
 

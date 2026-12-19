@@ -80,6 +80,11 @@ configuration::Configuration configuration::LoadConfiguration(const path& config
       configuration.SetVassals(commonItems::getString(stream));
       Log(LogLevel::Info) << "\tVassals that become countries: " << configuration.GetVassals();
    });
+   configuration_parser.registerKeyword("hre", [&configuration](std::istream& stream) {
+      configuration.SetImperialPrinces(commonItems::getString(stream) != "country");
+      Log(LogLevel::Info) << "\tThe Holy Roman Empire becomes "
+                          << (configuration.GetImperialPrinces() ? "EU5's, with its princes" : "one country");
+   });
    // A comma separated list of primary title keys: "e_hre,k_france".
    configuration_parser.registerKeyword("vassal_realms", [&configuration](std::istream& stream) {
       std::set<std::string> realms;

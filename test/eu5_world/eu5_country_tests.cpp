@@ -199,6 +199,7 @@ TEST(EU5WorldCountryTests, EveryCK3GovernmentHasAnEU5One)  // NOLINT : clang-tid
 TEST(EU5WorldCountryTests, TitlesNamedWithTheirRankAreKnownByKey)  // NOLINT : clang-tidy doens't like gtest
 {
    EXPECT_EQ(TitleNaming::kEmpire, TitleNamingOf("e_arabia"));
+   EXPECT_EQ(TitleNaming::kEmpire, TitleNamingOf("e_hre"));
    EXPECT_EQ(TitleNaming::kPeople, TitleNamingOf("e_kirghiz_khanate"));
    EXPECT_EQ(TitleNaming::kPeople, TitleNamingOf("k_magyar"));
    EXPECT_EQ(TitleNaming::kPlain, TitleNamingOf("k_egypt"));

@@ -67,6 +67,7 @@ std::string launcher::MakeConverterConfiguration(const Settings& settings)
    auto realms = JoinKeys(settings.vassal_realms);
    std::erase(realms, '"');
    configuration << "vassal_realms = \"" << realms << "\"\n";
+   configuration << "hre = \"" << (settings.imperial_princes ? "princes" : "country") << "\"\n";
    return configuration.str();
 }
 

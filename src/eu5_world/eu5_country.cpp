@@ -117,6 +117,7 @@ eu5::TitleNaming eu5::TitleNamingOf(const std::string& title_key)
    // By key, since a save has its titles' names in whatever language it was played in.
    static const std::map<std::string, TitleNaming> kNamings = {{"e_arabia", TitleNaming::kEmpire},
        {"e_byzantium", TitleNaming::kEmpire},
+       {"e_hre", TitleNaming::kEmpire},
        {"e_latin_empire", TitleNaming::kEmpire},
        {"e_mongol_empire", TitleNaming::kEmpire},
        {"e_persia", TitleNaming::kEmpire},

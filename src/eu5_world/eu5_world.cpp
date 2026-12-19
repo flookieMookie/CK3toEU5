@@ -248,10 +248,15 @@ std::shared_ptr<ck3::Realm> MakeVassalRealm(const std::vector<TitlePtr>& titles,
       return nullptr;
    }
 
-   // The highest tier title they hold under this liege stands as their primary.
-   const auto primary = std::ranges::max_element(titles, {}, [](const TitlePtr& title) {
+   // Their primary title, or if they don't hold that under this liege, the highest of those they do.
+   auto primary = std::ranges::max_element(titles, {}, [](const TitlePtr& title) {
       return title->GetLevel();
    });
+   if (const auto& realm = holder->second->GetCharacterRealm(); realm.has_value() && !realm->GetDomain().empty())
+   {
+      const auto own = std::ranges::find(titles, realm->GetDomain().front().GetPointer().lock());
+      primary = own == titles.end() ? primary : own;
+   }
 
    auto realm = std::make_shared<ck3::Realm>(*primary, holder->second);
    for (const auto& title: titles)
@@ -313,6 +318,70 @@ std::vector<PendingRealm> SeedPendingRealms(const ck3::Realms& realms, const eu5
    }
    return pending;
 }
+
+// The Holy Roman Empire's rulers, by their CK3 ids, until their countries are made.
+struct ImperialRulers
+{
+   TitlePtr crown;
+   long long emperor = 0;
+   std::set<long long> princes;
+};
+
+// Divides the Holy Roman Empire, if the save has one: its princes become independent realms beside the
+// others, and the emperor's is cut down to his own land.
+std::optional<ImperialRulers> DivideEmpire(std::vector<PendingRealm>& pending,
+    const ck3::CK3World& ck3_world,
+    const IdTitleMap& id_title_map,
+    std::map<long long, std::vector<TitlePtr>>& de_facto_children)
+{
+   const auto empire = std::ranges::find_if(pending, [](const PendingRealm& realm) {
+      return realm.realm->GetPrimaryTitle()->GetKey() == eu5::kHolyRomanEmpireTitle;
+   });
+   // EU5 has only monarchs for emperors.
+   if (empire == pending.end() || eu5::GovernmentTypeFor(empire->realm->GetGovernment()) != "monarchy")
+   {
+      return std::nullopt;
+   }
+   const auto holder = empire->realm->GetHolder();
+   std::vector<TitlePtr> domain;
+   if (holder->GetCharacterRealm().has_value())
+   {
+      for (const auto& held: holder->GetCharacterRealm()->GetDomain())
+      {
+         if (auto title = held.GetPointer().lock())
+         {
+            domain.emplace_back(std::move(title));
+         }
+      }
+   }
+   const auto own_title = eu5::EmperorsOwnTitle(domain, empire->realm->GetCapitalCounty(), id_title_map);
+   if (!own_title)
+   {
+      return std::nullopt;
+   }
+
+   ImperialRulers rulers{empire->realm->GetPrimaryTitle(), empire->holder_id, {}};
+   const auto princes = eu5::TakePrinces(empire->top_titles, rulers.emperor, de_facto_children);
+   auto own_realm = std::make_shared<ck3::Realm>(own_title, holder);
+   for (const auto& title: empire->top_titles)
+   {
+      own_realm->AddHeldTitle(title);
+   }
+   own_realm->FindCapital(id_title_map, ck3_world.GetCountyDetails());
+   empire->realm = std::move(own_realm);
+
+   // Adding to the list moves what is in it.
+   const auto smallest_vassal = empire->smallest_vassal;
+   for (const auto& [prince, titles]: princes)
+   {
+      if (auto realm = MakeVassalRealm(titles, prince, ck3_world, id_title_map))
+      {
+         pending.emplace_back(PendingRealm{std::move(realm), titles, prince, {}, smallest_vassal});
+         rulers.princes.insert(prince);
+      }
+   }
+   return rulers;
+}
 }  // namespace
 
 // What the steps of building countries share while they run.
@@ -361,6 +430,9 @@ eu5::EU5World::EU5World(const ck3::CK3World& ck3_world,
    // Independent realms first; each one's vassal kings get appended as they are found, so the list
    // is walked by index while it grows.
    auto pending = SeedPendingRealms(ck3_world.GetRealms(), vassal_options);
+   const auto imperial_rulers = vassal_options.imperial_princes
+                                    ? DivideEmpire(pending, ck3_world, context.id_title_map, context.de_facto_children)
+                                    : std::nullopt;
    for (std::size_t index = 0; index < pending.size(); ++index)
    {
       // A copy, since appending vassals below can reallocate the list.
@@ -434,8 +506,14 @@ eu5::EU5World::EU5World(const ck3::CK3World& ck3_world,
       countries_.emplace_back(std::move(country));
    }
 
-   AssignTributaries(ck3_world.GetVassalContracts(), ck3_world.GetWars());
+   AssignTributaries(ck3_world.GetVassalContracts(),
+       ck3_world.GetWars(),
+       imperial_rulers.has_value() ? std::optional(imperial_rulers->emperor) : std::nullopt);
    FitSubjectTypes(game_definitions);
+   if (imperial_rulers.has_value())
+   {
+      AssignEmpire(*imperial_rulers->crown, imperial_rulers->emperor, imperial_rulers->princes);
+   }
    AssignAlliances(ck3_world.GetRelations());
    AssignWars(context);
    AssignTruces(ck3_world.GetRelations());
@@ -634,9 +712,9 @@ void eu5::EU5World::NameCountry(Country& country,
       country.SetName(CleanCK3Name(title.GetAdjective()));
       return;
    }
-   // EU5's own name for the country the title stands for - Arabia, Byzantium - or else CK3's for the
-   // kingdom of the same land.
-   if (!tag_choice.generated && context.game_definitions.HasTag(tag_choice.tag) &&
+   // EU5's own name for the country the title stands for - Arabia, Byzantium, or one it only has names
+   // for until somebody forms it, as Rome - or else CK3's for the kingdom of the same land.
+   if (!tag_choice.generated && !context.game_definitions.GetTextKeys().IsFree(tag_choice.tag) &&
        context.mappers.GetTagMapper().GetEU5Tag(title.GetKey(), std::nullopt) == tag_choice.tag)
    {
       country.SetKeepsEU5Name(true);
@@ -1935,7 +2013,67 @@ std::map<long long, std::shared_ptr<eu5::Country>> eu5::EU5World::MapCountriesBy
    return country_of_ruler;
 }
 
-void eu5::EU5World::AssignTributaries(const ck3::VassalContracts& contracts, const ck3::Wars& wars)
+void eu5::EU5World::AssignEmpire(const ck3::Title& crown, const long long emperor, const std::set<long long>& princes)
+{
+   const auto country_of_ruler = MapCountriesByRuler();
+   const auto emperors_country = country_of_ruler.find(emperor);
+   if (emperors_country == country_of_ruler.end())
+   {
+      Log(LogLevel::Warning)
+          << "The Holy Roman Emperor has no land of his own in EU5, so his princes are on their own.";
+      return;
+   }
+   std::set<std::string> tags{emperors_country->second->GetTag()};
+   for (const auto prince: princes)
+   {
+      if (const auto country = country_of_ruler.find(prince); country != country_of_ruler.end())
+      {
+         tags.insert(country->second->GetTag());
+      }
+   }
+   // As in EU5's own, its princes' vassals are in it with them, but not those who only pay them tribute.
+   for (bool grew = true; grew;)
+   {
+      grew = false;
+      for (const auto& dependency: dependencies_)
+      {
+         if (dependency.subject_type != "tributary" && tags.contains(dependency.liege_tag))
+         {
+            grew = tags.insert(dependency.vassal_tag).second || grew;
+         }
+      }
+   }
+
+   std::set<long long> voters;
+   for (const auto& elector: crown.GetElectors())
+   {
+      voters.insert(elector.GetID());
+   }
+   std::vector<ImperialCountry> members;
+   for (const auto& country: countries_)
+   {
+      if (!country->IsWritten() || !tags.contains(country->GetTag()))
+      {
+         continue;
+      }
+      const auto& realm = *country->GetSourceRealm();
+      ImperialCountry member;
+      member.tag = country->GetTag();
+      member.government = GovernmentTypeFor(realm.GetGovernment());
+      member.religion = country->GetReligion().value_or(std::string());
+      member.tier = realm.GetTier();
+      member.locations = country->GetLocations().size();
+      member.is_subject = !country->GetLiegeTag().empty();
+      member.is_elector = realm.GetHolder() && voters.contains(realm.GetHolder()->GetID());
+      members.emplace_back(std::move(member));
+   }
+   empire_ = ArrangeEmpire(emperors_country->second->GetTag(), std::move(members));
+   empire_->reign_start = ReignStart(crown.GetLastHolderChangeDate(), conversion_date_);
+}
+
+void eu5::EU5World::AssignTributaries(const ck3::VassalContracts& contracts,
+    const ck3::Wars& wars,
+    const std::optional<long long>& emperor)
 {
    std::set<std::pair<long long, long long>> opponents;
    for (const auto& war: wars.GetWars())
@@ -1982,6 +2120,15 @@ void eu5::EU5World::AssignTributaries(const ck3::VassalContracts& contracts, con
       // EU5 gives a country one overlord, so one that is already a subject stays with that one; and a
       // suzerain that is itself below the tributary would make a loop EU5 cannot represent.
       if (!tributary->second->GetLiegeTag().empty() || is_overlord_of(tributary->second->GetTag(), *suzerain->second))
+      {
+         ++tributaries_skipped_;
+         continue;
+      }
+      // Nobody's subject can be emperor in EU5. And his country is his own land alone: EU5 has no overlord
+      // beneath their subject, and would have a king who paid the Empire tribute come down to a count's rank.
+      if (emperor == contract.vassal_id ||
+          (emperor == contract.liege_id &&
+              suzerain->second->GetSourceRealm()->GetTier() < tributary->second->GetSourceRealm()->GetTier()))
       {
          ++tributaries_skipped_;
          continue;
@@ -2065,6 +2212,15 @@ void eu5::EU5World::LogLandReport() const
    }
    Log(LogLevel::Info) << "   " << samantas_ << " subjects of Indian overlords are samantas, as EU5 has them.";
    Log(LogLevel::Info) << "   " << alliances_.size() << " alliances between independent countries.";
+   if (empire_.has_value())
+   {
+      Log(LogLevel::Info) << "   the Holy Roman Empire: " << empire_->members.size() << " countries under "
+                          << empire_->emperor << ", elected by "
+                          << JoinNames(std::set(empire_->electors.begin(), empire_->electors.end()))
+                          << " and the bishops "
+                          << JoinNames(
+                                 std::set(empire_->archbishop_electors.begin(), empire_->archbishop_electors.end()));
+   }
    Log(LogLevel::Info) << "   " << truces_.size() << " truces between independent countries.";
    Log(LogLevel::Info) << "   " << standing_armies_.size()
                        << " countries keep their CK3 men-at-arms as a standing army.";

@@ -55,6 +55,15 @@ TEST(LauncherCoreTests, ConfigurationHasEveryKeyTheConverterReads)  // NOLINT : 
    // Unless the player says otherwise, big realms stay whole everywhere.
    EXPECT_NE(std::string::npos, configuration.find("vassals = \"kings\""));
    EXPECT_NE(std::string::npos, configuration.find("vassal_realms = \"\""));
+   EXPECT_NE(std::string::npos, configuration.find("hre = \"princes\""));
+}
+
+TEST(LauncherCoreTests, TheEmpireCanStayOneCountry)  // NOLINT : clang-tidy doens't like gtest
+{
+   Settings settings;
+   settings.imperial_princes = false;
+
+   EXPECT_NE(std::string::npos, MakeConverterConfiguration(settings).find("hre = \"country\""));
 }
 
 TEST(LauncherCoreTests, TheVassalChoiceReachesTheConverter)  // NOLINT : clang-tidy doens't like gtest

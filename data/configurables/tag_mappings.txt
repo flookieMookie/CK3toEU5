@@ -125,6 +125,7 @@ link = { ck3 = e_latin_empire eu5 = LAT }
 
 # British Isles
 
+link = { ck3 = d_et_armagh eu5 = AMA }
 link = { ck3 = c_brecknockshire eu5 = BCN }
 link = { ck3 = c_cheshire eu5 = CET }
 link = { ck3 = d_connacht eu5 = CNN }
@@ -395,6 +396,7 @@ link = { ck3 = c_brandenburg eu5 = BRA }
 link = { ck3 = b_bregenz eu5 = MBZ }
 link = { ck3 = d_bremen eu5 = BRM }
 link = { ck3 = c_bremen eu5 = BRM }
+link = { ck3 = d_et_hamburg eu5 = BRE } # The archbishops of Hamburg sat in Bremen
 link = { ck3 = c_brixen eu5 = BXN }
 link = { ck3 = c_brunswick eu5 = BRU }
 link = { ck3 = b_budingen eu5 = BUD }
@@ -465,6 +467,7 @@ link = { ck3 = c_cleves eu5 = KLE }
 link = { ck3 = d_germania_inferior eu5 = KOL }
 link = { ck3 = d_koln eu5 = KOL }
 link = { ck3 = c_cologne eu5 = KOL }
+link = { ck3 = d_et_cologne eu5 = KOL }
 link = { ck3 = k_lower_lorraine eu5 = KOL }
 link = { ck3 = d_lower_lorraine eu5 = KOL }
 link = { ck3 = b_konstanz eu5 = KNZ }
@@ -480,9 +483,11 @@ link = { ck3 = d_luneburg eu5 = LUN }
 link = { ck3 = c_luneburg eu5 = LUN }
 link = { ck3 = d_magdeburg eu5 = MAG }
 link = { ck3 = c_magdeburg eu5 = MAG } # Magdeburg
+link = { ck3 = d_et_magdeburg eu5 = MAG }
 link = { ck3 = d_germania_superior eu5 = MAI }
 link = { ck3 = d_mainz eu5 = MAI }
 link = { ck3 = c_mainz eu5 = MAI }
+link = { ck3 = d_et_mainz eu5 = MAI }
 link = { ck3 = c_mansfeld eu5 = MFE }
 link = { ck3 = c_mark eu5 = GMK }
 link = { ck3 = d_glomacze eu5 = MEI }
@@ -547,6 +552,7 @@ link = { ck3 = c_sayn eu5 = SYN }
 link = { ck3 = d_lower_silesia eu5 = SIL }
 link = { ck3 = d_salzburg eu5 = SLZ }
 link = { ck3 = c_salzburg eu5 = SLZ }
+link = { ck3 = d_et_salzburg eu5 = SLZ }
 link = { ck3 = b_schauenburg eu5 = SCB }
 link = { ck3 = b_salm eu5 = SLM }
 link = { ck3 = k_sorbia eu5 = SOR } # Lausitz => Lusatia
@@ -573,6 +579,7 @@ link = { ck3 = d_tridentium eu5 = TNT }
 link = { ck3 = d_triveria eu5 = TRI }
 link = { ck3 = d_trier eu5 = TRI }
 link = { ck3 = c_trier eu5 = TRI }
+link = { ck3 = d_et_trier eu5 = TRI }
 link = { ck3 = b_tubingen eu5 = TUB }
 link = { ck3 = b_toul eu5 = TUL }
 link = { ck3 = d_oberbayern eu5 = UBV }
@@ -653,6 +660,7 @@ link = { ck3 = c_arezzo eu5 = ARZ }
 link = { ck3 = d_friuli eu5 = AQU } # Friuli -> Aquileia
 link = { ck3 = d_histria eu5 = AQU }
 link = { ck3 = c_aquileia eu5 = AQU }
+link = { ck3 = d_et_aquileia eu5 = AQU }
 link = { ck3 = b_asti eu5 = ATI }
 link = { ck3 = c_bologna eu5 = BLG }
 link = { ck3 = c_brescia eu5 = BRS }

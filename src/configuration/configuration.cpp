@@ -89,6 +89,16 @@ void Configuration::SetVassals(const std::string& vassals)
       vassals_ = vassals;
    }
 }
+bool Configuration::GetImperialPrinces() const
+{
+   return imperial_princes_;
+}
+
+void Configuration::SetImperialPrinces(const bool imperial_princes)
+{
+   imperial_princes_ = imperial_princes;
+}
+
 void Configuration::SetVassalRealms(std::set<std::string> realms)
 {
    vassal_realms_ = std::move(realms);

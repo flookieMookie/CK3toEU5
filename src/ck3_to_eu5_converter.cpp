@@ -66,6 +66,7 @@ void Converter::Convert()
                                  ? ck3::Level::kCounty
                                  : (configuration_.GetVassals() == "dukes" ? ck3::Level::kDuchy : ck3::Level::kKingdom);
    vassal_options.realms = configuration_.GetVassalRealms();
+   vassal_options.imperial_princes = configuration_.GetImperialPrinces();
    eu5::EU5World eu5_world(ck3_world, mappers, game_definitions, location_data, vassal_options);
    eu5_world.InheritLandLeftBehind(vanilla_countries);
    eu5_world.LogReport();

@@ -15,6 +15,7 @@
 
 #include "eu5_country.hpp"
 #include "eu5_culture_resolver.hpp"
+#include "eu5_empire.hpp"
 #include "eu5_game_definitions.hpp"
 #include "eu5_location_data.hpp"
 #include "src/ck3_world/coats_of_arms/coats_of_arms.hpp"
@@ -55,6 +56,9 @@ struct VassalOptions
    // The realms that applies in, by the key of their primary title. Empty means all of them; with
    // some named, the others keep only their vassal kings.
    std::set<std::string> realms;
+   // Whether the Holy Roman Empire becomes EU5's, with everyone under the emperor one of its princes
+   // whatever the above, or one country like any other realm.
+   bool imperial_princes = true;
 };
 
 // An independent CK3 realm as the launcher lists it, for the player to choose whose vassals to keep.
@@ -185,6 +189,8 @@ class EU5World
    // The EU5 religion a religion of the conversion's own grew from; any other religion is its own base.
    [[nodiscard]] std::string BaseReligionOf(const std::string& religion) const;
    [[nodiscard]] const auto& GetDependencies() const { return dependencies_; }
+   // EU5's Holy Roman Empire, in a world that has one.
+   [[nodiscard]] const auto& GetEmpire() const { return empire_; }
    // Every EU5 location any converted country holds.
    [[nodiscard]] std::set<std::string> GetConvertedLocations() const;
    // Each allied pair of independent countries, as tags, once.
@@ -216,8 +222,13 @@ class EU5World
 
   private:
    // CK3 tributaries rule their own land, so they are already countries; this makes them subjects. One
-   // at war with its overlord has thrown the tribute off.
-   void AssignTributaries(const ck3::VassalContracts& contracts, const ck3::Wars& wars);
+   // at war with its overlord has thrown the tribute off. The Holy Roman Emperor, if there is one, pays
+   // none, and takes none from a ruler who outranks what is left to him.
+   void AssignTributaries(const ck3::VassalContracts& contracts,
+       const ck3::Wars& wars,
+       const std::optional<long long>& emperor);
+   // The Holy Roman Empire, once the countries of its emperor and princes are known, by CK3's ids.
+   void AssignEmpire(const ck3::Title& crown, long long emperor, const std::set<long long>& princes);
    // Each subject in the form EU5 accepts at game start: Indian overlords hold samantas rather than
    // vassals, and those who take tribute from settled countries need a reform for it.
    void FitSubjectTypes(const GameDefinitions& game_definitions);
@@ -330,6 +341,7 @@ class EU5World
    CultureResolver culture_resolver_;
    const TextKeys* text_keys_;
    std::vector<Dependency> dependencies_;
+   std::optional<HolyRomanEmpire> empire_;
    std::set<std::pair<std::string, std::string>> alliances_;
    std::vector<ConvertedWar> wars_;
    std::vector<ConvertedTruce> truces_;

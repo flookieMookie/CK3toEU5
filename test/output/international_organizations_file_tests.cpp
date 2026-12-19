@@ -1,3 +1,4 @@
+#include <set>
 #include <string>
 
 #include "gtest/gtest.h"
@@ -85,6 +86,102 @@ TEST(OutputInternationalOrganizationsTests, EmptyOrganizationsGo)  // NOLINT : c
        "\t}\n";
 
    EXPECT_FALSE(FitOrganization(sect, MakeMembership()).has_value());
+}
+
+namespace
+{
+const std::string kEmpire =
+    "\tadd_international_organization = {\n"
+    "\t\ttype = hre\n"
+    "\t\tcreation_date = 962.2.2\n"
+    "\n"
+    "\t\tmap_color = hsv360 { 40 50 70 }\n"
+    "\t\tmembers = { UBV HAB # } not the end\n"
+    "\t\tBOH }\n"
+    "\t\tleader = UBV\n"
+    "\t\tregions = { south_german_region }\n"
+    "\t\tlocations = { trevoux }\n"
+    "\t\temperor = { UBV }\n"
+    "\t\telector = { BOH }\n"
+    "\t\tprimas_germaniae = { SLZ }\n"
+    "\t\tlaws = {\n"
+    "\t\t\thre_religion_catholic\n"
+    "\t\t\tonly_imperial_religion_policy\n"
+    "\t\t\tno_golden_bull_policy\n"
+    "\t\t}\n"
+    "\t\truler_term = { character = ubv_ludwig_iv_wittelsbach start_date = 1322.9.28 regnal_number = 4 }\n"
+    "\t\tregnal_numbers = { name_charles = 3 }\n"
+    "\t\tvariables = { imperial_authority = 5 }\n"
+    "\t}\n";
+
+eu5::HolyRomanEmpire MakeEmpire()
+{
+   eu5::HolyRomanEmpire empire;
+   empire.emperor = "BDE";
+   empire.religion = "catholic";
+   empire.members = {"BDE", "SAX", "BAV", "MAI"};
+   empire.electors = {"SAX"};
+   empire.archbishop_electors = {"MAI"};
+   empire.princes = {"BAV"};
+   empire.reign_start = date("1320.5.6");
+   return empire;
+}
+}  // namespace
+
+TEST(OutputInternationalOrganizationsTests, TheEmpireIsTheConvertedOne)  // NOLINT : clang-tidy doens't like gtest
+{
+   const auto refounded = RefoundEmpire(kEmpire,
+       MakeEmpire(),
+       {"baden", "mainz"},
+       "ck3_char_7",
+       {"hre_religion_catholic", "hre_religion_lutheran"});
+
+   ASSERT_TRUE(refounded.has_value());
+   EXPECT_EQ(
+       "\tadd_international_organization = {\n"
+       "\t\ttype = hre\n"
+       "\t\tcreation_date = 962.2.2\n"
+       "\t\tmap_color = hsv360 { 40 50 70 }\n"
+       "\t\tmembers = {\n\t\t\tBDE SAX BAV MAI\n\t\t}\n"
+       "\t\tleader = BDE\n"
+       "\t\tlocations = {\n\t\t\tbaden mainz\n\t\t}\n"
+       "\t\temperor = {\n\t\t\tBDE\n\t\t}\n"
+       "\t\telector = {\n\t\t\tSAX\n\t\t}\n"
+       "\t\tarchbishop_elector = {\n\t\t\tMAI\n\t\t}\n"
+       "\t\timperial_prince = {\n\t\t\tBAV\n\t\t}\n"
+       "\t\truler_term = { character = ck3_char_7 start_date = 1320.5.6 }\n"
+       "\t\tlaws = {\n"
+       "\t\t\thre_religion_catholic\n"
+       "\t\t\tonly_imperial_religion_policy\n"
+       "\t\t\tno_golden_bull_policy\n"
+       "\t\t}\n"
+       "\t\tvariables = { imperial_authority = 5 }\n"
+       "\t}\n",
+       *refounded);
+}
+
+TEST(OutputInternationalOrganizationsTests, TheEmpiresReligionIsItsEmperors)  // NOLINT : clang-tidy doens't like gtest
+{
+   const std::set<std::string> laws = {"hre_religion_catholic", "hre_religion_lutheran"};
+   auto empire = MakeEmpire();
+   empire.religion = "lutheran";
+   const auto lutheran = RefoundEmpire(kEmpire, empire, {}, "", laws);
+   ASSERT_TRUE(lutheran.has_value());
+   EXPECT_NE(std::string::npos, lutheran->find("hre_religion_lutheran\n\t\t\tonly_imperial_religion_policy"));
+   EXPECT_EQ(std::string::npos, lutheran->find("hre_religion_catholic"));
+   EXPECT_EQ(std::string::npos, lutheran->find("ruler_term"));
+
+   // EU5 has no law for an Orthodox Empire, and an emperor of another faith than the Empire's can't be one.
+   empire.religion = "orthodox";
+   const auto orthodox = RefoundEmpire(kEmpire, empire, {}, "", laws);
+   ASSERT_TRUE(orthodox.has_value());
+   EXPECT_NE(std::string::npos, orthodox->find("laws = {\n\t\t\tno_golden_bull_policy\n\t\t}"));
+}
+
+TEST(OutputInternationalOrganizationsTests, OnlyAnEntryWithMembersIsAnEmpire)  // NOLINT : clang-tidy doens't like gtest
+{
+   EXPECT_FALSE(RefoundEmpire("\tadd_international_organization = {\n\t\ttype = hre\n\t}\n", MakeEmpire(), {}, "", {})
+           .has_value());
 }
 
 }  // namespace out

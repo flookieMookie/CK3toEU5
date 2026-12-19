@@ -33,6 +33,8 @@ struct Settings
    std::string vassals = "kings";
    // The realms that applies in, by the key of their primary title. Empty means every realm.
    std::vector<std::string> vassal_realms;
+   // Whether the Holy Roman Empire becomes EU5's, with the emperor's vassals its princes.
+   bool imperial_princes = true;
 };
 
 // An independent realm in the save, as the converter reports it for the player to pick from.

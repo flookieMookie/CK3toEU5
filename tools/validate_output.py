@@ -245,16 +245,55 @@ for first,second in re.findall(r'\{\s*first\s*=\s*(\w+)\s+second\s*=\s*(\w+)\s+s
     if 'steppe_horde' not in government and government[1]!='tribe' and not reforms_of[first]&tribute_reforms: bad('tributary EU5 would drop',second,first,government)
 print(tributaries,'tributaries of converted countries;',sum(len(r)>1 for r in reforms_of.values()),'of their overlords have more than one reform')
 
+definitions=nocomment(''.join(t for p,t in files.items() if '/setup/countries/' in p))
+def religion_of(t):
+    own=re.search(r'\breligion(?:_definition)?\s*=\s*(\w+)',country_blocks.get(t,''))
+    if not own and (d:=re.search(r'\b'+t+r'\s*=\s*\{',definitions)): own=re.search(r'\breligion_definition\s*=\s*(\w+)',block(definitions,d.end()))
+    return own.group(1) if own else ''
+
+# The Holy Roman Empire: countries of the mod and land they hold, under a monarch who is nobody's subject,
+# each in the place EU5 has for its government (in_game/common/international_organization_special_statuses).
+orgs=nocomment(files.get(S+'15_international_organizations.txt',''))
+empire=re.search(r'\badd_international_organization\s*=\s*\{(?=\s*type\s*=\s*hre\b)',orgs)
+if empire:
+    empire=block(orgs,empire.end())
+    def imperial(name): return word(r'\b'+name+r'\s*=\s*\{([^{}]*)\}',empire).split()
+    members=imperial('members'); emperor=word(r'\bleader\s*=\s*(\w+)',empire); placed={}
+    subjects=set(re.findall(r'\{\s*first\s*=\s*\w+\s+second\s*=\s*(\w+)\s+subject_type\s*=',nocomment(files[S+'12_diplomacy.txt'])))
+    governed={t:word(r'\bgovernment\s*=\s*\{\s*type\s*=\s*(\w+)',with_templates(country_blocks.get(t,''))) for t in members}
+    if len(set(members))!=len(members): bad('country in the Empire twice')
+    for t in members:
+        if t not in conv_tags: bad('country of the Empire that the conversion does not have',t)
+    if emperor not in members or imperial('emperor')!=[emperor]: bad('emperor outside his Empire',emperor)
+    for place,governments,most in (('emperor',('monarchy',),1),('elector',('monarchy',),4),('archbishop_elector',('theocracy',),3),('imperial_prelate',('theocracy',),0),('imperial_prince',('monarchy','republic'),0)):
+        holders=imperial(place)
+        if most and len(holders)>most: bad('too many of one place in the Empire',place,len(holders))
+        for t in holders:
+            if t in placed: bad('two places in the Empire for one country',t,placed[t],place)
+            placed[t]=place
+            if governed.get(t) not in governments: bad('place in the Empire for another government',place,t,governed.get(t))
+            if most and t in subjects: bad('subject in an office of the Empire',place,t)
+            if most and religion_of(t)!=religion_of(emperor): bad('office of the Empire for another faith',place,t)
+    for t in members:
+        if t not in placed and governed[t] in ('monarchy','republic','theocracy'): bad('country of the Empire without a place',t)
+    imperial_land=imperial('locations')
+    for l in imperial_land:
+        if land.get(l) not in members: bad('land of the Empire that none of it holds',l,land.get(l))
+    policies=set(re.findall(r'^\s+(\w+)\s*=\s*\{',''.join(nocomment(read(p)) for p in glob.glob(V+'/in_game/common/laws/*.txt')),re.M))
+    for policy in imperial('laws'):
+        if policy not in policies: bad('undefined law of the Empire',policy)
+    faith=word(r'\bhre_religion_(\w+)',empire)
+    if faith and faith!=religion_of(emperor): bad('Empire of another faith than its emperor',faith,religion_of(emperor))
+    print('the Holy Roman Empire of',emperor,'has',len(members),'countries,',len(imperial_land),'locations and',len(imperial('elector')),'+',len(imperial('archbishop_elector')),'electors')
+
 # Every inhabited country needs somebody of its official religion.
 faithful={}
 for m in re.finditer(r"^\t([\w'-]+)\s*=\s*\{",files[S+'06_pops.txt'],re.M):
     here=block(files[S+'06_pops.txt'],m.end()); t=land.get(m.group(1))
     if t in conv_tags: faithful.setdefault(t,set()).update(re.findall(r'\breligion\s*=\s*(\w+)',here))
-definitions=nocomment(''.join(t for p,t in files.items() if '/setup/countries/' in p))
 for t,religions in faithful.items():
-    own=re.search(r'\breligion(?:_definition)?\s*=\s*(\w+)',country_blocks[t])
-    if not own and (d:=re.search(r'\b'+t+r'\s*=\s*\{',definitions)): own=re.search(r'\breligion_definition\s*=\s*(\w+)',block(definitions,d.end()))
-    if own and religions and own.group(1) not in religions: bad('religion nobody in the country follows',own.group(1),t)
+    own=religion_of(t)
+    if own and religions and own not in religions: bad('religion nobody in the country follows',own,t)
 # EU5 finds texts by a hash of their keys, the 32 bit MurmurHash3.
 def text_hash(key):
     M=0xffffffff; b=key.encode(); h=0; n=len(b)//4*4

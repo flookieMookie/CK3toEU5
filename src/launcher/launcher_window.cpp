@@ -51,6 +51,7 @@ constexpr int kUpdateLinkId = 143;
 constexpr int kVassalsId = 144;
 constexpr int kPickRealmsId = 145;
 constexpr int kThemeId = 146;
+constexpr int kImperialPrincesId = 147;
 
 const wchar_t* const kWindowClass = L"CK3toEU5Launcher";
 
@@ -469,6 +470,7 @@ class LauncherWindow
    HWND vassals_ = nullptr;
    HWND pick_realms_ = nullptr;
    HWND vassal_hint_ = nullptr;
+   HWND imperial_princes_ = nullptr;
    HWND name_group_ = nullptr;
    HWND mod_name_ = nullptr;
    HWND convert_button_ = nullptr;
@@ -615,7 +617,7 @@ LRESULT LauncherWindow::HandleMessage(const UINT message, const WPARAM wparam, c
       case WM_GETMINMAXINFO:
       {
          auto* limits = reinterpret_cast<MINMAXINFO*>(lparam);
-         limits->ptMinTrackSize = {Scale(760), Scale(700)};
+         limits->ptMinTrackSize = {Scale(760), Scale(724)};
          return 0;
       }
       case WM_DPICHANGED:
@@ -867,6 +869,11 @@ void LauncherWindow::BuildInterface()
    pick_realms_ = AddControl(L"BUTTON", L"Pick realms...", BS_PUSHBUTTON | WS_TABSTOP, kPickRealmsId);
    vassal_hint_ = AddControl(L"STATIC", L"", SS_LEFT);
    SetColour(vassal_hint_, Tone::kGray);
+   imperial_princes_ = AddControl(L"BUTTON",
+       L"Holy Roman Empire: make the emperor's vassals its princes, like in EU5 (untick to keep it one country)",
+       BS_AUTOCHECKBOX | WS_TABSTOP,
+       kImperialPrincesId);
+   SendMessageW(imperial_princes_, BM_SETCHECK, BST_CHECKED, 0);
    UpdateVassalControls();
 
    name_group_ = AddControl(L"BUTTON", L"4. Mod name (optional)", BS_GROUPBOX);
@@ -1010,6 +1017,8 @@ void LauncherWindow::Layout()
    place(pick_realms_, margin + inner - gap - pick, y - Scale(1), pick, field + Scale(2));
    y += field + Scale(4);
    place(vassal_hint_, margin + gap, y, inner - 2 * gap, line);
+   y += line + Scale(4);
+   place(imperial_princes_, margin + gap, y, inner - 2 * gap, line);
    y += line + gap;
    place(vassal_group_, margin, group_top, inner, y - group_top);
    y += Scale(12);
@@ -1139,6 +1148,10 @@ void LauncherWindow::LoadSettings()
    {
       picked_realms_ = launcher::SplitKeys(Narrow(value->second));
    }
+   if (const auto value = values.find("hre"); value != values.end())
+   {
+      SendMessageW(imperial_princes_, BM_SETCHECK, value->second == L"country" ? BST_UNCHECKED : BST_CHECKED, 0);
+   }
    UpdateVassalControls();
    const auto dark = values.find("dark_mode");
    dark_ = dark == values.end() ? launcher::WindowsPrefersDark() : dark->second == L"yes";
@@ -1230,6 +1243,8 @@ void LauncherWindow::SaveSettings() const
    file << "mod_name=" << Narrow(Escape(GetText(mod_name_))) << "\r\n";
    file << "vassals=" << VassalChoice() << "\r\n";
    file << "vassal_realms=" << launcher::JoinKeys(picked_realms_) << "\r\n";
+   file << "hre=" << (SendMessageW(imperial_princes_, BM_GETCHECK, 0, 0) == BST_CHECKED ? "princes" : "country")
+        << "\r\n";
    file << "dark_mode=" << (dark_ ? "yes" : "no") << "\r\n";
 }
 
@@ -1294,6 +1309,7 @@ launcher::Settings LauncherWindow::CollectSettings() const
    {
       settings.vassal_realms = picked_realms_;
    }
+   settings.imperial_princes = SendMessageW(imperial_princes_, BM_GETCHECK, 0, 0) == BST_CHECKED;
    return settings;
 }
 
@@ -1593,6 +1609,7 @@ void LauncherWindow::SetRunning(const bool running)
       EnableWindow(row.browse, running ? FALSE : TRUE);
    }
    EnableWindow(vassals_, running ? FALSE : TRUE);
+   EnableWindow(imperial_princes_, running ? FALSE : TRUE);
    UpdateVassalControls();
 }
 

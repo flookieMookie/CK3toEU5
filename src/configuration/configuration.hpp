@@ -30,6 +30,9 @@ class Configuration
    // The realms that choice applies to, by the key of their primary title - e_hre, k_france. Empty
    // means every realm; with some named, the rest keep only their vassal kings.
    [[nodiscard]] std::set<std::string> GetVassalRealms() const;
+   // Whether the Holy Roman Empire becomes EU5's, with the emperor's vassals its princes, rather than
+   // one country: hre = "princes" (the default) or "country".
+   [[nodiscard]] bool GetImperialPrinces() const;
 
    void SetCK3Directory(std::filesystem::path ck3_dir);
    void SetCK3DocDirectory(std::filesystem::path ck3_doc_dir);
@@ -40,6 +43,7 @@ class Configuration
    void SetOutputName(const std::string& name);
    void SetVassals(const std::string& vassals);
    void SetVassalRealms(std::set<std::string> realms);
+   void SetImperialPrinces(bool imperial_princes);
 
    void Validate(const commonItems::ConverterVersion& converter_version) const;
 
@@ -53,6 +57,7 @@ class Configuration
    std::string output_name_;
    std::string vassals_ = "kings";
    std::set<std::string> vassal_realms_;
+   bool imperial_princes_ = true;
 
 
 
