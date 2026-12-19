@@ -90,7 +90,8 @@ std::string out::WriteTruce(const eu5::ConvertedTruce& truce)
 }
 
 std::string out::WriteStandingArmies(const std::map<std::string, int>& regiments,
-    const std::map<std::string, std::string>& capitals)
+    const std::map<std::string, std::string>& capitals,
+    const std::set<std::string>& hordes)
 {
    std::ostringstream output;
    for (const auto& [tag, count]: regiments)
@@ -106,7 +107,7 @@ std::string out::WriteStandingArmies(const std::map<std::string, int>& regiments
       output << "\t\tsub_units = {\n";
       for (int regiment = 0; regiment < count; ++regiment)
       {
-         output << "\t\t\ta_footmen = { strength = 1 }\n";
+         output << "\t\t\t" << (hordes.contains(tag) ? "a_horsemen" : "a_footmen") << " = { strength = 1 }\n";
       }
       output << "\t\t}\n";
       output << "\t}\n";

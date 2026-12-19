@@ -171,15 +171,21 @@ def sections(text):
             depth-=1
             if depth==0: found.append((key,text[start:i]))
     return found
+armies=[]; no_hordes=set()
 if S+'27_armies.txt' in files:
     for key,text in sections(files[S+'27_armies.txt']):
         n=len(re.findall(r'^\t(?:army|levy|navy)\s*=\s*\{',text,re.M))
         if n and key!='unit_manager': bad(n,'armies in',key)
         if n: print(n,'armies and levies in',key)
+        # EU5 keeps footmen and archers from steppe hordes.
+        no_hordes={k for p in glob.glob(V+'/in_game/common/unit_types/*.txt') if not p.endswith('readme.txt') for k,b in sections(read(p)) if re.search(r'\bcountry_potential\s*=\s*\{\s*(?:and\s*=\s*\{[^}]*)?government_type\s*!=\s*government_type:steppe_horde',b)}
+        armies=[(m.group(1),set(re.findall(r'(\w+)\s*=\s*\{\s*strength',block(text,m.start(2)+1)))) for m in re.finditer(r'\barmy\s*=\s*\{\s*country\s*=\s*(\w+)[^{}]*?\bsub_units\s*=\s*(\{)',text)]
 templates=nocomment(read(V+'/in_game/map_data/location_templates.txt'))
 ownable={m.group(1) for m in re.finditer(r"^\s*([\w'-]+)\s*=\s*\{([^}]*)\}",templates,re.M) if 'raw_material' in m.group(2)}
 country_blocks={m.group(1):block(countries,m.end()) for m in re.finditer(r'^\s{1,2}([A-Z][A-Z0-9]{2})\s*=\s*\{',countries,re.M)}
 land={}
+for t,units in armies:
+    if t in conv_tags and units&no_hordes and re.search(r'\btype\s*=\s*steppe_horde',country_blocks.get(t,'')): bad('army a horde can not have',t,sorted(units))
 for t,b in country_blocks.items():
     for held in re.findall(r'\bown_[a-z_]+\s*=\s*\{([^{}]*)\}',b):
         for l in held.split():
@@ -238,9 +244,6 @@ for first,second in re.findall(r'\{\s*first\s*=\s*(\w+)\s+second\s*=\s*(\w+)\s+s
     if rank[0]<rank[1]: bad('tributary above its overlord',second,first)
     if 'steppe_horde' not in government and government[1]!='tribe' and not reforms_of[first]&tribute_reforms: bad('tributary EU5 would drop',second,first,government)
 print(tributaries,'tributaries of converted countries;',sum(len(r)>1 for r in reforms_of.values()),'of their overlords have more than one reform')
-if S+'04_religious_orders.txt' in files:
-    for ref in re.findall(r'\bhead_character\s*=\s*(\w+)',nocomment(files[S+'04_religious_orders.txt'])):
-        if ref not in chars: bad('religious order headed by nobody',ref)
 
 # Every inhabited country needs somebody of its official religion.
 faithful={}

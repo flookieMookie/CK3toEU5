@@ -5,6 +5,7 @@
 
 #include <filesystem>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -32,9 +33,10 @@ namespace out
     const eu5::MapAreas& map_areas);
 
 // Standing armies as EU5 writes its own in 27_armies: footmen regiments at full strength, at the
-// country's capital.
+// country's capital. Steppe hordes, whom EU5 gives no footmen, have horsemen.
 [[nodiscard]] std::string WriteStandingArmies(const std::map<std::string, int>& regiments,
-    const std::map<std::string, std::string>& capitals);
+    const std::map<std::string, std::string>& capitals,
+    const std::set<std::string>& hordes = {});
 
 // Writes 16_wars.txt: EU5's own wars among the vanilla countries the conversion keeps, and the
 // wars the CK3 save was in the middle of and the truces it held.

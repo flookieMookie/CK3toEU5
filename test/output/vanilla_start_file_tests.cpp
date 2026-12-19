@@ -335,10 +335,4 @@ TEST(OutputVanillaStartFileTests, EU5sFortsStayWithinTheNewOwnersLimit)  // NOLI
        WithinFortLimits(forts, {{"PRU", 2.0}}, {{"PRU", "konigsberg"}}));
 }
 
-TEST(OutputVanillaStartFileTests, OrdersLoseHeadsWhoNeverLived)  // NOLINT : clang-tidy doens't like gtest
-{
-   EXPECT_EQ("\torder = {\n\t\tzeal = 85\n\t}\n",
-       WithoutMissingCharacters("\torder = {\n\t\tzeal = 85\n\t\thead_character = nap_raymond_gramat\n\t}\n", {}));
-}
-
 }  // namespace out

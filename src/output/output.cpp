@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -26,6 +27,8 @@
 #include "out_file_classes/setup/religions_file.hpp"
 #include "out_file_classes/setup/vanilla_start_file.hpp"
 #include "out_file_classes/setup/wars_file.hpp"
+#include "src/ck3_world/realms/realm.hpp"
+#include "src/eu5_world/eu5_country.hpp"
 #include "src/eu5_world/eu5_setup_folder.hpp"
 
 
@@ -179,16 +182,21 @@ Output::Output(std::string name,
        1,
        [&eu5_world, map_areas = map_areas_](const std::string& kept) {
           std::map<std::string, std::string> capitals;
+          std::set<std::string> hordes;
           for (const auto& country: eu5_world.GetCountries())
           {
              if (country->IsWritten() && country->GetCapitalLocation().has_value())
              {
                 capitals.emplace(country->GetTag(), *country->GetCapitalLocation());
+                if (eu5::GovernmentTypeFor(country->GetSourceRealm()->GetGovernment()) == "steppe_horde")
+                {
+                   hordes.insert(country->GetTag());
+                }
              }
           }
           return AddToSection(kept,
               "unit_manager",
-              WriteStandingArmies(eu5_world.GetStandingArmies(), capitals) +
+              WriteStandingArmies(eu5_world.GetStandingArmies(), capitals, hordes) +
                   WriteLevies(eu5_world.GetWars(), capitals, *map_areas));
        }));
 
@@ -228,13 +236,6 @@ Output::Output(std::string name,
        [&eu5_world](const std::string& fitted) {
           return AddToSection(fitted, "work_of_art_manager", WriteWorksOfArt(eu5_world.GetWorksOfArt()));
        }));
-   // EU5's religious orders, without the heads they had in its 1337.
-   start_folder->RegisterFileOrResource(std::make_unique<VanillaLocationsFile>("04_religious_orders.txt",
-       file_writer_,
-       eu5_world,
-       vanilla_countries,
-       vanilla_characters,
-       eu5_directory));
    start_folder->RegisterFileOrResource(std::make_unique<VanillaLocationsFile>("13_religion.txt",
        file_writer_,
        eu5_world,

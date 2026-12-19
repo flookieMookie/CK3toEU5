@@ -107,4 +107,12 @@ TEST(OutputWarsFileTests, MenAtArmsStandAtTheCapital)  // NOLINT : clang-tidy do
        WriteStandingArmies({{"BYZ", 2}, {"NOC", 3}}, {{"BYZ", "constantinople"}}));
 }
 
+TEST(OutputWarsFileTests, HordesHaveHorsemen)  // NOLINT : clang-tidy doens't like gtest
+{
+   EXPECT_EQ(
+       "\n\tarmy = {\n\t\tcountry = GLH\n\t\tlocation = sarai\n\t\tsub_units = {\n"
+       "\t\t\ta_horsemen = { strength = 1 }\n\t\t}\n\t}\n",
+       WriteStandingArmies({{"GLH", 1}}, {{"GLH", "sarai"}}, {"GLH"}));
+}
+
 }  // namespace out
