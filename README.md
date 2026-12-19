@@ -2,7 +2,7 @@
 
 Turn your Crusader Kings III save into a Europa Universalis V mod and keep playing your world in 1337.
 
-**[Download the latest version](https://github.com/flookieMookie/CK3toEU5/releases/latest)** · Windows, 64-bit · Crusader Kings III (1.20 or earlier) + Europa Universalis V 1.4
+**[Download the latest version](https://github.com/flookieMookie/CK3toEU5/releases/latest)** · Windows, 64-bit · Crusader Kings III (1.21 or earlier) + Europa Universalis V 1.4
 
 ## How to use it
 
@@ -21,13 +21,14 @@ EU5 always starts on 1 April 1337, so a campaign played to around then fits best
 ## What carries over
 
 - **Your map:** every realm becomes an EU5 country with its borders, capital, name, rank and flag. Big realms stay in one piece; only vassal kings become subjects
+- **The Holy Roman Empire:** it becomes EU5's own, with the emperor's vassals as its princes and the strongest dukes and bishops as electors. If you'd rather have it as one big country, untick it in the launcher
 - **Your religion and culture:** a country has its ruler's, as in CK3, even when most of its subjects follow something else. Conquer China as an Orthodox emperor and you're still Orthodox
 - **Your vassals, if you want them:** the launcher can turn dukes, or every vassal down to the counts, into subject countries too, either everywhere or only in the realms you tick
 - **Diplomacy:** wars in progress (with levies raised), alliances, truces, tributaries, and rulers' rivals and friends
 - **Characters:** rulers with their spouse, children, heir, dynasty and council, with abilities, traits and nicknames from CK3
 - **Your realm:** treasury, succession law, court language, centralisation from crown or tribal authority, and men-at-arms as a standing army. Developed realms also get the laws and estate privileges EU5 gives its own countries in the same place
 - **Treasures:** artifacts like crowns, swords, holy books and tapestries become works of art in your capital
-- **The land:** religion and culture of every area (including cultures and faiths your campaign created), development, and the castles, forts and market villages you built, up to EU5's fort limit
+- **The land:** religion and culture of every area (including the cultures your campaign created, and faiths EU5 doesn't have, which become religions of their own), development, and the castles, forts and market villages you built, up to EU5's fort limit
 - **Technology** from your development and your culture's era
 - **Names in every language** EU5 supports
 - **CK3 mods** your save used, if you have them installed (map-changing mods can't be converted)
