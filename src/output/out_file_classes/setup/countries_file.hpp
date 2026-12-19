@@ -22,6 +22,8 @@ namespace out
 // own countries of their kind use.
 [[nodiscard]] std::string HeirSelectionFor(const std::string& government, const std::set<std::string>& ck3_laws);
 
+// The parliament a country of this government and technology level starts with.
+[[nodiscard]] std::string ParliamentFor(const std::string& government, int technology_level);
 // The marriage law EU5 asks every country for: celibacy for theocracies, Muslim marriage in Islam,
 // monogamy otherwise.
 [[nodiscard]] std::string MarriageLawFor(const std::string& government,

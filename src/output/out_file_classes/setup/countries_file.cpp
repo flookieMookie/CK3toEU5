@@ -26,20 +26,6 @@ constexpr int kLocationsPerLine = 8;
 // What vanilla starts in. EU5 has a single start date, so there is no other age to choose.
 const std::string kCurrentAge = "age_1_traditions";
 
-std::string ParliamentFor(const std::string& government)
-{
-   // A horde gathers its chiefs as a tribe does.
-   if (government == "tribe" || government == "steppe_horde")
-   {
-      return "assembly";
-   }
-   if (government == "republic")
-   {
-      return "estate_parliament";
-   }
-   return "council";
-}
-
 // The axes CK3 says nothing about. Writing them neutral is honest and stops EU5 complaining that
 // the country has no society values scripted.
 const std::vector<std::string> kNeutralSocietyAxes = {"spiritualist_vs_humanist",
@@ -181,7 +167,8 @@ void WriteGovernment(std::ostringstream& output,
       // EU5 wants every country placed on its society axes and complains for each one that is not.
       // CK3 has no equivalent for most of them, so only the two its government type genuinely
       // speaks to are leaned; the rest sit neutral rather than inventing a position.
-      output << "\t\t\t\tparliament = { parliament_type = " << ParliamentFor(government) << " }\n";
+      output << "\t\t\t\tparliament = { parliament_type = "
+             << out::ParliamentFor(government, country.GetTechnologyLevel()) << " }\n";
       const bool tribal = government == "tribe" || government == "steppe_horde";
       output << "\t\t\t\ttraditionalist_vs_innovative = " << (tribal ? -40 : -20) << "\n";
       for (const auto& axis: kNeutralSocietyAxes)
@@ -458,6 +445,24 @@ std::string out::HeirSelectionFor(const std::string& government, const std::set<
    // Male preference, and anything a campaign or mod adds, is EU5's own default.
    return "cognatic_primogeniture";
 }
+
+std::string out::ParliamentFor(const std::string& government, const int technology_level)
+{
+   // A council takes codified laws, which countries of this level and above start with. EU5 dissolves
+   // any other within the month, to the anger of the nobles and the clergy.
+   constexpr int kCodifiedLawsLevel = 2;
+   // A horde gathers its chiefs as a tribe does.
+   if (government == "tribe" || government == "steppe_horde" || technology_level < kCodifiedLawsLevel)
+   {
+      return "assembly";
+   }
+   if (government == "republic")
+   {
+      return "estate_parliament";
+   }
+   return "council";
+}
+
 
 std::string out::MarriageLawFor(const std::string& government, const std::optional<std::string>& religion_group)
 {

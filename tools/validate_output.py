@@ -309,7 +309,7 @@ for part in ('loading_screen','main_menu','in_game'):
 print(len(eu5_texts),'texts of EU5\'s own')
 for key in loc.get('english',set()):
     other=eu5_texts.get(text_hash(key))
-    if other and not (key==other and re.fullmatch(r'[A-Z][A-Z0-9]{2}(_ADJ)?',key)): bad('text in the place of one of EU5\'s',key,other)
+    if other and not (key==other and re.fullmatch(r'[A-Z][A-Z0-9]{2}(_ADJ|_THE)?',key)): bad('text in the place of one of EU5\'s',key,other)
 
 print('PROBLEMS:',problems)
 sys.exit(1 if problems else 0)

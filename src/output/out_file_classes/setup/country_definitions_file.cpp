@@ -112,7 +112,7 @@ void CountryDefinitionsFile::Create(const std::filesystem::path& folder_path)
    int written = 0;
    for (const auto& country: eu5_world_.GetCountries())
    {
-      if (!country->NeedsDefinition() || country->GetLocations().empty())
+      if (!country->NeedsDefinition() || !country->IsWritten())
       {
          continue;
       }

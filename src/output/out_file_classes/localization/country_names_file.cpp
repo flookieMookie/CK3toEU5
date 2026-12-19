@@ -135,6 +135,11 @@ void CountryNamesFile::Create(const std::filesystem::path& folder_path)
       {
          WriteEntry(output, country->GetTag(), name);
          WriteEntry(output, country->GetTag() + "_ADJ", AdjectiveFor(*country->GetSourceRealm(), name));
+         // EU5 puts an article before some of its countries' names, as in "the Rhine". Ours have none.
+         if (const auto article = country->GetTag() + "_THE"; !eu5_world_.GetTextKeys().IsFree(article))
+         {
+            WriteEntry(output, article, "$empty_text$");
+         }
          ++written;
       }
 

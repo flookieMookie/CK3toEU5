@@ -153,6 +153,16 @@ TEST(OutputCountriesFileTests, LandUnownedIn1337StillKnowsItsOwnRegions)  // NOL
    EXPECT_EQ("\t\t\tdiscovered_regions = { sahel_region }\n", WriteDiscoveries({"kumbi_saleh"}, "", map_areas));
 }
 
+TEST(OutputCountriesFileTests, ACouncilTakesCodifiedLaws)  // NOLINT : clang-tidy doens't like gtest
+{
+   EXPECT_EQ(ParliamentFor("monarchy", 1), "assembly");
+   EXPECT_EQ(ParliamentFor("monarchy", 2), "council");
+   EXPECT_EQ(ParliamentFor("theocracy", 0), "assembly");
+   EXPECT_EQ(ParliamentFor("republic", 2), "estate_parliament");
+   EXPECT_EQ(ParliamentFor("steppe_horde", 3), "assembly");
+}
+
+
 TEST(OutputCountriesFileTests, TheCrownsAuthorityDecidesCentralization)  // NOLINT : clang-tidy doens't like gtest
 {
    EXPECT_EQ(60, CentralizationFor("monarchy", {"crown_authority_0", "male_preference_law"}));
