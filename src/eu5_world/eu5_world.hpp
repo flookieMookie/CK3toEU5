@@ -60,6 +60,8 @@ struct VassalOptions
    // Whether the Holy Roman Empire becomes EU5's, with everyone under the emperor one of its princes
    // whatever the above, or one country like any other realm.
    bool imperial_princes = true;
+   // Whether countries hold cores on the land of their de jure titles that others hold.
+   bool de_jure_cores = true;
 };
 
 // An independent CK3 realm as the launcher lists it, for the player to choose whose vassals to keep.
@@ -267,6 +269,10 @@ class EU5World
    // The steps each CK3 ruler goes through on its way to becoming a country, in the order the
    // constructor runs them.
    struct Context;
+   // Every EU5 location under a CK3 title.
+   [[nodiscard]] static std::vector<std::string> LocationsUnder(const std::string& title_key, const Context& context);
+   // Cores on the land of a country's de jure titles that another realm holds.
+   void AssignDeJureCores(const Context& context);
    struct TagChoice
    {
       std::string tag;
@@ -396,6 +402,7 @@ class EU5World
    std::size_t family_members_ = 0;
    std::size_t heirs_ = 0;
    std::size_t past_rulers_ = 0;
+   std::size_t de_jure_cores_ = 0;
    std::size_t numbered_rulers_ = 0;
    // CK3 faiths with no religion of their own that took a relative's, by name.
    std::set<std::string> faiths_by_relative_;

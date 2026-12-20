@@ -148,6 +148,8 @@ class Country
    // Whether settled countries pay it tribute, which takes a government reform in EU5.
    [[nodiscard]] auto TakesTribute() const { return takes_tribute_; }
    [[nodiscard]] const auto& GetFamily() const { return family_; }
+   // Land of its de jure titles that another realm holds, which EU5 calls its cores conquered by others.
+   [[nodiscard]] const auto& GetDeJureCores() const { return de_jure_cores_; }
    // Its earlier rulers, oldest first, as far as EU5 can be told of them.
    [[nodiscard]] const auto& GetPastRulers() const { return past_rulers_; }
    // The present ruler's regnal number; 0 where the country doesn't number its rulers.
@@ -197,6 +199,7 @@ class Country
    void SetTakesTribute(bool takes_tribute) { takes_tribute_ = takes_tribute; }
    void AddFamilyMember(FamilyMember member) { family_.push_back(std::move(member)); }
    void SetHeirId(std::string heir_id) { heir_id_ = std::move(heir_id); }
+   void SetDeJureCores(std::vector<std::string> cores) { de_jure_cores_ = std::move(cores); }
    void AddPastRuler(PastRuler ruler) { past_rulers_.push_back(std::move(ruler)); }
    void SetRegnalNumber(int number) { regnal_number_ = number; }
    void SetRegnalNumbers(std::map<std::string, int> numbers) { regnal_numbers_ = std::move(numbers); }
@@ -223,6 +226,7 @@ class Country
    std::vector<FamilyMember> family_;
    std::string heir_id_;
    std::vector<PastRuler> past_rulers_;
+   std::vector<std::string> de_jure_cores_;
    int regnal_number_ = 0;
    std::map<std::string, int> regnal_numbers_;
    std::vector<std::string> locations_;

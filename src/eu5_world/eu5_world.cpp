@@ -519,6 +519,10 @@ eu5::EU5World::EU5World(const ck3::CK3World& ck3_world,
    AssignTruces(ck3_world.GetRelations());
    AssignRivalsAndFriends(ck3_world.GetOpinions());
    AssignBuildings(context);
+   if (vassal_options.de_jure_cores)
+   {
+      AssignDeJureCores(context);
+   }
 
    // A ruler's men-at-arms become a standing army. An EU5 regiment of this age is 500 men (a
    // REGIMENT_SIZE of 1000 at max_strength 0.5), and a few is all EU5's own economies carry.
@@ -1268,29 +1272,8 @@ void eu5::EU5World::AssignWars(const Context& context)
          }
       }
    }
-   const auto& titles = context.ck3_world.GetTitles().GetTitles();
-   const auto& landed_titles = context.ck3_world.GetLandedTitles();
-   // Every EU5 location under a CK3 title, down through its de jure vassals to its baronies.
-   const auto locations_under = [&](const std::string& title_key) {
-      std::vector<std::string> locations;
-      std::vector<std::string> pending{title_key};
-      while (!pending.empty())
-      {
-         const auto key = pending.back();
-         pending.pop_back();
-         if (key.starts_with("b_"))
-         {
-            const auto mapped = context.mappers.GetProvinceMapper().GetLocationsOfBarony(key);
-            locations.insert(locations.end(), mapped.begin(), mapped.end());
-            continue;
-         }
-         const auto title = titles.find(key);
-         const auto children = title == titles.end()
-                                   ? landed_titles.GetChildren(key)
-                                   : DeJureVassalKeysOf(*title->second, context.id_title_map, landed_titles);
-         pending.insert(pending.end(), children.begin(), children.end());
-      }
-      return locations;
+   const auto locations_under = [this, &context](const std::string& title_key) {
+      return LocationsUnder(title_key, context);
    };
 
    const auto tributaries = GetTributaryTags();
@@ -1417,6 +1400,84 @@ void eu5::EU5World::AssignWars(const Context& context)
          converted.name_key = text_keys_->Free("ck3_war_" + std::to_string(wars_.size()));
       }
       wars_.push_back(std::move(converted));
+   }
+}
+
+std::vector<std::string> eu5::EU5World::LocationsUnder(const std::string& title_key, const Context& context)
+{
+   const auto& titles = context.ck3_world.GetTitles().GetTitles();
+   const auto& landed_titles = context.ck3_world.GetLandedTitles();
+   // Down through its de jure vassals, as the save has them now, to its baronies.
+   std::vector<std::string> locations;
+   std::vector<std::string> pending{title_key};
+   while (!pending.empty())
+   {
+      const auto key = pending.back();
+      pending.pop_back();
+      if (key.starts_with("b_"))
+      {
+         const auto mapped = context.mappers.GetProvinceMapper().GetLocationsOfBarony(key);
+         locations.insert(locations.end(), mapped.begin(), mapped.end());
+         continue;
+      }
+      const auto title = titles.find(key);
+      const auto children = title == titles.end()
+                                ? landed_titles.GetChildren(key)
+                                : DeJureVassalKeysOf(*title->second, context.id_title_map, landed_titles);
+      pending.insert(pending.end(), children.begin(), children.end());
+   }
+   return locations;
+}
+
+void eu5::EU5World::AssignDeJureCores(const Context& context)
+{
+   std::map<std::string, std::string> owner_of_location;
+   std::map<std::string, std::shared_ptr<Country>> by_tag;
+   for (const auto& country: countries_)
+   {
+      if (country->IsWritten())
+      {
+         by_tag.emplace(country->GetTag(), country);
+         for (const auto& location: country->GetLocations())
+         {
+            owner_of_location.emplace(location, country->GetTag());
+         }
+      }
+   }
+   // Who a country answers to in the end, so a vassal holds no claim on its own liege's land.
+   const auto top_of = [&by_tag](std::string tag) {
+      for (int depth = 0; depth < 10; ++depth)
+      {
+         const auto country = by_tag.find(tag);
+         if (country == by_tag.end() || country->second->GetLiegeTag().empty())
+         {
+            break;
+         }
+         tag = country->second->GetLiegeTag();
+      }
+      return tag;
+   };
+
+   for (const auto& [tag, country]: by_tag)
+   {
+      std::set<std::string> cores;
+      for (const auto& title: country->GetSourceRealm()->GetHeldTitles())
+      {
+         if (!title || title->GetLevel() < ck3::Level::kDuchy)
+         {
+            continue;
+         }
+         for (const auto& location: LocationsUnder(title->GetKey(), context))
+         {
+            const auto owner = owner_of_location.find(location);
+            if (owner != owner_of_location.end() && owner->second != tag && top_of(owner->second) != top_of(tag))
+            {
+               cores.insert(location);
+            }
+         }
+      }
+      de_jure_cores_ += cores.size();
+      country->SetDeJureCores({cores.begin(), cores.end()});
    }
 }
 
@@ -2373,6 +2434,7 @@ void eu5::EU5World::LogLandReport() const
       return country->IsWritten() && title && title->HasCulturalName();
    });
    Log(LogLevel::Info) << "   " << cultural_names << " countries go by the name their ruler's culture has for them.";
+   Log(LogLevel::Info) << "   " << de_jure_cores_ << " cores on de jure land others hold.";
    Log(LogLevel::Info) << "   " << past_rulers_ << " past reigns remembered, and " << numbered_rulers_
                        << " rulers numbered among those of their name.";
    Log(LogLevel::Info) << "   " << dynasties_.size() << " CK3 houses become EU5 dynasties.";

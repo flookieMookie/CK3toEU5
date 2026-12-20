@@ -205,11 +205,11 @@ void WriteGovernment(std::ostringstream& output,
    output << "\t\t\t}\n\n";
 }
 
-void WriteLocations(std::ostringstream& output, const eu5::Country& country)
+void WriteLocationList(std::ostringstream& output, const std::string& key, const std::vector<std::string>& locations)
 {
-   output << "\t\t\town_control_core = {\n";
+   output << "\t\t\t" << key << " = {\n";
    int on_this_line = 0;
-   for (const auto& location: country.GetLocations())
+   for (const auto& location: locations)
    {
       if (on_this_line == 0)
       {
@@ -227,6 +227,16 @@ void WriteLocations(std::ostringstream& output, const eu5::Country& country)
       output << "\n";
    }
    output << "\t\t\t}\n";
+}
+
+void WriteLocations(std::ostringstream& output, const eu5::Country& country)
+{
+   WriteLocationList(output, "own_control_core", country.GetLocations());
+   // De jure land another realm holds, as EU5's Poland holds cores on Silesia.
+   if (!country.GetDeJureCores().empty())
+   {
+      WriteLocationList(output, "our_cores_conquered_by_others", country.GetDeJureCores());
+   }
 }
 
 void WriteCountry(std::ostringstream& output,

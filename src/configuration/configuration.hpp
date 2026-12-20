@@ -33,6 +33,8 @@ class Configuration
    // Whether the Holy Roman Empire becomes EU5's, with the emperor's vassals its princes, rather than
    // one country: hre = "princes" (the default) or "country".
    [[nodiscard]] bool GetImperialPrinces() const;
+   // Whether countries hold cores on de jure land others hold: dejure = "yes" (the default) or "no".
+   [[nodiscard]] bool GetDeJureCores() const { return de_jure_cores_; }
 
    void SetCK3Directory(std::filesystem::path ck3_dir);
    void SetCK3DocDirectory(std::filesystem::path ck3_doc_dir);
@@ -44,6 +46,7 @@ class Configuration
    void SetVassals(const std::string& vassals);
    void SetVassalRealms(std::set<std::string> realms);
    void SetImperialPrinces(bool imperial_princes);
+   void SetDeJureCores(bool de_jure_cores) { de_jure_cores_ = de_jure_cores; }
 
    void Validate(const commonItems::ConverterVersion& converter_version) const;
 
@@ -58,6 +61,7 @@ class Configuration
    std::string vassals_ = "kings";
    std::set<std::string> vassal_realms_;
    bool imperial_princes_ = true;
+   bool de_jure_cores_ = true;
 
 
 
