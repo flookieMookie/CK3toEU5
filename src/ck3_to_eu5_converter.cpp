@@ -68,6 +68,7 @@ void Converter::Convert()
    vassal_options.realms = configuration_.GetVassalRealms();
    vassal_options.imperial_princes = configuration_.GetImperialPrinces();
    vassal_options.de_jure_cores = configuration_.GetDeJureCores();
+   vassal_options.confederations = configuration_.GetConfederations();
    eu5::EU5World eu5_world(ck3_world, mappers, game_definitions, location_data, vassal_options);
    eu5_world.InheritLandLeftBehind(vanilla_countries);
    eu5_world.LogReport();

@@ -62,6 +62,15 @@ struct VassalOptions
    bool imperial_princes = true;
    // Whether countries hold cores on the land of their de jure titles that others hold.
    bool de_jure_cores = true;
+   // Whether CK3's tribal confederations stay EU5's, or their members go their own way.
+   bool confederations = true;
+};
+
+// A CK3 tribal confederation that stays one in EU5: its members by tag, its leader among them.
+struct ConvertedConfederation
+{
+   std::string leader;
+   std::vector<std::string> members;
 };
 
 // An independent CK3 realm as the launcher lists it, for the player to choose whose vassals to keep.
@@ -194,6 +203,7 @@ class EU5World
    [[nodiscard]] const auto& GetDependencies() const { return dependencies_; }
    // EU5's Holy Roman Empire, in a world that has one.
    [[nodiscard]] const auto& GetEmpire() const { return empire_; }
+   [[nodiscard]] const auto& GetConfederations() const { return confederations_; }
    // Every EU5 location any converted country holds.
    [[nodiscard]] std::set<std::string> GetConvertedLocations() const;
    // Each allied pair of independent countries, as tags, once.
@@ -247,6 +257,8 @@ class EU5World
    void AssignFamilies(const ck3::CK3World& ck3_world);
    // The rulers before each country's present one, and the regnal numbers their names have reached.
    void AssignPastRulers(const ck3::CK3World& ck3_world);
+   // CK3's tribal confederations whose tribes stay tribes in EU5.
+   void AssignConfederations(const ck3::CK3World& ck3_world);
    void AddPastRuler(Country& country,
        const Reign& reign,
        const std::shared_ptr<ck3::Character>& holder,
@@ -404,6 +416,7 @@ class EU5World
    std::size_t past_rulers_ = 0;
    std::size_t de_jure_cores_ = 0;
    std::size_t personal_unions_ = 0;
+   std::vector<ConvertedConfederation> confederations_;
    std::size_t numbered_rulers_ = 0;
    // CK3 faiths with no religion of their own that took a relative's, by name.
    std::set<std::string> faiths_by_relative_;

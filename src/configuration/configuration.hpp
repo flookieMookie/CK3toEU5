@@ -35,6 +35,8 @@ class Configuration
    [[nodiscard]] bool GetImperialPrinces() const;
    // Whether countries hold cores on de jure land others hold: dejure = "yes" (the default) or "no".
    [[nodiscard]] bool GetDeJureCores() const { return de_jure_cores_; }
+   // Whether tribal confederations stay together: confederations = "yes" (the default) or "no".
+   [[nodiscard]] bool GetConfederations() const { return confederations_; }
 
    void SetCK3Directory(std::filesystem::path ck3_dir);
    void SetCK3DocDirectory(std::filesystem::path ck3_doc_dir);
@@ -47,6 +49,7 @@ class Configuration
    void SetVassalRealms(std::set<std::string> realms);
    void SetImperialPrinces(bool imperial_princes);
    void SetDeJureCores(bool de_jure_cores) { de_jure_cores_ = de_jure_cores; }
+   void SetConfederations(bool confederations) { confederations_ = confederations; }
 
    void Validate(const commonItems::ConverterVersion& converter_version) const;
 
@@ -62,6 +65,7 @@ class Configuration
    std::set<std::string> vassal_realms_;
    bool imperial_princes_ = true;
    bool de_jure_cores_ = true;
+   bool confederations_ = true;
 
 
 

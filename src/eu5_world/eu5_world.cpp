@@ -643,6 +643,10 @@ eu5::EU5World::EU5World(const ck3::CK3World& ck3_world,
          standing_armies_.emplace(country->GetTag(), std::min(men->second / kMenPerRegiment, kMostRegiments));
       }
    }
+   if (vassal_options.confederations)
+   {
+      AssignConfederations(ck3_world);
+   }
    AssignFamilies(ck3_world);
    AssignPastRulers(ck3_world);
    AssignDynasties();
@@ -1804,6 +1808,46 @@ void eu5::EU5World::AddPastRuler(Country& country,
    ++past_rulers_;
 }
 
+void eu5::EU5World::AssignConfederations(const ck3::CK3World& ck3_world)
+{
+   const auto country_of_ruler = MapCountriesByRuler();
+   for (const auto& [id, confederation]: ck3_world.GetConfederations().GetConfederations())
+   {
+      if (!confederation)
+      {
+         continue;
+      }
+      // Only tribes may belong to EU5's (can_join_trigger), and only those answering to nobody.
+      ConvertedConfederation converted;
+      for (const auto& member: confederation->GetMembers())
+      {
+         const auto country = country_of_ruler.find(member.GetID());
+         if (country == country_of_ruler.end() || !country->second->GetLiegeTag().empty() ||
+             GovernmentTypeFor(country->second->GetSourceRealm()->GetGovernment()) != "tribe" ||
+             std::ranges::find(converted.members, country->second->GetTag()) != converted.members.end())
+         {
+            continue;
+         }
+         converted.members.push_back(country->second->GetTag());
+         const auto& house = country->second->GetSourceRealm()->GetHolder()->GetHouse();
+         if (converted.leader.empty() && house.has_value() && confederation->GetLeaderHouse().has_value() &&
+             house->GetID() == confederation->GetLeaderHouse()->GetID())
+         {
+            converted.leader = converted.members.back();
+         }
+      }
+      if (converted.members.size() < 2)
+      {
+         continue;
+      }
+      if (converted.leader.empty())
+      {
+         converted.leader = converted.members.front();
+      }
+      confederations_.push_back(std::move(converted));
+   }
+}
+
 void eu5::EU5World::AssignDynasties()
 {
    const auto add_house_of = [this](const ck3::Character& character, const Country& country) {
@@ -2543,6 +2587,7 @@ void eu5::EU5World::LogLandReport() const
    Log(LogLevel::Info) << "   " << cultural_names << " countries go by the name their ruler's culture has for them.";
    Log(LogLevel::Info) << "   " << de_jure_cores_ << " cores on de jure land others hold.";
    Log(LogLevel::Info) << "   " << personal_unions_ << " foreign crowns held in personal union.";
+   Log(LogLevel::Info) << "   " << confederations_.size() << " tribal confederations stay together.";
    Log(LogLevel::Info) << "   " << past_rulers_ << " past reigns remembered, and " << numbered_rulers_
                        << " rulers numbered among those of their name.";
    Log(LogLevel::Info) << "   " << dynasties_.size() << " CK3 houses become EU5 dynasties.";

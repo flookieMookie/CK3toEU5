@@ -89,6 +89,11 @@ configuration::Configuration configuration::LoadConfiguration(const path& config
       configuration.SetDeJureCores(commonItems::getString(stream) != "no");
       Log(LogLevel::Info) << "\tCores on de jure land others hold: " << (configuration.GetDeJureCores() ? "yes" : "no");
    });
+   configuration_parser.registerKeyword("confederations", [&configuration](std::istream& stream) {
+      configuration.SetConfederations(commonItems::getString(stream) != "no");
+      Log(LogLevel::Info) << "\tTribal confederations stay together: "
+                          << (configuration.GetConfederations() ? "yes" : "no");
+   });
    // A comma separated list of primary title keys: "e_hre,k_france".
    configuration_parser.registerKeyword("vassal_realms", [&configuration](std::istream& stream) {
       std::set<std::string> realms;

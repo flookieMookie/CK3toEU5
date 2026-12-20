@@ -363,9 +363,29 @@ void InternationalOrganizationsFile::Create(const std::filesystem::path& folder_
       Log(LogLevel::Warning) << "\t<> EU5's Holy Roman Empire is not in its " << GetName()
                              << ", so the emperor's princes are independent countries.";
    }
+   // CK3's tribal confederations, written as EU5 writes its own Oghuz ones.
+   auto with_confederations = fitted;
+   if (const auto& confederations = eu5_world_.GetConfederations(); !confederations.empty())
+   {
+      std::ostringstream added;
+      for (const auto& confederation: confederations)
+      {
+         added << "\n\tadd_international_organization = {\n";
+         added << "\t\ttype = tribal_confederation\n";
+         added << "\t\tcreation_date = 1337.1.1\n";
+         WriteNames(added, "members", confederation.members);
+         added << "\t\tleader = " << confederation.leader << "\n";
+         added << "\t}\n";
+      }
+      if (const auto end = with_confederations.find_last_of('}'); end != std::string::npos)
+      {
+         with_confederations.insert(end, added.str());
+      }
+      Log(LogLevel::Info) << "\t<> Kept " << confederations.size() << " tribal confederations together.";
+   }
    // No byte order mark: EU5 reads its start files with a strict reader that takes one for part of
    // the first key and drops that whole section. Its own start files have none.
-   UseFileWriter().CreateEmptyAndWrite(folder_path / GetName(), fitted);
+   UseFileWriter().CreateEmptyAndWrite(folder_path / GetName(), with_confederations);
 }
 
 }  // namespace out
