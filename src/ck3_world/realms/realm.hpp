@@ -45,8 +45,10 @@ class Realm
 
    // Finds the ruler's seat, which CK3 saves with the ruler. The capital their title names is only its
    // de jure one, often another ruler's, so it just stands in where the save has no seat.
+   // A crown held in personal union has its own capital, not the seat of the ruler's other realm.
    void FindCapital(const std::map<long long, std::shared_ptr<Title>>& id_title_map,
-       const CountyDetails& county_details);
+       const CountyDetails& county_details,
+       bool seat_is_here = true);
    void AddHeldTitle(std::shared_ptr<Title> title) { held_titles_.emplace_back(std::move(title)); }
    void AddCounty(std::shared_ptr<Title> county) { counties_.emplace_back(std::move(county)); }
 

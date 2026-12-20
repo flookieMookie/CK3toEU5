@@ -24,14 +24,15 @@ ck3::Realm::Realm(std::shared_ptr<Title> primary_title, std::shared_ptr<Characte
 }
 
 void ck3::Realm::FindCapital(const std::map<long long, std::shared_ptr<Title>>& id_title_map,
-    const CountyDetails& county_details)
+    const CountyDetails& county_details,
+    const bool seat_is_here)
 {
    const auto find = [&id_title_map](const std::optional<IdPointerPair<Title>>& title) -> std::shared_ptr<Title> {
       const auto found = title.has_value() ? id_title_map.find(title->GetID()) : id_title_map.end();
       return found == id_title_map.end() ? nullptr : found->second;
    };
 
-   if (holder_ && holder_->GetCharacterRealm().has_value())
+   if (seat_is_here && holder_ && holder_->GetCharacterRealm().has_value())
    {
       const auto seat = find(holder_->GetCharacterRealm()->GetRealmCapital());
       const auto county = seat ? find(seat->GetDeJureLiege()) : nullptr;

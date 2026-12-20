@@ -65,6 +65,47 @@ void WriteNickname(std::ostringstream& output, const ck3::Character& character, 
       output << "\t\tnickname = { name = \"" << key << "\" }\n";
    }
 }
+
+// The rulers before, who died before the game began, as EU5's own past kings did.
+void WritePastRulers(std::ostringstream& output,
+    const eu5::Country& country,
+    const eu5::EU5World& eu5_world,
+    int& past_rulers)
+{
+   for (const auto& past: country.GetPastRulers())
+   {
+      if (!past.character)
+      {
+         continue;
+      }
+      const auto name = eu5::CleanCK3Name(past.character->GetName());
+      output << "\n\t" << past.id << " = { # " << name << ", once ruler of " << country.GetSourceRealm()->GetRealmName()
+             << "\n";
+      output << "\t\tfirst_name = { name = " << eu5_world.GetTextKeys().Free(eu5::CharacterNameKey(name)) << " }\n";
+      output << "\t\tculture = " << *country.GetCulture() << "\n";
+      output << "\t\treligion = " << *country.GetReligion() << "\n";
+      WriteNickname(output, *past.character, eu5_world.GetTextKeys());
+      if (past.character->IsFemale())
+      {
+         output << "\t\tfemale = yes\n";
+      }
+      if (const auto dynasty = eu5_world.DynastyIdOf(*past.character); !dynasty.empty())
+      {
+         output << "\t\tdynasty = " << dynasty << "\n";
+      }
+      output << "\t\tbirth_date = "
+             << AgeOntoStartDate(past.character->GetBirthDate(), eu5_world.GetConversionDate()).toString() << "\n";
+      output << "\t\tdeath_date = "
+             << AgeOntoStartDate(*past.character->GetDeathDate(), eu5_world.GetConversionDate()).toString() << "\n";
+      if (country.GetCapitalLocation().has_value())
+      {
+         output << "\t\tbirth = " << *country.GetCapitalLocation() << "\n";
+      }
+      output << "\t\ttag = " << country.GetTag() << "\n";
+      output << "\t}\n";
+      ++past_rulers;
+   }
+}
 }  // namespace
 
 namespace out
@@ -100,6 +141,12 @@ void CharactersFile::Create(const std::filesystem::path& folder_path)
          continue;
       }
       const auto& holder = country->GetSourceRealm()->GetHolder();
+      // A crown in personal union shares its ruler and their family with the ruler's other realm.
+      if (country->IsInUnion())
+      {
+         WritePastRulers(output, *country, eu5_world_, past_rulers);
+         continue;
+      }
 
       output << "\n\t" << country->GetRulerId() << " = { # " << country->GetRulerName() << " of "
              << country->GetSourceRealm()->GetRealmName() << "\n";
@@ -169,40 +216,7 @@ void CharactersFile::Create(const std::filesystem::path& folder_path)
          ++family;
       }
 
-      // The rulers before, who died before the game began, as EU5's own past kings did.
-      for (const auto& past: country->GetPastRulers())
-      {
-         if (!past.character)
-         {
-            continue;
-         }
-         const auto name = eu5::CleanCK3Name(past.character->GetName());
-         output << "\n\t" << past.id << " = { # " << name << ", once ruler of "
-                << country->GetSourceRealm()->GetRealmName() << "\n";
-         output << "\t\tfirst_name = { name = " << eu5_world_.GetTextKeys().Free(eu5::CharacterNameKey(name)) << " }\n";
-         output << "\t\tculture = " << *country->GetCulture() << "\n";
-         output << "\t\treligion = " << *country->GetReligion() << "\n";
-         WriteNickname(output, *past.character, eu5_world_.GetTextKeys());
-         if (past.character->IsFemale())
-         {
-            output << "\t\tfemale = yes\n";
-         }
-         if (const auto dynasty = eu5_world_.DynastyIdOf(*past.character); !dynasty.empty())
-         {
-            output << "\t\tdynasty = " << dynasty << "\n";
-         }
-         output << "\t\tbirth_date = "
-                << AgeOntoStartDate(past.character->GetBirthDate(), eu5_world_.GetConversionDate()).toString() << "\n";
-         output << "\t\tdeath_date = "
-                << AgeOntoStartDate(*past.character->GetDeathDate(), eu5_world_.GetConversionDate()).toString() << "\n";
-         if (country->GetCapitalLocation().has_value())
-         {
-            output << "\t\tbirth = " << *country->GetCapitalLocation() << "\n";
-         }
-         output << "\t\ttag = " << country->GetTag() << "\n";
-         output << "\t}\n";
-         ++past_rulers;
-      }
+      WritePastRulers(output, *country, eu5_world_, past_rulers);
    }
 
    // The vanilla countries kept on land CK3 doesn't cover name their own rulers, heirs and regents.

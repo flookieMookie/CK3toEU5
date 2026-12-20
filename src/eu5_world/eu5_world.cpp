@@ -232,7 +232,55 @@ struct PendingRealm
    std::string liege_tag;  // empty when independent
    // The lowest rank of its vassals that become countries too, which its vassals pass on to theirs.
    ck3::Level smallest_vassal = ck3::Level::kKingdom;
+   // A crown held in personal union: its land, already taken from the ruler's other realm, and that realm.
+   std::optional<std::vector<TitlePtr>> counties;
+   std::shared_ptr<ck3::Realm> union_with;
 };
+
+// Whether a title sits de jure anywhere under another.
+bool IsDeJureUnder(const ck3::Title& title, const ck3::Title& above, const IdTitleMap& id_title_map)
+{
+   const ck3::Title* current = &title;
+   for (int depth = 0; depth < 8; ++depth)
+   {
+      const auto& liege = current->GetDeJureLiege();
+      const auto found = liege.has_value() ? id_title_map.find(liege->GetID()) : id_title_map.end();
+      if (found == id_title_map.end() || !found->second)
+      {
+         return false;
+      }
+      if (found->second->GetID() == above.GetID())
+      {
+         return true;
+      }
+      current = found->second.get();
+   }
+   return false;
+}
+
+// The kingdoms and empires a ruler holds besides their realm that are no part of it, nor it of them,
+// nor home to its capital - Sicily, held by the king of Aragon. EU5 joins only monarchies in personal
+// union, so other realms keep theirs as their own land.
+std::vector<TitlePtr> ForeignCrownsOf(const ck3::Realm& realm, const IdTitleMap& id_title_map)
+{
+   std::vector<TitlePtr> crowns;
+   const auto& primary = realm.GetPrimaryTitle();
+   if (!primary || eu5::GovernmentTypeFor(realm.GetGovernment()) != "monarchy")
+   {
+      return crowns;
+   }
+   const auto& capital = realm.GetCapitalCounty();
+   for (const auto& crown: realm.GetHeldTitles())
+   {
+      if (crown && crown->GetID() != primary->GetID() && crown->GetLevel() >= ck3::Level::kKingdom &&
+          crown->GetLevel() <= ck3::Level::kEmpire && !IsDeJureUnder(*crown, *primary, id_title_map) &&
+          !IsDeJureUnder(*primary, *crown, id_title_map) && !(capital && IsDeJureUnder(*capital, *crown, id_title_map)))
+      {
+         crowns.push_back(crown);
+      }
+   }
+   return crowns;
+}
 
 // Vassals have no ck3::Realm of their own - Realms only builds independent ones - so one is put
 // together here from the titles they hold under their liege.
@@ -474,13 +522,54 @@ eu5::EU5World::EU5World(const ck3::CK3World& ck3_world,
       // keeps its own and becomes a country in its own right.
       std::vector<TitlePtr> counties;
       std::map<long long, std::vector<TitlePtr>> vassal_titles_by_holder;
-      GatherLandAndVassals(current.top_titles,
-          current.holder_id,
-          context.de_facto_children,
-          highest_title_of_holder,
-          current.smallest_vassal,
-          counties,
-          vassal_titles_by_holder);
+      if (current.counties.has_value())
+      {
+         counties = *current.counties;
+         country->SetUnionWith(current.union_with);
+      }
+      else
+      {
+         GatherLandAndVassals(current.top_titles,
+             current.holder_id,
+             context.de_facto_children,
+             highest_title_of_holder,
+             current.smallest_vassal,
+             counties,
+             vassal_titles_by_holder);
+      }
+      // A foreign crown takes the land under it and becomes a country of its own, sharing the ruler.
+      if (current.liege_tag.empty() && !current.counties.has_value())
+      {
+         for (const auto& crown: ForeignCrownsOf(realm, context.id_title_map))
+         {
+            std::vector<TitlePtr> crown_land;
+            std::erase_if(counties, [&](const TitlePtr& county) {
+               const auto under_crown =
+                   (!realm.GetCapitalCounty() || county->GetID() != realm.GetCapitalCounty()->GetID()) &&
+                   IsDeJureUnder(*county, *crown, context.id_title_map);
+               if (under_crown)
+               {
+                  crown_land.push_back(county);
+               }
+               return under_crown;
+            });
+            if (crown_land.empty())
+            {
+               continue;
+            }
+            auto crown_realm = std::make_shared<ck3::Realm>(crown, realm.GetHolder());
+            crown_realm->AddHeldTitle(crown);
+            crown_realm->FindCapital(context.id_title_map, ck3_world.GetCountyDetails(), false);
+            pending.emplace_back(PendingRealm{crown_realm,
+                {crown},
+                current.holder_id,
+                {},
+                current.smallest_vassal,
+                std::move(crown_land),
+                current.realm});
+            ++personal_unions_;
+         }
+      }
       for (const auto& county: counties)
       {
          AddCounty(*country, *county, context);
@@ -504,6 +593,23 @@ eu5::EU5World::EU5World(const ck3::CK3World& ck3_world,
          dependencies_.emplace_back(Dependency{current.liege_tag, tag_choice->tag});
       }
       countries_.emplace_back(std::move(country));
+   }
+
+   // A crown in personal union is ruled by its ruler's other realm's ruler, written there.
+   for (const auto& country: countries_)
+   {
+      if (!country->GetUnionWith())
+      {
+         continue;
+      }
+      const auto primary = std::ranges::find_if(countries_, [&country](const std::shared_ptr<Country>& other) {
+         return other->GetSourceRealm() == country->GetUnionWith();
+      });
+      if (primary != countries_.end() && (*primary)->IsWritten() && (*primary)->HasRuler() && country->IsWritten() &&
+          country->HasRuler())
+      {
+         country->SetUnionRulerId((*primary)->GetRulerId());
+      }
    }
 
    AssignTributaries(ck3_world.GetVassalContracts(),
@@ -1501,7 +1607,7 @@ void eu5::EU5World::AssignFamilies(const ck3::CK3World& ck3_world)
 
    for (const auto& country: countries_)
    {
-      if (!country->IsWritten() || !country->HasRuler())
+      if (!country->IsWritten() || !country->HasRuler() || country->IsInUnion())
       {
          continue;
       }
@@ -2198,7 +2304,8 @@ std::map<long long, std::shared_ptr<eu5::Country>> eu5::EU5World::MapCountriesBy
    std::map<long long, std::shared_ptr<Country>> country_of_ruler;
    for (const auto& country: countries_)
    {
-      if (const auto& holder = country->GetSourceRealm()->GetHolder(); holder && country->IsWritten())
+      if (const auto& holder = country->GetSourceRealm()->GetHolder();
+          holder && country->IsWritten() && !country->IsInUnion())
       {
          country_of_ruler.try_emplace(holder->GetID(), country);
       }
@@ -2435,6 +2542,7 @@ void eu5::EU5World::LogLandReport() const
    });
    Log(LogLevel::Info) << "   " << cultural_names << " countries go by the name their ruler's culture has for them.";
    Log(LogLevel::Info) << "   " << de_jure_cores_ << " cores on de jure land others hold.";
+   Log(LogLevel::Info) << "   " << personal_unions_ << " foreign crowns held in personal union.";
    Log(LogLevel::Info) << "   " << past_rulers_ << " past reigns remembered, and " << numbered_rulers_
                        << " rulers numbered among those of their name.";
    Log(LogLevel::Info) << "   " << dynasties_.size() << " CK3 houses become EU5 dynasties.";

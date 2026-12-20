@@ -51,6 +51,10 @@ bool eu5::Country::HasRuler() const
 
 std::string eu5::Country::GetRulerId() const
 {
+   if (!union_ruler_id_.empty())
+   {
+      return union_ruler_id_;
+   }
    return "ck3_" + ToKey(tag_) + "_ruler";
 }
 
