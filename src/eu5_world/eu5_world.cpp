@@ -5,6 +5,7 @@
 #include <cmath>
 #include <iterator>
 #include <map>
+#include <ranges>
 #include <set>
 #include <string>
 #include <utility>
@@ -2141,6 +2142,29 @@ void eu5::EU5World::AssignFlags(const ck3::CK3World& ck3_world)
          flags_.emplace(country->GetTag(), coat_of_arms->second);
       }
    }
+
+   // EU5 finds a dynasty's coat of arms under the dynasty's own key, as its Aberffraw's. A cadet house
+   // with no coat of its own bears its dynasty's.
+   for (const auto& dynasty: dynasties_ | std::views::values)
+   {
+      auto coat_of_arms_id = dynasty.house->GetCoatOfArmsId();
+      if (!coat_of_arms_id.has_value())
+      {
+         if (const auto founding = dynasty.house->GetDynasty().GetPointer().lock())
+         {
+            coat_of_arms_id = founding->GetCoatOfArmsId();
+         }
+      }
+      if (!coat_of_arms_id.has_value())
+      {
+         continue;
+      }
+      if (const auto coat_of_arms = coats_of_arms.find(*coat_of_arms_id); coat_of_arms != coats_of_arms.end())
+      {
+         flags_.emplace(dynasty.id, coat_of_arms->second);
+         ++house_coats_;
+      }
+   }
 }
 
 std::optional<std::string> eu5::EU5World::MapFaith(const ck3::Faith& faith, const Context& context)
@@ -2590,8 +2614,10 @@ void eu5::EU5World::LogLandReport() const
    Log(LogLevel::Info) << "   " << confederations_.size() << " tribal confederations stay together.";
    Log(LogLevel::Info) << "   " << past_rulers_ << " past reigns remembered, and " << numbered_rulers_
                        << " rulers numbered among those of their name.";
-   Log(LogLevel::Info) << "   " << dynasties_.size() << " CK3 houses become EU5 dynasties.";
-   Log(LogLevel::Info) << "   " << flags_.size() << " countries without an EU5 flag fly their CK3 coat of arms.";
+   Log(LogLevel::Info) << "   " << dynasties_.size() << " CK3 houses become EU5 dynasties, " << house_coats_
+                       << " of them with their coat of arms.";
+   Log(LogLevel::Info) << "   " << flags_.size() - house_coats_
+                       << " countries without an EU5 flag fly their CK3 coat of arms.";
 }
 
 void eu5::EU5World::LogTagReport() const

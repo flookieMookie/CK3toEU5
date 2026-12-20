@@ -416,6 +416,7 @@ class EU5World
    std::size_t past_rulers_ = 0;
    std::size_t de_jure_cores_ = 0;
    std::size_t personal_unions_ = 0;
+   std::size_t house_coats_ = 0;
    std::vector<ConvertedConfederation> confederations_;
    std::size_t numbered_rulers_ = 0;
    // CK3 faiths with no religion of their own that took a relative's, by name.

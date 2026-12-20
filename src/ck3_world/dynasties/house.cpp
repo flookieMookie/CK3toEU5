@@ -35,6 +35,9 @@ void ck3::House::ParseHouse(std::istream& input_stream)
    registerKeyword("dynasty", [this](const std::string&, std::istream& input_stream) {
       dynasty_ = IdPointerPair<Dynasty>(commonItems::singleLlong(input_stream).getLlong());
    });
+   registerKeyword("coat_of_arms_id", [this](const std::string&, std::istream& input_stream) {
+      coat_of_arms_id_ = commonItems::singleLlong(input_stream).getLlong();
+   });
    registerKeyword("head_of_house", [this](const std::string&, std::istream& input_stream) {
       house_head_ = IdPointerPair<Character>(commonItems::singleLlong(input_stream).getLlong());
    });

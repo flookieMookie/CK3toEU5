@@ -35,7 +35,8 @@ void CoatsOfArmsFile::Create(const std::filesystem::path& folder_path)
    Log(LogLevel::Info) << "\tCreating " << GetName();
 
    std::ostringstream output;
-   output << "# Coats of arms converted from the CK3 save, for the countries whose tag EU5 does not define.\n";
+   output << "# Coats of arms converted from the CK3 save, for the countries whose tag EU5 does not define and the "
+             "houses that rule.\n";
    for (const auto& [tag, coat_of_arms]: eu5_world_.GetFlags())
    {
       output << "\n" << tag << " = " << std::regex_replace(coat_of_arms.definition, kDepth, "") << "\n";

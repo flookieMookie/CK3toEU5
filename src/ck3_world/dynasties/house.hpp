@@ -1,5 +1,7 @@
 #ifndef CK3_HOUSE_H
 #define CK3_HOUSE_H
+#include <optional>
+
 #include "Parser.h"
 #include "src/ck3_world/id_pointer_pair.hpp"
 
@@ -20,6 +22,8 @@ class House: commonItems::parser
    [[nodiscard]] const auto& GetDynasty() const { return dynasty_; }
    [[nodiscard]] const auto& GetID() const { return house_id_; }
    [[nodiscard]] const auto& GetHouseHead() const { return house_head_; }
+   // The coat of arms it bears in the save's coat of arms database, where it has one of its own.
+   [[nodiscard]] const auto& GetCoatOfArmsId() const { return coat_of_arms_id_; }
 
    void LinkHouseHead(const std::map<long long, std::shared_ptr<Character>>& characters_map);
    // CK3 1.20 saves its own houses by key alone; their name and prefix are in the game's
@@ -36,7 +40,9 @@ class House: commonItems::parser
    std::string localized_name_;
    IdPointerPair<Dynasty> dynasty_;
    std::string prefix_;
-   std::optional<IdPointerPair<Character>> house_head_;  // houses can have missing heads or dead people...
+   std::optional<IdPointerPair<Character>> house_head_;
+   std::optional<long long> coat_of_arms_id_;
+   // houses can have missing heads or dead people...
 };
 }  // namespace ck3
 
