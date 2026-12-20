@@ -53,4 +53,40 @@ TEST(EU5WorldRulerTraitsTests, TraitsComeWithYearsOnTheThrone)  // NOLINT : clan
    EXPECT_EQ((std::vector<std::string>{"bold_fighter"}), RulerTraitsFor({"brave", "just", "zealous"}, able, 1));
 }
 
+TEST(EU5WorldRulerTraitsTests, ReignsFollowTheTitlesHistory)  // NOLINT : clang-tidy doens't like gtest
+{
+   // Erik held the title twice over, a destroyed title ended Knut's reign, and the present holder reigns on.
+   const auto reigns = ReignsFrom({{date("800.1.1"), 1},
+       {date("810.1.1"), 1},
+       {date("820.1.1"), 2},
+       {date("830.1.1"), std::nullopt},
+       {date("840.1.1"), 3},
+       {date("850.1.1"), 1}});
+   ASSERT_EQ(4, reigns.size());
+   EXPECT_EQ(1, reigns[0].holder);
+   EXPECT_EQ(date("820.1.1"), reigns[0].end);
+   EXPECT_EQ(2, reigns[1].holder);
+   EXPECT_EQ(date("830.1.1"), reigns[1].end);
+   EXPECT_EQ(3, reigns[2].holder);
+   EXPECT_EQ(date("840.1.1"), reigns[2].start);
+   EXPECT_FALSE(reigns[3].end.has_value());
+}
+
+TEST(EU5WorldRulerTraitsTests, RegnalNumbersCountEarlierRulersOfTheName)  // NOLINT : clang-tidy doens't like gtest
+{
+   const std::vector<Reign> reigns{{.holder = 1},
+       {.holder = 2},
+       {.holder = 3},
+       {.holder = 1},
+       {.holder = 4},
+       {.holder = 5}};
+   // Erik I, Knut I, Erik II, Erik I again, a nameless ruler, then Erik III.
+   EXPECT_EQ((std::vector<int>{1, 1, 2, 1, 0, 3}), RegnalNumbers(reigns, {"erik", "knut", "erik", "erik", "", "erik"}));
+}
+
+TEST(EU5WorldRulerTraitsTests, DatesMoveOntoEU5sCalendar)  // NOLINT : clang-tidy doens't like gtest
+{
+   EXPECT_EQ(date("1320.5.2"), OntoEU5Calendar(date("850.5.2"), date("867.1.1")));
+}
+
 }  // namespace eu5

@@ -69,7 +69,7 @@ class Character
    // Before CK3 1.20 a character names their faith; since, their rite.
    void LinkFaith(const std::map<long long, std::shared_ptr<Faith>>& faiths,
        const std::map<long long, std::shared_ptr<Faith>>& rites = {});
-   void LinkHouse(const std::map<long long, std::shared_ptr<House>>& houses);
+   void LinkHouse(const std::map<long long, std::shared_ptr<House>>& houses, bool warn = true);
    void LinkClaims(const std::map<long long, std::shared_ptr<Title>>& id_title_map);
    void LinkCharacters(const std::map<long long, std::shared_ptr<Character>>& characters);
    void LinkCharacterRealm(const std::map<long long, std::shared_ptr<Title>>& id_title_map,

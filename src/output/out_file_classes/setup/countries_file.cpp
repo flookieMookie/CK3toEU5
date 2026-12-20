@@ -120,7 +120,8 @@ void WriteGovernment(std::ostringstream& output,
     const std::optional<std::string>& religion_group,
     const date& conversion_date,
     const bool from_template,
-    const std::optional<std::string>& reform)
+    const std::optional<std::string>& reform,
+    const eu5::TextKeys& text_keys)
 {
    const auto government = eu5::GovernmentTypeFor(country.GetSourceRealm()->GetGovernment());
    output << "\t\t\tgovernment = {\n";
@@ -139,14 +140,39 @@ void WriteGovernment(std::ostringstream& output,
    if (country.HasRuler())
    {
       output << "\t\t\t\truler = " << country.GetRulerId() << "\n";
+      // The rulers before, as EU5's own countries list theirs, Sweden's back to 1196.
+      for (const auto& past: country.GetPastRulers())
+      {
+         output << "\t\t\t\truler_term = { character = " << past.id << " start_date = " << past.start
+                << " end_date = " << past.end;
+         if (past.regnal_number > 0)
+         {
+            output << " regnal_number = " << past.regnal_number;
+         }
+         output << " }\n";
+      }
       // When the reign began, as EU5's own countries say: it decides how many ruler traits EU5 allows.
       if (const auto& title = country.GetSourceRealm()->GetPrimaryTitle(); title)
       {
          if (const auto reign_start = eu5::ReignStart(title->GetLastHolderChangeDate(), conversion_date))
          {
-            output << "\t\t\t\truler_term = { character = " << country.GetRulerId() << " start_date = " << *reign_start
-                   << " }\n";
+            output << "\t\t\t\truler_term = { character = " << country.GetRulerId() << " start_date = " << *reign_start;
+            if (country.GetRegnalNumber() > 0)
+            {
+               output << " regnal_number = " << country.GetRegnalNumber();
+            }
+            output << " }\n";
          }
+      }
+      // The highest number each name has reached, so the next Erik counts on from the last.
+      if (!country.GetRegnalNumbers().empty())
+      {
+         output << "\t\t\t\tregnal_numbers = {\n";
+         for (const auto& [name, number]: country.GetRegnalNumbers())
+         {
+            output << "\t\t\t\t\t" << text_keys.Free(name) << " = " << number << "\n";
+         }
+         output << "\t\t\t\t}\n";
       }
    }
    // Only an heir who was converted can be named; otherwise EU5 picks one as it would anyway.
@@ -209,7 +235,8 @@ void WriteCountry(std::ostringstream& output,
     const std::optional<std::string>& religion_group,
     const std::string& discoveries,
     const date& conversion_date,
-    const std::optional<std::string>& reform)
+    const std::optional<std::string>& reform,
+    const eu5::TextKeys& text_keys)
 {
    output << "\n\t\t" << country.GetTag() << " = { # " << country.GetSourceRealm()->GetRealmName() << "\n";
    // Templates first, so what the conversion says about the country overrides them.
@@ -244,7 +271,7 @@ void WriteCountry(std::ostringstream& output,
       }
    }
    output << "\n";
-   WriteGovernment(output, country, religion_group, conversion_date, !templates.empty(), reform);
+   WriteGovernment(output, country, religion_group, conversion_date, !templates.empty(), reform, text_keys);
    WriteLocations(output, country);
    output << "\t\t}\n";
 }
@@ -649,7 +676,8 @@ void CountriesFile::Create(const std::filesystem::path& folder_path)
               capital_owner == nullptr ? std::string() : capital_owner->block,
               map_areas_),
           eu5_world_.GetConversionDate(),
-          reform);
+          reform,
+          eu5_world_.GetTextKeys());
    }
 
    const auto preserved = WriteUntouchedVanillaCountries(output, eu5_world_, vanilla_countries_);

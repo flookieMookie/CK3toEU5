@@ -18,6 +18,7 @@
 #include "eu5_empire.hpp"
 #include "eu5_game_definitions.hpp"
 #include "eu5_location_data.hpp"
+#include "eu5_ruler_traits.hpp"
 #include "src/ck3_world/coats_of_arms/coats_of_arms.hpp"
 #include "src/ck3_world/titles/title.hpp"
 
@@ -242,6 +243,14 @@ class EU5World
    void AssignRivalsAndFriends(const ck3::Opinions& opinions);
    // Each converted ruler's living spouse, children and heir, as characters alongside them.
    void AssignFamilies(const ck3::CK3World& ck3_world);
+   // The rulers before each country's present one, and the regnal numbers their names have reached.
+   void AssignPastRulers(const ck3::CK3World& ck3_world);
+   void AddPastRuler(Country& country,
+       const Reign& reign,
+       const std::shared_ptr<ck3::Character>& holder,
+       int regnal_number,
+       const std::map<long long, std::string>& converted,
+       std::set<long long>& written_dead);
    // The houses of everyone converted, as EU5 dynasties.
    void AssignDynasties();
    // The artifacts of converted rulers and their families, as works of art in their capitals.
@@ -386,6 +395,8 @@ class EU5World
    std::size_t tributaries_skipped_ = 0;
    std::size_t family_members_ = 0;
    std::size_t heirs_ = 0;
+   std::size_t past_rulers_ = 0;
+   std::size_t numbered_rulers_ = 0;
    // CK3 faiths with no religion of their own that took a relative's, by name.
    std::set<std::string> faiths_by_relative_;
    // CK3 faiths nothing maps, not even a relative, by name.

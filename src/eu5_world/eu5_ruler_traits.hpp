@@ -9,6 +9,8 @@
 #include <string>
 #include <vector>
 
+#include "src/ck3_world/titles/title.hpp"
+
 namespace eu5
 {
 
@@ -34,6 +36,27 @@ struct Abilities
 // How many ruler traits EU5 lets a ruler have, by the years they have reigned: one after a year, two
 // after ten, three after twenty-five (YEARS_OF_RULING_*_TRAIT). EU5 strips any beyond that.
 [[nodiscard]] std::size_t RulerTraitSlots(const std::optional<date>& reign_start);
+
+// One reign in a title's history: who held it, from when, and until when. The present holder's reign
+// has no end.
+struct Reign
+{
+   long long holder = 0;
+   date start;
+   std::optional<date> end;
+};
+
+// The reigns a title's history tells of, oldest first. A holder named twice in a row reigned once,
+// and a title destroyed ends its holder's reign without starting another.
+[[nodiscard]] std::vector<Reign> ReignsFrom(const std::vector<ck3::HolderChange>& history);
+
+// Each reign's regnal number, given its holder's name: one more than the rulers of that name before
+// them, as Sweden counts its Eriks. A ruler who comes back to the throne keeps the number they had.
+// A reign whose holder has no name gets no number, 0.
+[[nodiscard]] std::vector<int> RegnalNumbers(const std::vector<Reign>& reigns, const std::vector<std::string>& names);
+
+// A day in CK3 moved onto EU5's calendar by the same years as the converted rulers' birthdays.
+[[nodiscard]] date OntoEU5Calendar(const date& ck3_date, const date& conversion_date);
 
 }  // namespace eu5
 

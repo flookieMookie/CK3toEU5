@@ -534,6 +534,7 @@ eu5::EU5World::EU5World(const ck3::CK3World& ck3_world,
       }
    }
    AssignFamilies(ck3_world);
+   AssignPastRulers(ck3_world);
    AssignDynasties();
    AssignWorksOfArt(ck3_world.GetArtifacts());
    AssignFlags(ck3_world);
@@ -1512,6 +1513,125 @@ void eu5::EU5World::AssignFamilies(const ck3::CK3World& ck3_world)
    }
 }
 
+void eu5::EU5World::AssignPastRulers(const ck3::CK3World& ck3_world)
+{
+   // EU5's own countries list a score of past reigns at most, Sweden's back to 1196.
+   constexpr std::size_t kMostPastRulers = 20;
+   const auto& characters = ck3_world.GetCharacters().GetAllCharacters();
+
+   // The living converted elsewhere are named by the id they have there.
+   std::map<long long, std::string> converted;
+   for (const auto& country: countries_)
+   {
+      if (!country->IsWritten() || !country->HasRuler())
+      {
+         continue;
+      }
+      converted.emplace(country->GetSourceRealm()->GetHolder()->GetID(), country->GetRulerId());
+      for (const auto& member: country->GetFamily())
+      {
+         converted.emplace(member.character->GetID(), member.id);
+      }
+   }
+   std::set<long long> written_dead;
+
+   for (const auto& country: countries_)
+   {
+      if (!country->IsWritten() || !country->HasRuler())
+      {
+         continue;
+      }
+      const auto& realm = country->GetSourceRealm();
+      const auto& title = realm->GetPrimaryTitle();
+      if (!title)
+      {
+         continue;
+      }
+      const auto reigns = ReignsFrom(title->GetHolderHistory());
+      // The history must end with the present ruler, or it isn't this country's to tell.
+      if (reigns.empty() || reigns.back().holder != realm->GetHolder()->GetID() || reigns.back().end.has_value())
+      {
+         continue;
+      }
+      std::vector<std::shared_ptr<ck3::Character>> holders;
+      std::vector<std::string> names;
+      for (const auto& reign: reigns)
+      {
+         const auto found = characters.find(reign.holder);
+         holders.push_back(found == characters.end() ? nullptr : found->second);
+         names.push_back(holders.back() ? CharacterNameKey(CleanCK3Name(holders.back()->GetName())) : std::string{});
+      }
+      names.back() = country->GetRulerNameKey();
+
+      // EU5 numbers the rulers of monarchies and theocracies (use_regnal_number).
+      const auto government = GovernmentTypeFor(realm->GetGovernment());
+      const auto numbered = government == "monarchy" || government == "theocracy";
+      const auto numbers = numbered ? RegnalNumbers(reigns, names) : std::vector<int>(reigns.size(), 0);
+      if (numbered)
+      {
+         std::map<std::string, int> highest;
+         for (std::size_t reign = 0; reign < reigns.size(); ++reign)
+         {
+            if (numbers[reign] > 0)
+            {
+               highest[names[reign]] = std::max(highest[names[reign]], numbers[reign]);
+            }
+         }
+         country->SetRegnalNumber(numbers.back());
+         country->SetRegnalNumbers(std::move(highest));
+         if (numbers.back() > 0)
+         {
+            ++numbered_rulers_;
+         }
+      }
+      const auto first = reigns.size() > kMostPastRulers + 1 ? reigns.size() - kMostPastRulers - 1 : 0;
+      for (auto reign = first; reign + 1 < reigns.size(); ++reign)
+      {
+         AddPastRuler(*country, reigns[reign], holders[reign], numbers[reign], converted, written_dead);
+      }
+   }
+}
+
+void eu5::EU5World::AddPastRuler(Country& country,
+    const Reign& reign,
+    const std::shared_ptr<ck3::Character>& holder,
+    const int regnal_number,
+    const std::map<long long, std::string>& converted,
+    std::set<long long>& written_dead)
+{
+   if (!holder || !reign.end.has_value() || CleanCK3Name(holder->GetName()).empty())
+   {
+      return;
+   }
+   PastRuler past{.start = OntoEU5Calendar(reign.start, conversion_date_),
+       .end = OntoEU5Calendar(*reign.end, conversion_date_),
+       .regnal_number = regnal_number};
+   // A reign too far back to land on EU5's calendar is left out.
+   if (past.start.getYear() < 1 || !(past.start < past.end))
+   {
+      return;
+   }
+   if (const auto elsewhere = converted.find(holder->GetID()); elsewhere != converted.end())
+   {
+      past.id = elsewhere->second;
+   }
+   else if (holder->IsDead() && holder->GetDeathDate().has_value())
+   {
+      past.id = "ck3_char_" + std::to_string(holder->GetID());
+      // The dead are written once, by the first country that names them.
+      if (written_dead.insert(holder->GetID()).second)
+      {
+         past.character = holder;
+      }
+   }
+   else
+   {
+      return;
+   }
+   country.AddPastRuler(std::move(past));
+   ++past_rulers_;
+}
+
 void eu5::EU5World::AssignDynasties()
 {
    const auto add_house_of = [this](const ck3::Character& character, const Country& country) {
@@ -1539,6 +1659,13 @@ void eu5::EU5World::AssignDynasties()
       for (const auto& member: country->GetFamily())
       {
          add_house_of(*member.character, *country);
+      }
+      for (const auto& past: country->GetPastRulers())
+      {
+         if (past.character)
+         {
+            add_house_of(*past.character, *country);
+         }
       }
    }
 }
@@ -2236,6 +2363,8 @@ void eu5::EU5World::LogLandReport() const
                        << " CK3 councillors sit at their ruler's court, ready for the cabinet.";
    Log(LogLevel::Info) << "   " << family_members_ << " family members converted alongside their rulers, " << heirs_
                        << " of the countries with a named heir.";
+   Log(LogLevel::Info) << "   " << past_rulers_ << " past reigns remembered, and " << numbered_rulers_
+                       << " rulers numbered among those of their name.";
    Log(LogLevel::Info) << "   " << dynasties_.size() << " CK3 houses become EU5 dynasties.";
    Log(LogLevel::Info) << "   " << flags_.size() << " countries without an EU5 flag fly their CK3 coat of arms.";
 }

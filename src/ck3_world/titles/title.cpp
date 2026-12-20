@@ -1,7 +1,9 @@
 #include "title.hpp"
 
 #include <iostream>
+#include <regex>
 #include <set>
+#include <sstream>
 #include <string>
 
 #include "../characters/character.hpp"
@@ -102,6 +104,41 @@ void ck3::Title::ParseTitle(std::istream& input_stream)
    });
    parser.registerKeyword("holder", [this](const std::string&, std::istream& input_stream) {
       holder_ = IdPointerPair<Character>(commonItems::singleLlong(input_stream).getLlong());
+   });
+   // history = { 867.1.1 = 123  1066.2.3 = { type = destroyed holder = 456 } }. A plain number is the
+   // new holder; a block names one too, except where the title was destroyed.
+   parser.registerKeyword("history", [this](const std::string&, std::istream& input_stream) {
+      commonItems::parser history_parser;
+      history_parser.registerRegex(R"(\d+\.\d+\.\d+)", [this](const std::string& when, std::istream& entry_stream) {
+         const auto entry = commonItems::stringOfItem(entry_stream).getString();
+         HolderChange change{.when = date(when)};
+         if (entry.contains('{'))
+         {
+            bool destroyed = false;
+            commonItems::parser entry_parser;
+            entry_parser.registerKeyword("type", [&destroyed](std::istream& value_stream) {
+               destroyed = commonItems::getString(value_stream) == "destroyed";
+            });
+            entry_parser.registerKeyword("holder", [&change](std::istream& value_stream) {
+               change.holder = commonItems::getLlong(value_stream);
+            });
+            entry_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+            auto blob_stream = std::stringstream(entry);
+            entry_parser.parseStream(blob_stream);
+            if (destroyed)
+            {
+               change.holder.reset();
+            }
+         }
+         else if (std::smatch number; std::regex_search(entry, number, std::regex(R"(\d+)")))
+         {
+            change.holder = std::stoll(number.str());
+         }
+         holder_history_.push_back(change);
+      });
+      history_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+      history_parser.parseStream(input_stream);
+      history_parser.clearRegisteredKeywords();
    });
    parser.registerKeyword("succession_election", [this](const std::string&, std::istream& input_stream) {
       commonItems::parser election_parser;

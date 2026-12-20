@@ -142,6 +142,56 @@ std::optional<date> eu5::ReignStart(const date& took_title, const date& conversi
    return kGameStartDate < start ? kGameStartDate : start;
 }
 
+std::vector<eu5::Reign> eu5::ReignsFrom(const std::vector<ck3::HolderChange>& history)
+{
+   std::vector<Reign> reigns;
+   for (const auto& change: history)
+   {
+      if (!reigns.empty() && !reigns.back().end.has_value())
+      {
+         if (change.holder == reigns.back().holder)
+         {
+            continue;
+         }
+         reigns.back().end = change.when;
+      }
+      if (change.holder.has_value())
+      {
+         reigns.push_back(Reign{.holder = *change.holder, .start = change.when});
+      }
+   }
+   return reigns;
+}
+
+std::vector<int> eu5::RegnalNumbers(const std::vector<Reign>& reigns, const std::vector<std::string>& names)
+{
+   std::vector<int> numbers(reigns.size(), 0);
+   std::map<std::string, int> used;
+   std::map<long long, int> given;
+   for (std::size_t reign = 0; reign < reigns.size() && reign < names.size(); ++reign)
+   {
+      if (names[reign].empty())
+      {
+         continue;
+      }
+      if (const auto earlier = given.find(reigns[reign].holder); earlier != given.end())
+      {
+         numbers[reign] = earlier->second;
+         continue;
+      }
+      numbers[reign] = ++used[names[reign]];
+      given.emplace(reigns[reign].holder, numbers[reign]);
+   }
+   return numbers;
+}
+
+date eu5::OntoEU5Calendar(const date& ck3_date, const date& conversion_date)
+{
+   auto moved = ck3_date;
+   moved.ChangeByYears(kGameStartDate.getYear() - conversion_date.getYear());
+   return moved;
+}
+
 std::size_t eu5::RulerTraitSlots(const std::optional<date>& reign_start)
 {
    if (!reign_start.has_value())

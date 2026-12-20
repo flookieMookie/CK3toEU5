@@ -26,6 +26,14 @@ enum Level : std::uint8_t
 
 class Character;
 
+// One change of holder in a title's history: who took it and when. No holder means the title was
+// destroyed and stood empty from then on.
+struct HolderChange
+{
+   date when;
+   std::optional<long long> holder;
+};
+
 class Title
 {
   public:
@@ -47,6 +55,8 @@ class Title
    [[nodiscard]] const auto& GetLaws() const { return laws_; }
    [[nodiscard]] const auto& GetCoatOfArmsId() const { return coat_of_arms_id_; }
    [[nodiscard]] const auto& GetHolder() const { return holder_; }
+   // Everyone who held the title, oldest first, as the save's history lists them.
+   [[nodiscard]] const auto& GetHolderHistory() const { return holder_history_; }
 
    [[nodiscard]] Level GetLevel() const { return level_; }
 
@@ -81,6 +91,7 @@ class Title
    std::optional<IdPointerPair<Title>> capital_county_;
 
    std::optional<IdPointerPair<Character>> holder_;
+   std::vector<HolderChange> holder_history_;
    std::vector<IdPointerPair<Character>> heirs_;
    std::vector<IdPointerPair<Character>> claimants_;
 

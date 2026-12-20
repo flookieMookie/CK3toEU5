@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "Date.h"
 #include "external/commonItems/Localization/LocalizationDatabase.h"
 
 namespace ck3
@@ -106,6 +107,17 @@ struct FamilyMember
    std::string spouse;
 };
 
+// A ruler of the country before the present one, from its primary title's history. Character is set
+// where the country writes them itself; otherwise id is someone converted elsewhere.
+struct PastRuler
+{
+   std::string id;
+   std::shared_ptr<ck3::Character> character;
+   date start;
+   date end;
+   int regnal_number = 0;
+};
+
 // An EU5 country converted from one independent CK3 realm. Locations are EU5 location names, the
 // keys 10_countries.txt is written in.
 class Country
@@ -136,6 +148,13 @@ class Country
    // Whether settled countries pay it tribute, which takes a government reform in EU5.
    [[nodiscard]] auto TakesTribute() const { return takes_tribute_; }
    [[nodiscard]] const auto& GetFamily() const { return family_; }
+   // Its earlier rulers, oldest first, as far as EU5 can be told of them.
+   [[nodiscard]] const auto& GetPastRulers() const { return past_rulers_; }
+   // The present ruler's regnal number; 0 where the country doesn't number its rulers.
+   [[nodiscard]] auto GetRegnalNumber() const { return regnal_number_; }
+   // The highest number given to each name, by its localisation key, so the next ruler of a name
+   // counts on from it.
+   [[nodiscard]] const auto& GetRegnalNumbers() const { return regnal_numbers_; }
    // Empty when the heir isn't converted.
    [[nodiscard]] const auto& GetHeirId() const { return heir_id_; }
    // Whether nobody lives on its land in EU5, as on Madeira and the highest plains of Tibet.
@@ -178,6 +197,9 @@ class Country
    void SetTakesTribute(bool takes_tribute) { takes_tribute_ = takes_tribute; }
    void AddFamilyMember(FamilyMember member) { family_.push_back(std::move(member)); }
    void SetHeirId(std::string heir_id) { heir_id_ = std::move(heir_id); }
+   void AddPastRuler(PastRuler ruler) { past_rulers_.push_back(std::move(ruler)); }
+   void SetRegnalNumber(int number) { regnal_number_ = number; }
+   void SetRegnalNumbers(std::map<std::string, int> numbers) { regnal_numbers_ = std::move(numbers); }
    void AddLocation(std::string location) { locations_.emplace_back(std::move(location)); }
 
   private:
@@ -200,6 +222,9 @@ class Country
    bool takes_tribute_ = false;
    std::vector<FamilyMember> family_;
    std::string heir_id_;
+   std::vector<PastRuler> past_rulers_;
+   int regnal_number_ = 0;
+   std::map<std::string, int> regnal_numbers_;
    std::vector<std::string> locations_;
 };
 

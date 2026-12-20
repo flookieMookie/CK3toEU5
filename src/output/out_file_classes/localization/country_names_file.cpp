@@ -163,7 +163,21 @@ void CountryNamesFile::Create(const std::filesystem::path& folder_path)
          }
       }
 
-      // Nicknames, for the ruler and the family alike.
+      for (const auto& past: country->GetPastRulers())
+      {
+         if (!past.character)
+         {
+            continue;
+         }
+         const auto past_name = eu5::CleanCK3Name(past.character->GetName());
+         const auto key = eu5_world_.GetTextKeys().Free(eu5::CharacterNameKey(past_name));
+         if (!key.empty() && ruler_names.insert(key).second)
+         {
+            WriteEntry(output, key, past_name);
+         }
+      }
+
+      // Nicknames, for the ruler, the family and the rulers before alike.
       std::vector<const ck3::Character*> people;
       if (const auto& holder = country->GetSourceRealm()->GetHolder(); country->HasRuler() && holder)
       {
@@ -172,6 +186,13 @@ void CountryNamesFile::Create(const std::filesystem::path& folder_path)
       for (const auto& member: country->GetFamily())
       {
          people.push_back(member.character.get());
+      }
+      for (const auto& past: country->GetPastRulers())
+      {
+         if (past.character)
+         {
+            people.push_back(past.character.get());
+         }
       }
       for (const auto* person: people)
       {

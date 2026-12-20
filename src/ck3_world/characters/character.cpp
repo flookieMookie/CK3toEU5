@@ -364,7 +364,7 @@ void ck3::Character::LinkFaith(const std::map<long long, std::shared_ptr<Faith>>
    }
 }
 
-void ck3::Character::LinkHouse(const std::map<long long, std::shared_ptr<House>>& houses)
+void ck3::Character::LinkHouse(const std::map<long long, std::shared_ptr<House>>& houses, const bool warn)
 {
    if (!house_.has_value())
    {
@@ -377,6 +377,11 @@ void ck3::Character::LinkHouse(const std::map<long long, std::shared_ptr<House>>
    }
    else
    {
+      if (!warn)
+      {
+         house_.reset();
+         return;
+      }
       Log(LogLevel::Warning) << "Character " << character_id_ << " " << name_ << " has house " << house_->GetID()
                              << " which has no definition, ignoring it.";
       house_.reset();

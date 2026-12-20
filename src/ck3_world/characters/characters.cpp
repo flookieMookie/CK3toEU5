@@ -77,6 +77,11 @@ void ck3::Characters::LinkHouses(const Dynasties& houses)
    {
       character.second->LinkHouse(house_map);
    }
+   // The dead are only wanted as past rulers. A house the save pruned leaves them without one.
+   for (const auto& character: characters_dead_)
+   {
+      character.second->LinkHouse(house_map, false);
+   }
    Log(LogLevel::Debug) << "Character houses linked.";
 }
 

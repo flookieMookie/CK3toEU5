@@ -92,6 +92,7 @@ void CharactersFile::Create(const std::filesystem::path& folder_path)
 
    int written = 0;
    int family = 0;
+   int past_rulers = 0;
    for (const auto& country: eu5_world_.GetCountries())
    {
       if (!country->IsWritten() || !country->HasRuler())
@@ -167,6 +168,41 @@ void CharactersFile::Create(const std::filesystem::path& folder_path)
          output << "\t}\n";
          ++family;
       }
+
+      // The rulers before, who died before the game began, as EU5's own past kings did.
+      for (const auto& past: country->GetPastRulers())
+      {
+         if (!past.character)
+         {
+            continue;
+         }
+         const auto name = eu5::CleanCK3Name(past.character->GetName());
+         output << "\n\t" << past.id << " = { # " << name << ", once ruler of "
+                << country->GetSourceRealm()->GetRealmName() << "\n";
+         output << "\t\tfirst_name = { name = " << eu5_world_.GetTextKeys().Free(eu5::CharacterNameKey(name)) << " }\n";
+         output << "\t\tculture = " << *country->GetCulture() << "\n";
+         output << "\t\treligion = " << *country->GetReligion() << "\n";
+         WriteNickname(output, *past.character, eu5_world_.GetTextKeys());
+         if (past.character->IsFemale())
+         {
+            output << "\t\tfemale = yes\n";
+         }
+         if (const auto dynasty = eu5_world_.DynastyIdOf(*past.character); !dynasty.empty())
+         {
+            output << "\t\tdynasty = " << dynasty << "\n";
+         }
+         output << "\t\tbirth_date = "
+                << AgeOntoStartDate(past.character->GetBirthDate(), eu5_world_.GetConversionDate()).toString() << "\n";
+         output << "\t\tdeath_date = "
+                << AgeOntoStartDate(*past.character->GetDeathDate(), eu5_world_.GetConversionDate()).toString() << "\n";
+         if (country->GetCapitalLocation().has_value())
+         {
+            output << "\t\tbirth = " << *country->GetCapitalLocation() << "\n";
+         }
+         output << "\t\ttag = " << country->GetTag() << "\n";
+         output << "\t}\n";
+         ++past_rulers;
+      }
    }
 
    // The vanilla countries kept on land CK3 doesn't cover name their own rulers, heirs and regents.
@@ -180,7 +216,8 @@ void CharactersFile::Create(const std::filesystem::path& folder_path)
 
    output << "}\n";
 
-   Log(LogLevel::Info) << "\t<> Wrote " << written << " rulers with " << family << " family members, and kept " << kept
+   Log(LogLevel::Info) << "\t<> Wrote " << written << " rulers with " << family << " family members and " << past_rulers
+                       << " past rulers, and kept " << kept
                        << " vanilla characters of the countries CK3 doesn't cover.";
    UseFileWriter().CreateEmptyAndWrite(folder_path / GetName(), output.str());
 }
