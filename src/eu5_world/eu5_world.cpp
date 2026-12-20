@@ -713,6 +713,11 @@ void eu5::EU5World::NameCountry(Country& country,
       country.SetName(CleanCK3Name(title.GetAdjective()));
       return;
    }
+   // The name its ruler's culture has for it - Garðariki for a Norse Novgorod - is what CK3 called it.
+   if (title.HasCulturalName())
+   {
+      return;
+   }
    // EU5's own name for the country the title stands for - Arabia, Byzantium, or one it only has names
    // for until somebody forms it, as Rome - or else CK3's for the kingdom of the same land.
    if (!tag_choice.generated && !context.game_definitions.GetTextKeys().IsFree(tag_choice.tag) &&
@@ -2363,6 +2368,11 @@ void eu5::EU5World::LogLandReport() const
                        << " CK3 councillors sit at their ruler's court, ready for the cabinet.";
    Log(LogLevel::Info) << "   " << family_members_ << " family members converted alongside their rulers, " << heirs_
                        << " of the countries with a named heir.";
+   const auto cultural_names = std::ranges::count_if(countries_, [](const std::shared_ptr<Country>& country) {
+      const auto& title = country->GetSourceRealm()->GetPrimaryTitle();
+      return country->IsWritten() && title && title->HasCulturalName();
+   });
+   Log(LogLevel::Info) << "   " << cultural_names << " countries go by the name their ruler's culture has for them.";
    Log(LogLevel::Info) << "   " << past_rulers_ << " past reigns remembered, and " << numbered_rulers_
                        << " rulers numbered among those of their name.";
    Log(LogLevel::Info) << "   " << dynasties_.size() << " CK3 houses become EU5 dynasties.";

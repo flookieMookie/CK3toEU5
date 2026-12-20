@@ -43,6 +43,10 @@ class Title
    [[nodiscard]] auto IsElective() const { return !electors_.empty(); }
    [[nodiscard]] const auto& GetKey() const { return key_; }
    [[nodiscard]] const auto& GetName() const { return name_; }
+   // The localisation key of the name it goes by now: cn_gardariki where its holder's culture has a
+   // name of its own for it.
+   [[nodiscard]] const auto& GetNameKey() const { return name_key_; }
+   [[nodiscard]] auto HasCulturalName() const { return name_key_.starts_with("cn_"); }
    [[nodiscard]] const auto& GetCustomName() const { return custom_name_; }
    [[nodiscard]] const auto& GetAdjective() const { return adjective_; }
    [[nodiscard]] const auto& GetLastHolderChangeDate() const { return last_holder_change_date_; }
@@ -78,6 +82,7 @@ class Title
    long long title_id_ = -1;
    std::string key_;                         // c_ashmaka - Immutable.
    std::string name_;                        // Ashmaka
+   std::string name_key_;                    // c_ashmaka, or cn_ for a cultural name
    std::optional<std::string> custom_name_;  // "Malik City" - only present when the player manually renamed the title.
    std::string adjective_;                   // Ashmakan
    std::string history_government_;          // Unclear why this is called "history"

@@ -46,6 +46,19 @@ void ck3::Title::ParseTitle(std::istream& input_stream)
       name_parser.registerKeyword("adj", [this](const std::string&, std::istream& input_stream) {
          adjective_ = commonItems::singleString(input_stream).getString();
       });
+      // title_history_names = { { date = 751.1.1 name = "cn_amalphi" } }: the last is the name it goes by.
+      name_parser.registerKeyword("title_history_names", [this](const std::string&, std::istream& input_stream) {
+         for (const auto& entry: commonItems::blobList(input_stream).getBlobs())
+         {
+            commonItems::parser entry_parser;
+            entry_parser.registerKeyword("name", [this](std::istream& value_stream) {
+               name_key_ = commonItems::getString(value_stream);
+            });
+            entry_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+            auto entry_stream = std::stringstream(entry);
+            entry_parser.parseStream(entry_stream);
+         }
+      });
       name_parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
       name_parser.parseStream(input_stream);
       name_parser.clearRegisteredKeywords();

@@ -177,3 +177,22 @@ TEST(CK3WorldTitleTests, LandlessTitlesKeepWhatFollowsTheFlag)  // NOLINT : clan
    ASSERT_TRUE(title.GetHolder().has_value());
    ASSERT_EQ(7, title.GetHolder()->GetID());
 }
+
+TEST(CK3World_TitleTests, NameKeyAndHolderHistoryAreRead)  // NOLINT : clang-tidy doens't like gtest
+{
+   std::stringstream input;
+   input << "key=\"k_rus\"\n";
+   input << "title_name_data={ name=\"Gardariki\" title_history_names={ { date=867.1.1 name=\"k_rus\" } { date=900.1.1 "
+            "name=\"cn_gardariki\" } } }\n";
+   input << "history={ 867.1.1=10 880.2.3={ type=inheritance holder=11 } 890.1.1={ type=destroyed holder=11 } }\n";
+
+   const ck3::Title title(input, 1);
+
+   EXPECT_EQ("cn_gardariki", title.GetNameKey());
+   EXPECT_TRUE(title.HasCulturalName());
+   ASSERT_EQ(3, title.GetHolderHistory().size());
+   EXPECT_EQ(10, title.GetHolderHistory()[0].holder);
+   EXPECT_EQ(date("880.2.3"), title.GetHolderHistory()[1].when);
+   EXPECT_EQ(11, title.GetHolderHistory()[1].holder);
+   EXPECT_FALSE(title.GetHolderHistory()[2].holder.has_value());
+}
