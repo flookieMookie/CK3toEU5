@@ -38,12 +38,13 @@ class ScratchFolder
 
 TEST(LauncherCoreTests, ConfigurationHasEveryKeyTheConverterReads)  // NOLINT : clang-tidy doens't like gtest
 {
+   // With backslashes on Windows, where the launcher runs.
    Settings settings;
-   settings.ck3_install = "C:\\Games\\Crusader Kings III";
-   settings.ck3_documents = "C:\\Docs\\Crusader Kings III";
-   settings.eu5_install = "C:\\Games\\Europa Universalis V";
-   settings.eu5_mods = "C:\\Docs\\Europa Universalis V\\mod";
-   settings.save_game = "C:\\Docs\\Crusader Kings III\\save games\\my game.ck3";
+   settings.ck3_install = std::filesystem::path("C:/Games/Crusader Kings III").make_preferred();
+   settings.ck3_documents = std::filesystem::path("C:/Docs/Crusader Kings III").make_preferred();
+   settings.eu5_install = std::filesystem::path("C:/Games/Europa Universalis V").make_preferred();
+   settings.eu5_mods = std::filesystem::path("C:/Docs/Europa Universalis V/mod").make_preferred();
+   settings.save_game = std::filesystem::path("C:/Docs/Crusader Kings III/save games/my game.ck3").make_preferred();
    settings.mod_name = "My Mod";
 
    const auto configuration = MakeConverterConfiguration(settings);
