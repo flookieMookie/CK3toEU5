@@ -2,6 +2,9 @@
 #define MAPPERS_MAPPERS_H
 
 #include <filesystem>
+#include <optional>
+#include <string>
+#include <vector>
 
 #include "culture_group_mapper/culture_group_mapper.hpp"
 #include "culture_mapper/culture_mapper.hpp"
@@ -31,7 +34,13 @@ class Mappers
 {
   public:
    Mappers() = default;
-   explicit Mappers(const std::filesystem::path& configurables_folder);
+   // With the names of the save's mods, in case one changes CK3's map and has province mappings of its own.
+   explicit Mappers(const std::filesystem::path& configurables_folder, const std::vector<std::string>& mod_names = {});
+
+   // The province mappings for a mod's own map - configurables/mods/The Fallen Eagle.txt - if there are any.
+   [[nodiscard]] static std::optional<std::filesystem::path> FindModMap(
+       const std::filesystem::path& configurables_folder,
+       const std::string& mod_name);
 
    [[nodiscard]] const auto& GetTagMapper() const { return tag_mapper_; }
    [[nodiscard]] const auto& GetReligionMapper() const { return religion_mapper_; }

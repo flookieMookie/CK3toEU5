@@ -31,6 +31,7 @@
 #include "religions/religions.hpp"
 #include "save_melter.hpp"
 #include "src/configuration/configuration.hpp"
+#include "src/mappers/mappers.hpp"
 
 ck3::CK3World::CK3World(const configuration::Configuration& configuration,
     const commonItems::ConverterVersion& converter_version)
@@ -359,7 +360,7 @@ void ck3::CK3World::LoadMods(const configuration::Configuration& configuration)
    for (const auto& mod: mods_)
    {
       Log(LogLevel::Info) << "	" << mod.name;
-      if (ChangesMap(mod))
+      if (ChangesMap(mod) && !mappers::Mappers::FindModMap("configurables", mod.name).has_value())
       {
          Log(LogLevel::Warning) << "!!! " << mod.name << " changes CK3's map. The converter's province mappings are "
                                 << "for CK3's own map, so land will end up in the wrong places or nowhere.";

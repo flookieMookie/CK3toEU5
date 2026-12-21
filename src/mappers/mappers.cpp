@@ -1,8 +1,12 @@
 #include "mappers.hpp"
 
+#include <filesystem>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
+#include <system_error>
+#include <vector>
 
 #include "GameVersion.h"
 #include "Log.h"
@@ -46,7 +50,7 @@ void LogMissing(const LogLevel level,
 }
 }  // namespace
 
-mappers::Mappers::Mappers(const std::filesystem::path& configurables_folder):
+mappers::Mappers::Mappers(const std::filesystem::path& configurables_folder, const std::vector<std::string>& mod_names):
     tag_mapper_(configurables_folder / "tag_mappings.txt"),
     religion_mapper_(configurables_folder / "religion_map.txt"),
     culture_group_mapper_(configurables_folder / "cultureGroups_map.txt"),
@@ -56,6 +60,32 @@ mappers::Mappers::Mappers(const std::filesystem::path& configurables_folder):
     province_mapper_(configurables_folder / "province_mappings.txt"),
     land_changes_(configurables_folder / "land_changes.txt")
 {
+   for (const auto& mod_name: mod_names)
+   {
+      if (const auto mod_map = FindModMap(configurables_folder, mod_name); mod_map.has_value())
+      {
+         Log(LogLevel::Info) << "   " << mod_name << " has a map of its own, and so do the province mappings.";
+         province_mapper_ = ProvinceMapper(*mod_map);
+         // What CK3's updates did to CK3's map says nothing about the mod's.
+         land_changes_ = LandChanges();
+         break;
+      }
+   }
+}
+
+std::optional<std::filesystem::path> mappers::Mappers::FindModMap(const std::filesystem::path& configurables_folder,
+    const std::string& mod_name)
+{
+   // A mod's name is anything its author typed, so it is compared with the files rather than made one.
+   std::error_code error;
+   for (const auto& file: std::filesystem::directory_iterator(configurables_folder / "mods", error))
+   {
+      if (!mod_name.empty() && file.path().stem().string() == mod_name)
+      {
+         return file.path();
+      }
+   }
+   return std::nullopt;
 }
 
 void mappers::Mappers::FitToSave(const GameVersion& save_version,

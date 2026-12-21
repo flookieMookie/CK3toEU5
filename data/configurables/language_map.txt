@@ -559,3 +559,8 @@ link = { eu5 = turkic_language ck3 = language_turkic name_list = name_list_uyghu
 #language_khitan
 #language_hunnic - Dead language
 
+# ---- Mods and ImperatorToCK3 ----
+# Not in CK3 itself: from mods - Invictus by way of ImperatorToCK3, RICE, The Fallen Eagle, More
+# Bookmarks+ and others. Taken from Paradox Game Converters' own CK3toEU5 (MIT, see LICENSE).
+## ImperatorToCK3 (Invictus)
+link = { eu5 = albanian_language ck3 = language_illyrian ck3 = language_messapic }

@@ -1,6 +1,9 @@
+#include <filesystem>
+#include <fstream>
 #include <sstream>
 
 #include "gtest/gtest.h"
+#include "src/mappers/mappers.hpp"
 #include "src/mappers/province_mapper/province_mapper.hpp"
 
 namespace mappers
@@ -95,6 +98,22 @@ TEST(MappersProvinceMapperTests, OnlyTheFirstVersionBlockIsUsed)  // NOLINT : cl
 
    ASSERT_EQ(1, mapper.GetCK3ToEU5().size());
    ASSERT_TRUE(mapper.GetEU5Locations(1).empty());
+}
+
+TEST(MappersProvinceMapperTests, AModsOwnMapIsFoundByItsName)  // NOLINT : clang-tidy doens't like gtest
+{
+   const std::filesystem::path configurables = "mod_map_test";
+   std::filesystem::create_directories(configurables / "mods");
+   std::ofstream(configurables / "mods" / "Eagles+ (Stable).txt") << "0.0.0 = { link = { ck3 = 1 eu5 = rome } }";
+
+   const auto found = Mappers::FindModMap(configurables, "Eagles+ (Stable)");
+   ASSERT_TRUE(found.has_value());
+   EXPECT_EQ("rome", ProvinceMapper(*found).GetEU5Locations(1).at(0));
+   EXPECT_FALSE(Mappers::FindModMap(configurables, "Eagles+").has_value());
+   EXPECT_FALSE(Mappers::FindModMap(configurables, "").has_value());
+   EXPECT_FALSE(Mappers::FindModMap("no_such_folder", "Eagles+").has_value());
+
+   std::filesystem::remove_all(configurables);
 }
 
 }  // namespace mappers

@@ -8,6 +8,7 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "ck3_world/ck3_world.hpp"
 #include "ck3_world/cultures/culture_localization.hpp"
@@ -57,7 +58,12 @@ void Converter::Convert()
    Log(LogLevel::Progress) << "50%";
 
    Log(LogLevel::Info) << "-> Loading mappings.";
-   mappers::Mappers mappers(std::filesystem::path("configurables"));
+   std::vector<std::string> mod_names;
+   for (const auto& mod: ck3_world.GetMods())
+   {
+      mod_names.emplace_back(mod.name);
+   }
+   mappers::Mappers mappers(std::filesystem::path("configurables"), mod_names);
    mappers.FitToSave(ck3_world.GetSaveVersion(), ck3_world.GetTitles(), ck3_world.GetLandedTitles());
    mappers.LogCoverageReport(ck3_world.GetRealms(), ck3_world.GetCultures(), ck3_world.GetTitles());
 

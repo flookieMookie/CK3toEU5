@@ -256,3 +256,46 @@ link = { eu5 = thai_group ck3 = heritage_tai }
 # Mod: Fallen Eagle
 link = { eu5 = greek_group ck3 = heritage_hellenistic }
 link = { eu5 = slavic_group ck3 = heritage_slavic }
+
+# ---- Mods and ImperatorToCK3 ----
+# Not in CK3 itself: from mods - Invictus by way of ImperatorToCK3, RICE, The Fallen Eagle, More
+# Bookmarks+ and others. Taken from Paradox Game Converters' own CK3toEU5 (MIT, see LICENSE).
+## RICE
+link = { eu5 = algic_group heritage = heritage_algonquian }
+link = { eu5 = iroquoian_group heritage = heritage_iroquoian }
+link = { eu5 = inuit_group heritage = heritage_paleo_inuit }
+link = { eu5 = inuit_group heritage = heritage_inuit }
+link = { eu5 = bantu_group heritage = heritage_east_bantu }
+link = { eu5 = bantu_group heritage = heritage_south_bantu }
+link = { eu5 = tungusic_group heritage = heritage_siberian }
+link = { eu5 = austroasiatic_group eu5 = confucian_group heritage = heritage_vietic }
+link = { eu5 = austronesian_group heritage = heritage_malayic }
+link = { eu5 = austronesian_group heritage = heritage_chamic }
+link = { eu5 = austronesian_group heritage = heritage_sulawesi }
+link = { eu5 = japanese_group eu5 = confucian_group heritage = heritage_yamato }
+link = { eu5 = tibeto_burman_group heritage = heritage_loloish }
+link = { eu5 = austroasiatic_group heritage = heritage_khmer }
+## Fallen Eagle
+link = { eu5 = greek_group heritage = heritage_hellenistic }
+link = { eu5 = slavic_group heritage = heritage_slavic }
+## More Bookmarks Plus
+link = { eu5 = austroasiatic_group heritage = heritage_katuic }
+link = { eu5 = austroasiatic_group heritage = heritage_mon }
+link = { eu5 = austroasiatic_group heritage = heritage_palaungic }
+link = { eu5 = austroasiatic_group heritage = heritage_aslianic }
+link = { eu5 = polynesian_group heritage = heritage_oceanic }
+link = { eu5 = papuan_group heritage = heritage_papuan }
+link = { eu5 = papuan_group heritage = heritage_melanesian }
+link = { eu5 = micronesian_group heritage = heritage_micronesian }
+link = { eu5 = austronesian_group heritage = heritage_formosan }
+link = { eu5 = austronesian_group heritage = heritage_moluccan }
+link = { eu5 = austronesian_group heritage = heritage_filipino }
+link = { eu5 = austronesian_group heritage = heritage_dayak }
+link = { eu5 = austronesian_group heritage = heritage_kadazan }
+link = { eu5 = turkic_group heritage = heritage_on_oq }
+link = { eu5 = turkic_group heritage = heritage_toquz_oghuz }
+link = { eu5 = turkic_group heritage = heritage_sayan_altaic }
+link = { eu5 = hmong_mien_group heritage = heritage_mien }
+link = { eu5 = hmong_mien_group heritage = heritage_hmong }
+link = { eu5 = thai_group heritage = heritage_kam }
+link = { eu5 = thai_group heritage = heritage_hlai }

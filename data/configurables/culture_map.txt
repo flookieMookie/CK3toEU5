@@ -61,3 +61,522 @@ link = { eu5 = buginese_culture ck3 = bugis }
 link = { eu5 = torajan_culture ck3 = toraja }
 link = { eu5 = orang_asli_culture ck3 = senoi }
 link = { eu5 = nicobarese_culture ck3 = nakkavaram }
+
+# ---- Mods and ImperatorToCK3 ----
+# Not in CK3 itself: from mods - Invictus by way of ImperatorToCK3, RICE, The Fallen Eagle, More
+# Bookmarks+ and others. Taken from Paradox Game Converters' own CK3toEU5 (MIT, see LICENSE).
+## ImperatorToCK3 AND SUPPORTED MODS
+link = { eu5 = swedish ck3 = svear ck3 = swede }
+link = { eu5 = danish ck3 = jute ck3 = dane ck3 = auiones }
+link = { eu5 = gutnish ck3 = gutish ck3 = got }
+link = { eu5 = danube_bavarian ck3 = old_bavarian }
+link = { eu5 = lower_saxon ck3 = anglo ck3 = reudignian ck3 = cheruscii }
+link = { eu5 = saxon ck3 = upper_saxon ck3 = buri ck3 = meissener ck3 = lausitzian }
+link = { eu5 = swabian ck3 = alamannian ck3 = bucinobantian }
+link = { eu5 = rhine_franconian ck3 = thuringian ck3 = chatti }
+link = { eu5 = western_pomeranian ck3 = pomeranian ck3 = warnic ck3 = denziner ck3 = lebus ck3 = gustow ck3 = rygir }
+## Central Germanic
+link = { eu5 = lorrain ck3 = lothringian }
+## The Rest
+link = { eu5 = scottish ck3 = transadrianic }
+link = { eu5 = low_franconian ck3 = flemish }
+link = { eu5 = frisian ck3 = old_frisian }
+## Francien
+link = { eu5 = burgundian ck3 = burgundy }
+link = { eu5 = french ck3 = romano_frank }
+link = { eu5 = norman ck3 = late_norman }
+link = { eu5 = sardinian ck3 = arreyanu }
+link = { eu5 = gascon ck3 = aquitanian }
+link = { eu5 = arpitan ck3 = arpitan_ce ck3 = arpetan }
+link = { eu5 = provencal ck3 = provancale }
+link = { eu5 = arpitan ck3 = francoprovencal }
+## Roman
+link = { eu5 = welsh ck3 = breathanach ck3 = brythenig ck3 = romano_british ck3 = british_romance }
+link = { eu5 = lombard ck3 = romano_raetian ck3 = romano_noric }
+link = { eu5 = tuscan ck3 = tuscan_ce }
+link = { eu5 = venetian ck3 = venetian_ce ck3 = veneti }
+link = { eu5 = dalmatian ck3 = dalmatian_ce ck3 = romano_illyrian }
+## Old Italian
+link = { eu5 = sardinian ck3 = sardonian }
+## Iberian
+link = { eu5 = basque ck3 = basque1 ck3 = palaeo_iberian ck3 = aquitani }
+link = { eu5 = castilian ck3 = romano_hispanic }
+link = { eu5 = aragonese ck3 = navarro_aragonese }
+## Byzantine
+link = { eu5 = armenian_culture ck3 = corduenian }
+link = { eu5 = gothic_culture ck3 = crimean_gothic ck3 = greek_gothic ck3 = bosporan ck3 = romano_gothic }
+link = { eu5 = pontic_greek_culture ck3 = pontic }
+link = { eu5 = greek_culture ck3 = anatolian ck3 = aeolian }
+link = { eu5 = greek_culture ck3 = delmatic ck3 = tsakonian ck3 = spartan ck3 = helleno_thracian ck3 = romano_thracian ck3 = ancient_greek }
+## Caucasian
+link = { eu5 = circassian_culture ck3 = circassian ck3 = adyghes }
+link = { eu5 = abazin_culture ck3 = abaza }
+link = { eu5 = abkhazian_culture ck3 = abkhaz }
+link = { eu5 = lezgin_culture ck3 = dagestani ck3 = udi ck3 = caucasian_albanian }
+link = { eu5 = nakh_culture ck3 = nakh ck3 = durdzuk }
+link = { eu5 = georgian_culture ck3 = georgian1 ck3 = macronian ck3 = colchiscan }
+link = { eu5 = laz_culture ck3 = lazi }
+## Chaldean
+link = { eu5 = syriac_culture ck3 = syriac }
+## Celtic
+link = { eu5 = highland ck3 = manx }
+link = { eu5 = welsh ck3 = wylish ck3 = brythonic ck3 = old_brythonic ck3 = briton ck3 = dumnonian }
+## Finno-Ugric
+link = { eu5 = estonian ck3 = aesti }
+link = { eu5 = liv ck3 = livonian }
+link = { eu5 = moksha_culture ck3 = moksha }
+link = { eu5 = mansi_culture ck3 = mansi }
+## Baltic
+link = { eu5 = latvian ck3 = zemgalian ck3 = selonian }
+link = { eu5 = pruthenian ck3 = galindian ck3 = vistula_veneti ck3 = przeworsk ck3 = vidivarii ck3 = goliad }
+## Tatar
+link = { eu5 = bashkir ck3 = tatar ck3 = tatars }
+link = { eu5 = khanty_culture ck3 = ostyak }
+## Altaic
+link = { eu5 = turkmen_culture ck3 = khanid ck3 = gokturkish }
+link = { eu5 = turkmen_culture ck3 = utigur ck3 = kutrigur ck3 = barsil }
+link = { eu5 = azeri_culture ck3 = azeri }
+link = { eu5 = adhari_culture ck3 = adhari }
+link = { eu5 = turkish_culture ck3 = ottoman_turkish ck3 = anatolian_turkish }
+link = { eu5 = mongolian_culture ck3 = xianbei ck3 = ninrun ck3 = tuoba }
+link = { eu5 = kyrgyz_culture ck3 = chagatai }
+link = { eu5 = uzbek_culture ck3 = basmyl }
+## Arabic
+link = { eu5 = hijazi_culture ck3 = hejazi ck3 = hedjazi }
+link = { eu5 = kabyle ck3 = kabylian }
+link = { eu5 = levantine_culture ck3 = lebanese }
+link = { eu5 = levantine_culture ck3 = palestinian }
+link = { eu5 = soqotri_culture ck3 = soqotri }
+link = { eu5 = kaliji_culture ck3 = khaleeji }
+link = { eu5 = mehri_culture ck3 = mahri }
+link = { eu5 = iraqi_culture ck3 = iraqi ck3 = madan }
+link = { eu5 = omani_culture ck3 = omani }
+link = { eu5 = bedouin_culture ck3 = adnanite ck3 = qahtanite }
+link = { eu5 = zenati ck3 = numidian ck3 = haratin ck3 = romano_african ck3 = berber ck3 = tamazight ck3 = riffian ck3 = shenwa ck3 = garamantian ck3 = western_berber }
+link = { eu5 = masmuda ck3 = tashellhit }
+link = { eu5 = kabyle ck3 = taqbaylit }
+link = { eu5 = chaoui ck3 = tacawit }
+link = { eu5 = eastern_amazigh ck3 = nafusi ck3 = libyan }
+link = { eu5 = mozabite ck3 = mzab_wargla }
+link = { eu5 = levantine_culture ck3 = syrian ck3 = yathribi ck3 = eblaite }
+link = { eu5 = andalusi ck3 = mozarabic ck3 = mozarab ck3 = iqritis }
+link = { eu5 = hadhrami_culture ck3 = hadramaut }
+link = { eu5 = yemeni_culture ck3 = sabaean ck3 = minaean ck3 = himyarite ck3 = khalan }
+link = { eu5 = polatskian_culture ck3 = belarusian ck3 = byelorusian }
+link = { eu5 = ruthenian ck3 = ukrainian ck3 = volyn_ ck3 = chernigovan }
+link = { eu5 = ruthenian ck3 = antae ck3 = sklav }
+link = { eu5 = halychian_culture ck3 = red_ruthenian }
+link = { eu5 = muscovite ck3 = vladimirian }
+## East Slavic
+link = { eu5 = novgorodian ck3 = krivich ck3 = vyatichi ck3 = poloch }
+link = { eu5 = volhynian_culture ck3 = polyan ck3 = dregovich ck3 = drevlian ck3 = drevlyan }
+link = { eu5 = ruthenian ck3 = tiverian }
+## West Slavic
+link = { eu5 = kashubian ck3 = venedian }
+link = { eu5 = silesian ck3 = opolan ck3 = golensizi }
+link = { eu5 = greater_polish ck3 = vistulan ck3 = lendian ck3 = venedi ck3 = lechite ck3 = geruly }
+link = { eu5 = mazovian ck3 = masovian }
+link = { eu5 = sorbian ck3 = dravehnian ck3 = lutician ck3 = obotrite ck3 = ranian ck3 = tyuringii ck3 = nordvind ck3 = wends ck3 = galliya }
+link = { eu5 = slovak ck3 = nitravan }
+## South Slavic
+link = { eu5 = croatian ck3 = slavonian ck3 = neretljanian ck3 = illyrian_slavic ck3 = yugoslavian ck3 = alzzecio }
+link = { eu5 = serbian ck3 = abotrite ck3 = branichian ck3 = doclean ck3 = travunian ck3 = zachlumian }
+link = { eu5 = wallachian ck3 = romano_dacian }
+link = { eu5 = slovene ck3 = blatno_slavic ck3 = pannonian ck3 = blatnohrader ck3 = dudlebian }
+link = { eu5 = muscovite ck3 = urslavic ck3 = old_slavic ck3 = akhemenidov ck3 = ved ck3 = afriki }
+## Magyar
+link = { eu5 = szekely_culture ck3 = szekely }
+## Iranian
+link = { eu5 = mazanderani_culture ck3 = tabari ck3 = mazandarani ck3 = taleshi }
+link = { eu5 = gilak_culture ck3 = gilani }
+link = { eu5 = lur_culture ck3 = luri }
+link = { eu5 = semnani_culture ck3 = semnani }
+link = { eu5 = farsi_culture ck3 = elamite ck3 = elymaean ck3 = khuzi ck3 = old_persian }
+link = { eu5 = kurdish_culture ck3 = gorani }
+link = { eu5 = kurdish_culture ck3 = cyrtian }
+link = { eu5 = afghan_culture ck3 = pamiri ck3 = pashtun }
+## East African
+link = { eu5 = nubian ck3 = old_nubian }
+link = { eu5 = sidama_culture ck3 = sidama ck3 = sidamic }
+link = { eu5 = tigrinya ck3 = tigray }
+link = { eu5 = agaw_culture ck3 = agaw }
+link = { eu5 = amhara ck3 = argobba }
+link = { eu5 = harla_culture ck3 = harla }
+link = { eu5 = somali_culture ck3 = sirikwa }
+link = { eu5 = daju_culture ck3 = tora }
+link = { eu5 = oromo_culture ck3 = oromo ck3 = oropom }
+link = { eu5 = ongamo_culture ck3 = ongamo }
+## West African
+link = { eu5 = mandinka ck3 = mande ck3 = kurumba ck3 = konkomba ck3 = kulango ck3 = kibsi ck3 = lilse }
+link = { eu5 = songhai ck3 = zarma }
+link = { eu5 = yoruba ck3 = akpoto ck3 = nok }
+link = { eu5 = bariba ck3 = baatonu }
+link = { eu5 = mossi ck3 = bura }
+link = { eu5 = wolof ck3 = senegambian }
+## Aryan Indian
+link = { eu5 = kamarupi ck3 = old_kamrupan }
+link = { eu5 = awadhi ck3 = avadhi }
+link = { eu5 = kashmiri_culture ck3 = dardic_indo_aryan }
+link = { eu5 = malvi ck3 = malavas }
+link = { eu5 = marwari ck3 = western_indo_aryan }
+link = { eu5 = marathi_culture ck3 = southern_indo_aryan }
+link = { eu5 = burmese_culture ck3 = pyu }
+link = { eu5 = meitei_culture ck3 = meitei }
+link = { eu5 = rakhine_culture ck3 = rakhine }
+link = { eu5 = magahi ck3 = bihari ck3 = magadhi }
+link = { eu5 = dhundhari ck3 = dhundari }
+link = { eu5 = dehlavi ck3 = hindustani_proper ck3 = central_indo_aryan }
+link = { eu5 = gujarati ck3 = kathiawari ck3 = northwestern_indo_aryan }
+link = { eu5 = maithili_culture ck3 = maithili }
+link = { eu5 = munda_culture ck3 = munda }
+## Tibetan
+link = { eu5 = khas_culture ck3 = northern_indo_aryan }
+## Chinese
+link = { eu5 = vietnamese_culture ck3 = old_viet ck3 = vietnamese }
+link = { eu5 = vietnamese_culture ck3 = kinh }
+## Indochina
+link = { eu5 = thai_culture ck3 = thai }
+link = { eu5 = lao_culture ck3 = lao }
+link = { eu5 = tagalog_culture ck3 = tawo ck3 = sinauna }
+link = { eu5 = tai_long_culture ck3 = shan }
+link = { eu5 = makassarese_culture ck3 = makassar }
+link = { eu5 = tolaki_culture ck3 = tolaki }
+link = { eu5 = batak_culture ck3 = batak }
+link = { eu5 = javanese_culture ck3 = java }
+link = { eu5 = sundanese_culture ck3 = sunda }
+link = { eu5 = acehnese_culture ck3 = seletar ck3 = aceh }
+link = { eu5 = palaung_culture ck3 = palaungic }
+link = { eu5 = khasi_culture ck3 = khasi }
+## Japanese
+link = { eu5 = korean_culture ck3 = korean ck3 = samhan }
+link = { eu5 = saigoku_culture ck3 = yamato }
+## Israelite
+link = { eu5 = gurji ck3 = juhuro ck3 = gruzinim }
+link = { eu5 = beyte_yisrael ck3 = beta_israeli }
+link = { eu5 = ashkenazi ck3 = zarphatic ck3 = shuadit }
+link = { eu5 = qayfengi ck3 = kaifengim }
+## SUPPORTED MODS  Sons of Vinland
+link = { eu5 = inuit_culture ck3 = tuniq }
+link = { eu5 = inuit_culture ck3 = inuit }
+link = { eu5 = innu_culture ck3 = innu }
+link = { eu5 = innu_culture ck3 = atikamekw }
+link = { eu5 = inuit_culture ck3 = beothuk }
+link = { eu5 = mikmaq_culture ck3 = mikmaq }
+link = { eu5 = penobscot_culture ck3 = abenaki }
+link = { eu5 = pequot_culture ck3 = pequot }
+link = { eu5 = powhatan_culture ck3 = powhatan }
+link = { eu5 = mahican_culture ck3 = mahican }
+link = { eu5 = cherokee_culture ck3 = cherokee }
+## Hellenic
+link = { eu5 = greek_culture ck3 = hellenistic ck3 = gelonian ck3 = neo_minoan ck3 = cretan ck3 = syro_hellenic ck3 = hellenic_greek }
+## Asia Minor
+link = { eu5 = greek_culture ck3 = ionic }
+link = { eu5 = cappadocian_greek_culture ck3 = cappadocian }
+## Germanic
+link = { eu5 = gothic_culture ck3 = heruli ck3 = skirian ck3 = gepid ck3 = taifal ck3 = gothi }
+link = { eu5 = gothic_culture ck3 = thracian_gothic ck3 = ostrogothic }
+link = { eu5 = english ck3 = angle ck3 = old_anglian ck3 = gewisse ck3 = hwiccian }
+## Old Mashriqi
+link = { eu5 = syriac_culture ck3 = aramaic ck3 = helleno_aramaean ck3 = romano_aramaean ck3 = aramaean }
+link = { eu5 = mandean_culture ck3 = mandaic }
+link = { eu5 = coptic_culture ck3 = coptic ck3 = old_egyptian ck3 = coptic_egyptian ck3 = ce_copt }
+## Celtiberian
+link = { eu5 = leonese ck3 = astures ck3 = cantabrian }
+link = { eu5 = galician ck3 = east_gallic }
+link = { eu5 = galician ck3 = lusoiberian ck3 = lusitanian }
+## Arvanitic
+link = { eu5 = albanian ck3 = arberian }
+## East Asian
+link = { eu5 = qin_culture ck3 = qin }
+## RICE
+link = { eu5 = evenk_culture ck3 = evenk ck3 = tungusic }
+link = { eu5 = sakha_culture ck3 = yakut }
+link = { eu5 = ket_culture ck3 = yeniseian }
+link = { eu5 = soqotri_culture ck3 = south_arabian }
+link = { eu5 = dahalo_culture ck3 = dahalo }
+link = { eu5 = swahili_culture ck3 = makonde ck3 = mijikenda ck3 = pokomo ck3 = sabaki ck3 = aweer }
+link = { eu5 = seuta_culture ck3 = seuta }
+link = { eu5 = ruvu_culture ck3 = ruvu }
+link = { eu5 = merina_culture ck3 = malagasy }
+link = { eu5 = shona_culture ck3 = shona }
+link = { eu5 = makhuwa_culture ck3 = makua }
+link = { eu5 = tsonga_culture ck3 = tsonga }
+link = { eu5 = nguni_culture ck3 = nguni }
+link = { eu5 = sotho_culture ck3 = sotho_tswana }
+link = { eu5 = qin_culture ck3 = wenmo }
+link = { eu5 = kalimi ck3 = persian_jewish }
+link = { eu5 = inuit_culture ck3 = dorset }
+link = { eu5 = wolastoqiyik_culture ck3 = maliseet }
+link = { eu5 = wolastoqiyik_culture ck3 = passamaquoddy }
+link = { eu5 = penobscot_culture ck3 = penobscot }
+link = { eu5 = innu_culture ck3 = east_cree }
+## WTWSMS
+link = { eu5 = french ck3 = romano_gallic ck3 = gallo_romance }
+## Fallen Eagle
+link = { eu5 = gothic_culture ck3 = herulian ck3 = scirian ck3 = gothonic ck3 = rugian }
+link = { eu5 = swabian ck3 = alamannic }
+link = { eu5 = frisian ck3 = frisa }
+link = { eu5 = dalmatian ck3 = illyro_roman }
+link = { eu5 = syriac_culture ck3 = aramean }
+link = { eu5 = coptic_culture ck3 = kemetic }
+link = { eu5 = zenati ck3 = maurian ck3 = gaetulian ck3 = autoleles ck3 = pharusian }
+link = { eu5 = nubian ck3 = meroitic ck3 = nubian_RICE }
+link = { eu5 = dinka_culture ck3 = dinka }
+link = { eu5 = luo_culture ck3 = luo }
+link = { eu5 = nubian ck3 = ateker ck3 = bari }
+link = { eu5 = maasai_culture ck3 = maasai }
+link = { eu5 = kalenjin_culture ck3 = kalenjin }
+link = { eu5 = toubou_culture ck3 = toubou }
+link = { eu5 = sidama_culture ck3 = aari }
+link = { eu5 = estonian ck3 = aestian ck3 = chudic }
+link = { eu5 = kvens ck3 = sitonian }
+link = { eu5 = ruthenian ck3 = sclavenian ck3 = antean }
+link = { eu5 = nashi_culture ck3 = di }
+link = { eu5 = malayali ck3 = malaiya }
+link = { eu5 = awadhi ck3 = kaushali }
+link = { eu5 = gujarati ck3 = saurashtri }
+link = { eu5 = malvi ck3 = avantika }
+link = { eu5 = bengali ck3 = varendri }
+link = { eu5 = sindhi ck3 = med ck3 = parata }
+link = { eu5 = brahui_culture ck3 = jat ck3 = kaikani ck3 = zutt }
+link = { eu5 = punjabi ck3 = yaudheya }
+link = { eu5 = punjabi ck3 = madraka }
+link = { eu5 = punjabi ck3 = arjunayana }
+link = { eu5 = haryanvi_culture ck3 = bharatiya }
+link = { eu5 = kashmiri_culture ck3 = gandhari }
+link = { eu5 = gujarati ck3 = abhira }
+link = { eu5 = garhwali ck3 = pahari }
+link = { eu5 = khond_culture ck3 = khond }
+link = { eu5 = malto_culture ck3 = maler }
+link = { eu5 = bodo_culture ck3 = kachari }
+link = { eu5 = newar_culture ck3 = newari }
+link = { eu5 = khas_culture ck3 = kashika ck3 = radhi }
+link = { eu5 = zo_culture ck3 = zo }
+link = { eu5 = serbian ck3 = beloserb }
+link = { eu5 = greater_polish ck3 = vistulian }
+link = { eu5 = sorbian ck3 = wendish }
+link = { eu5 = muscovite ck3 = slavic }
+link = { eu5 = pruthenian ck3 = kolochin }
+link = { eu5 = pruthenian ck3 = dnieper }
+link = { eu5 = aukstaitian ck3 = east_galindian }
+link = { eu5 = castilian ck3 = hispano_roman ck3 = balearic ck3 = galecian ck3 = baetican ck3 = iberian }
+link = { eu5 = french ck3 = gallo_roman ck3 = gallian ck3 = aquitan }
+link = { eu5 = welsh ck3 = britano_roman ck3 = britanian }
+link = { eu5 = wallachian ck3 = dacio_roman }
+link = { eu5 = roman_culture ck3 = thracio_roman ck3 = mauro_roman ck3 = rhaetio_roman }
+link = { eu5 = leonese ck3 = asturian }
+link = { eu5 = bolghar_culture ck3 = saragur ck3 = sabir }
+link = { eu5 = turkmen_culture ck3 = tujue }
+link = { eu5 = mingrelian_culture ck3 = mingrelian }
+link = { eu5 = georgian_culture ck3 = colchian ck3 = arran ck3 = kartvelian ck3 = abasgian }
+link = { eu5 = laz_culture ck3 = laz }
+link = { eu5 = svan_culture ck3 = svan ck3 = ce_svan }
+link = { eu5 = abkhazian_culture ck3 = abkhazian }
+link = { eu5 = afghan_culture ck3 = pactyan }
+## More Bookmarks Plus
+link = { eu5 = liv ck3 = livonians }
+link = { eu5 = griko_culture ck3 = griko }
+link = { eu5 = polatskian_culture ck3 = radimichi }
+link = { eu5 = volhynian_culture ck3 = buzans ck3 = bolokhovens }
+link = { eu5 = ruthenian ck3 = ulich }
+link = { eu5 = talysh_culture ck3 = talysh }
+link = { eu5 = achomi_culture ck3 = aschomi }
+link = { eu5 = ruthenian ck3 = sclaveni }
+link = { eu5 = english ck3 = hwiccians ck3 = angles }
+link = { eu5 = greater_polish ck3 = polans }
+link = { eu5 = shu_culture ck3 = sichuan }
+link = { eu5 = minnan_culture ck3 = min }
+link = { eu5 = wu_culture ck3 = wu }
+link = { eu5 = gan_culture ck3 = gan }
+link = { eu5 = yuehai_culture ck3 = yue }
+link = { eu5 = laoxiang_culture ck3 = xiang }
+link = { eu5 = kejia_culture ck3 = hakka }
+link = { eu5 = malayali ck3 = nasrani ck3 = knanaya }
+link = { eu5 = tani_culture ck3 = tani }
+link = { eu5 = tripuri_culture ck3 = tripuri }
+link = { eu5 = khakas_culture ck3 = yenisei_kirghiz }
+link = { eu5 = fur_culture ck3 = fur }
+link = { eu5 = tunjur_culture ck3 = maban }
+link = { eu5 = nubian ck3 = kwama }
+link = { eu5 = berta_culture ck3 = berta }
+link = { eu5 = harla_culture ck3 = harar }
+link = { eu5 = bahrani_culture ck3 = bahraini }
+link = { eu5 = upper_egyptian_culture ck3 = saidi }
+link = { eu5 = hadhrami_culture ck3 = hadhrami }
+link = { eu5 = sanhaja ck3 = tagelmust }
+## Tagelmust are the Sanhajas
+link = { eu5 = avar_culture ck3 = caucasian_avar }
+link = { eu5 = lezgin_culture ck3 = lezgi }
+link = { eu5 = abkhazian_culture ck3 = abkhazians }
+link = { eu5 = jasz_culture ck3 = jasz }
+link = { eu5 = low_franconian ck3 = low_frankish ck3 = brabantian }
+link = { eu5 = ripuarian_franconian ck3 = ripuarian }
+link = { eu5 = western_pomeranian ck3 = german_pommeranian }
+link = { eu5 = prussian ck3 = prussian_g }
+link = { eu5 = saxon ck3 = szasz ck3 = east_elbian }
+link = { eu5 = rhine_alemannic ck3 = alsatian }
+link = { eu5 = coptic_culture ck3 = egyptian_coptic }
+link = { eu5 = muscovite ck3 = great_russian }
+link = { eu5 = burgundian ck3 = burgundian_oil }
+link = { eu5 = lorrain ck3 = lorrainian }
+link = { eu5 = gallo ck3 = gallo_f }
+link = { eu5 = irish ck3 = gall_goidel }
+link = { eu5 = orissan ck3 = sambalpuri }
+link = { eu5 = nagpuri_culture ck3 = nagpuri }
+link = { eu5 = marwari ck3 = ahirwati }
+link = { eu5 = afghan_culture ck3 = hazara }
+link = { eu5 = catalan ck3 = balearian }
+link = { eu5 = icelandic ck3 = greenlandic }
+link = { eu5 = nenets_culture ck3 = nenets }
+link = { eu5 = balti_culture ck3 = balti }
+link = { eu5 = ladakh_culture ck3 = ladakhi }
+link = { eu5 = khampa_culture ck3 = khampa }
+link = { eu5 = amdowa_culture ck3 = amdo }
+link = { eu5 = baima_culture ck3 = baima }
+link = { eu5 = salar_culture ck3 = salar }
+link = { eu5 = turkmen_culture ck3 = khalaj }
+link = { eu5 = turkmen_culture ck3 = turkmeni }
+link = { eu5 = mongolian_culture ck3 = donghu }
+link = { eu5 = english ck3 = anglo_norse }
+link = { eu5 = sorbian ck3 = lutici }
+link = { eu5 = kalimi ck3 = parsim }
+link = { eu5 = romanyoti ck3 = romaniote }
+link = { eu5 = italki ck3 = italkim }
+link = { eu5 = orang_asli_culture ck3 = aslian ck3 = semang ck3 = moklen ck3 = jakun }
+link = { eu5 = zo_culture ck3 = manipur }
+link = { eu5 = naga_culture ck3 = naga }
+link = { eu5 = kayan_culture ck3 = kayan }
+link = { eu5 = punan_culture ck3 = punan }
+link = { eu5 = ngaju_culture ck3 = ot_danum ck3 = ngaju }
+link = { eu5 = murut_culture ck3 = murut }
+link = { eu5 = iban_culture ck3 = iban }
+link = { eu5 = bidayuh_culture ck3 = bidayuh }
+link = { eu5 = dusun_culture ck3 = kadazan }
+link = { eu5 = formosan_culture ck3 = atayal ck3 = bunun ck3 = paiwan ck3 = pepo ck3 = siraya ck3 = kavalan }
+link = { eu5 = hmong_culture ck3 = hmongic }
+link = { eu5 = ryukyu_culture ck3 = ryukyu }
+link = { eu5 = kyushu_culture ck3 = kyushu ck3 = hayato }
+link = { eu5 = touhoku_culture ck3 = oshu }
+link = { eu5 = kuy_culture ck3 = kuy }
+link = { eu5 = degar_culture ck3 = dega }
+link = { eu5 = khmer_culture ck3 = chong }
+link = { eu5 = tamna_culture ck3 = jeju }
+link = { eu5 = kam_culture ck3 = kam }
+link = { eu5 = hani_culture ck3 = hani }
+link = { eu5 = lisu_culture ck3 = lisu }
+link = { eu5 = minangkabau_culture ck3 = minangkabau }
+link = { eu5 = batak_culture ck3 = kerinci ck3 = komering ck3 = basemah }
+link = { eu5 = rejang_culture ck3 = rejang }
+link = { eu5 = nias_culture ck3 = nias }
+link = { eu5 = mentawai_culture ck3 = mentawai }
+link = { eu5 = lampung_culture ck3 = lampung }
+link = { eu5 = banjar_culture ck3 = banjar }
+link = { eu5 = kutai_culture ck3 = kutai }
+link = { eu5 = balinese_culture ck3 = bali }
+link = { eu5 = sumbawa_culture ck3 = samawa }
+link = { eu5 = sama_culture ck3 = sama }
+link = { eu5 = madurese_culture ck3 = madura }
+link = { eu5 = gayo_culture ck3 = gayo }
+link = { eu5 = tomini_culture ck3 = tomini }
+link = { eu5 = ternate_culture ck3 = nunusaku ck3 = halmahera ck3 = buli }
+link = { eu5 = balinese_culture ck3 = timor }
+link = { eu5 = sumba_culture ck3 = sumba }
+link = { eu5 = biak_culture ck3 = biak }
+link = { eu5 = khamag_culture ck3 = khamag }
+link = { eu5 = tumed_culture ck3 = tumed }
+link = { eu5 = mongolian_culture ck3 = tataric }
+link = { eu5 = nivkh_culture ck3 = gilyak }
+link = { eu5 = uzbek_culture ck3 = turgesh ck3 = ograk }
+link = { eu5 = nogai ck3 = yemek }
+link = { eu5 = turkmen_culture ck3 = bayundur }
+link = { eu5 = uyghur_culture ck3 = kashgari }
+link = { eu5 = nashi_culture ck3 = nakhi }
+link = { eu5 = burmese_culture ck3 = achang }
+link = { eu5 = ket_culture ck3 = kott }
+link = { eu5 = selkup_culture ck3 = solqumyt }
+link = { eu5 = tuvan_culture ck3 = dukha ck3 = todzh ck3 = az ck3 = cik }
+link = { eu5 = shor_culture ck3 = shor }
+link = { eu5 = telengit_culture ck3 = telengit }
+link = { eu5 = sakha_culture ck3 = sakha }
+link = { eu5 = thai_culture ck3 = siamese }
+link = { eu5 = khon_muang_culture ck3 = lanna }
+link = { eu5 = palaung_culture ck3 = palaung }
+link = { eu5 = wa_culture ck3 = wa }
+link = { eu5 = zhuang_culture ck3 = nong }
+link = { eu5 = buryat_culture ck3 = barqut ck3 = ekhirit ck3 = tula }
+link = { eu5 = mongolian_culture ck3 = onggirad ck3 = tajiuud ck3 = merkit ck3 = qay }
+link = { eu5 = daur_culture ck3 = qitai ck3 = daur }
+link = { eu5 = sibe_culture ck3 = sibe }
+link = { eu5 = cuman_culture ck3 = qun }
+link = { eu5 = turkmen_culture ck3 = tongra ck3 = bayirku ck3 = siqar ck3 = yagma }
+link = { eu5 = uyghur_culture ck3 = uigur }
+link = { eu5 = udege_culture ck3 = udege }
+link = { eu5 = ulch_culture ck3 = nanai }
+link = { eu5 = muong_culture ck3 = muong }
+## Rajas of Asia
+link = { eu5 = cebuano_culture ck3 = bisaya }
+link = { eu5 = kapampangan_culture ck3 = pampangan }
+link = { eu5 = palawan_culture ck3 = palawan }
+link = { eu5 = tagalog_culture ck3 = ati }
+link = { eu5 = aeta_culture ck3 = aeta }
+link = { eu5 = manobo_culture ck3 = manobo }
+link = { eu5 = subanon_culture ck3 = subanen }
+link = { eu5 = tagalog_culture ck3 = bilic }
+link = { eu5 = tagalog_culture ck3 = idaya ck3 = buranun ck3 = danao }
+link = { eu5 = sambal_culture ck3 = sambal }
+link = { eu5 = ilocano_culture ck3 = ilokano }
+link = { eu5 = ifugao_culture ck3 = ifugao }
+link = { eu5 = ibanag_culture ck3 = ibanag }
+link = { eu5 = kumyk_culture ck3 = kumyk }
+link = { eu5 = dargin_culture ck3 = dargin }
+link = { eu5 = lezgin_culture ck3 = lezgic }
+link = { eu5 = lak_culture ck3 = lak }
+link = { eu5 = braji ck3 = brajji }
+link = { eu5 = belauan_culture ck3 = palauan }
+link = { eu5 = chuukese_culture ck3 = chuuk }
+link = { eu5 = chamoru_culture ck3 = chamorro }
+link = { eu5 = kosrae_culture ck3 = kosrae }
+link = { eu5 = pohnpeian_culture ck3 = pohnpei }
+link = { eu5 = yap_culture ck3 = yap }
+link = { eu5 = vietnamese_culture ck3 = mnong }
+link = { eu5 = bahnar_culture ck3 = bahnar }
+link = { eu5 = alor_culture ck3 = abui }
+link = { eu5 = biak_culture ck3 = mairasi }
+link = { eu5 = biak_culture ck3 = ndani }
+link = { eu5 = biak_culture ck3 = mek }
+link = { eu5 = biak_culture ck3 = ok }
+link = { eu5 = biak_culture ck3 = bauzi }
+link = { eu5 = yapen_culture ck3 = yapen }
+link = { eu5 = biak_culture ck3 = amung }
+link = { eu5 = biak_culture ck3 = pauwasi }
+link = { eu5 = biak_culture ck3 = mantion ck3 = morobe ck3 = madang ck3 = meneao ck3 = chimbu ck3 = enga ck3 = yam ck3 = anim ck3 = oriomo ck3 = kiwaian ck3 = bosavi ck3 = nasioi ck3 = sepik }
+link = { eu5 = binandere_culture ck3 = binandere }
+link = { eu5 = gogodala_culture ck3 = gogodala }
+link = { eu5 = kayagar_culture ck3 = kayagar }
+link = { eu5 = awyu_culture ck3 = awyu }
+link = { eu5 = asmat_culture ck3 = asmat }
+link = { eu5 = baining_culture ck3 = baining }
+link = { eu5 = manus_culture ck3 = motu }
+link = { eu5 = manus_culture ck3 = malaita ck3 = ngero ck3 = uneapa ck3 = manus }
+link = { eu5 = suau_culture ck3 = suau }
+link = { eu5 = saluan_culture ck3 = salua }
+link = { eu5 = kaili_culture ck3 = kaili }
+link = { eu5 = bungku_culture ck3 = bungku }
+link = { eu5 = gorontalo_culture ck3 = gorontalo }
+link = { eu5 = mandarese_culture ck3 = mandar }
+link = { eu5 = muna_culture ck3 = munan }
+link = { eu5 = minahasan_culture ck3 = minahasa }
+link = { eu5 = gelao_culture ck3 = gelao }
+link = { eu5 = zhuang_culture ck3 = be }
+link = { eu5 = punjabi ck3 = multani }
+link = { eu5 = dehlavi ck3 = madhyadeshi }
+link = { eu5 = kurukh_culture ck3 = kurukh }
+link = { eu5 = andamanese_culture ck3 = andaman ck3 = ongan }
+link = { eu5 = palaung_culture ck3 = bugan }
+link = { eu5 = nicobarese_culture ck3 = nicobar }
+link = { eu5 = circassian_culture ck3 = ubykh }
+link = { eu5 = nogai ck3 = tawlu }
+link = { eu5 = bai_culture ck3 = caijia }
+link = { eu5 = khmer_culture ck3 = bnam }
+link = { eu5 = khmer_culture ck3 = bruso ck3 = katang }
+link = { eu5 = khmer_culture ck3 = sambor }
