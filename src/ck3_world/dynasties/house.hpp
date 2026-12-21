@@ -25,6 +25,10 @@ class House: commonItems::parser
    // The coat of arms it bears in the save's coat of arms database, where it has one of its own.
    [[nodiscard]] const auto& GetCoatOfArmsId() const { return coat_of_arms_id_; }
 
+   // Whether this is the house its dynasty started with: CK3 gives such a house no key of its own, and it
+   // didn't branch off another during the campaign.
+   [[nodiscard]] bool IsDynastysOwn() const { return key_.empty() && !has_parent_house_; }
+
    void LinkHouseHead(const std::map<long long, std::shared_ptr<Character>>& characters_map);
    // CK3 1.20 saves its own houses by key alone; their name and prefix are in the game's
    // common/dynasty_houses, and only fill what the save left out.
@@ -42,6 +46,7 @@ class House: commonItems::parser
    std::string prefix_;
    std::optional<IdPointerPair<Character>> house_head_;
    std::optional<long long> coat_of_arms_id_;
+   bool has_parent_house_ = false;
    // houses can have missing heads or dead people...
 };
 }  // namespace ck3

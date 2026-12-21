@@ -24,9 +24,11 @@ const std::regex kDepth(R"(\bdepth\s*=\s*[-0-9.]+)");
 namespace out
 {
 
-CoatsOfArmsFile::CoatsOfArmsFile(const std::string& name, FileWriter& file_writer, const eu5::EU5World& eu5_world):
+CoatsOfArmsFile::CoatsOfArmsFile(const std::string& name,
+    FileWriter& file_writer,
+    const std::map<std::string, ck3::CoatOfArms>& coats_of_arms):
     OutputFile(name, file_writer),
-    eu5_world_(eu5_world)
+    coats_of_arms_(coats_of_arms)
 {
 }
 
@@ -37,12 +39,12 @@ void CoatsOfArmsFile::Create(const std::filesystem::path& folder_path)
    std::ostringstream output;
    output << "# Coats of arms converted from the CK3 save, for the countries whose tag EU5 does not define and the "
              "houses that rule.\n";
-   for (const auto& [tag, coat_of_arms]: eu5_world_.GetFlags())
+   for (const auto& [tag, coat_of_arms]: coats_of_arms_)
    {
       output << "\n" << tag << " = " << std::regex_replace(coat_of_arms.definition, kDepth, "") << "\n";
    }
 
-   Log(LogLevel::Info) << "\t<> Wrote " << eu5_world_.GetFlags().size() << " coats of arms.";
+   Log(LogLevel::Info) << "\t<> Wrote " << coats_of_arms_.size() << " coats of arms.";
    UseFileWriter().CreateEmptyAndWrite(folder_path / GetName(), output.str());
 }
 
@@ -64,6 +66,10 @@ void CoatOfArmsTextures::Create(const std::filesystem::path& folder_path)
 
    std::set<std::string> textures;
    for (const auto& [tag, coat_of_arms]: eu5_world_.GetFlags())
+   {
+      textures.insert(coat_of_arms.textures.begin(), coat_of_arms.textures.end());
+   }
+   for (const auto& [dynasty, coat_of_arms]: eu5_world_.GetPlayersArms())
    {
       textures.insert(coat_of_arms.textures.begin(), coat_of_arms.textures.end());
    }

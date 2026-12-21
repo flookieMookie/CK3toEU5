@@ -251,3 +251,17 @@ TEST(CK3WorldDynastiesTests, HousesSavedByKeyAreNamedFromCK3sDefinitions)  // NO
    EXPECT_EQ("dynn_Saved", dynasties.GetHouses().at(10419)->GetName());
    EXPECT_EQ("dynn_Chalukya", dynasties.GetHouses().at(10420)->GetName());
 }
+
+// The save keeps a dynasty by key; its name is only in CK3's common/dynasties.
+TEST(CK3WorldDynastiesTests, DynastiesAreNamedFromCK3sDefinitions)  // NOLINT : clang-tidy doens't like gtest
+{
+   std::stringstream input;
+   input << "dynasties={ 15={key=7 dynasty_head=2} 16={dynasty_head=3} }\n";
+   ck3::Dynasties dynasties(input);
+
+   std::stringstream definitions;
+   definitions << "7 = { name = \"dynn_Ottoman\" culture = \"turkish\" }\n";
+   EXPECT_EQ(1, dynasties.NameDynastiesFromDefinitions(definitions));
+   EXPECT_EQ("dynn_Ottoman", dynasties.GetDynasties().at(15)->GetDefinedName());
+   EXPECT_TRUE(dynasties.GetDynasties().at(16)->GetDefinedName().empty());
+}

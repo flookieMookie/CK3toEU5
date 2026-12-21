@@ -169,6 +169,8 @@ struct ConvertedDynasty
    std::shared_ptr<ck3::House> house;
    // An EU5 location, required for every dynasty: the capital of the first country it rules.
    std::string home;
+   // One of EU5's own, which already has a name, a home and a coat of arms there.
+   bool is_eu5s = false;
 };
 
 // Turns the independent CK3 realms into EU5 countries: a tag, a capital, and the EU5 locations the
@@ -221,6 +223,8 @@ class EU5World
    [[nodiscard]] const auto& GetWorksOfArt() const { return works_of_art_; }
    // Country tag to the CK3 coat of arms it flies, for the tags the conversion invents.
    [[nodiscard]] const auto& GetFlags() const { return flags_; }
+   // The arms of the player's house where it became a dynasty of EU5's own, whose arms they replace.
+   [[nodiscard]] const auto& GetPlayersArms() const { return players_arms_; }
    // The keys of EU5's texts, which those of the conversion's own have to stay clear of.
    [[nodiscard]] const auto& GetTextKeys() const { return *text_keys_; }
    // The EU5 dynasty a converted character belongs to, or empty.
@@ -265,8 +269,9 @@ class EU5World
        int regnal_number,
        const std::map<long long, std::string>& converted,
        std::set<long long>& written_dead);
+   struct Context;
    // The houses of everyone converted, as EU5 dynasties.
-   void AssignDynasties();
+   void AssignDynasties(const Context& context);
    // The artifacts of converted rulers and their families, as works of art in their capitals.
    void AssignWorksOfArt(const ck3::Artifacts& artifacts);
    // Arms from CK3 for the countries EU5 has no flag for.
@@ -280,7 +285,6 @@ class EU5World
 
    // The steps each CK3 ruler goes through on its way to becoming a country, in the order the
    // constructor runs them.
-   struct Context;
    // Every EU5 location under a CK3 title.
    [[nodiscard]] static std::vector<std::string> LocationsUnder(const std::string& title_key, const Context& context);
    // Cores on the land of a country's de jure titles that another realm holds.
@@ -387,6 +391,7 @@ class EU5World
    int inherited_locations_ = 0;
    std::map<long long, ConvertedDynasty> dynasties_;
    std::map<std::string, ck3::CoatOfArms> flags_;
+   std::map<std::string, ck3::CoatOfArms> players_arms_;
    // EU5 location to the CK3 development of the county it came from, and the bonus that becomes.
    std::map<std::string, int> location_development_;
    std::map<std::string, int> development_bonuses_;

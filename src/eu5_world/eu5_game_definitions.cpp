@@ -8,6 +8,7 @@
 #include "Log.h"
 #include "Parser.h"
 #include "ParserHelpers.h"
+#include "src/eu5_world/eu5_setup_folder.hpp"
 
 namespace
 {
@@ -27,6 +28,7 @@ eu5::GameDefinitions::GameDefinitions(const std::filesystem::path& eu5_directory
    LoadDialects(eu5_directory / kLanguagesFolder);
    LoadKeys(eu5_directory / kReligionsFolder, religions_, kKeyPattern);
    LoadReligionBlocks(eu5_directory / kReligionsFolder);
+   LoadDynasties(StartSetupFolder(eu5_directory) / "04_dynasties.txt");
 
    if (!IsLoaded())
    {
@@ -129,6 +131,26 @@ void eu5::GameDefinitions::LoadReligionBlocks(const std::filesystem::path& folde
          position = end + 1;
       }
    }
+}
+
+void eu5::GameDefinitions::LoadDynasties(const std::filesystem::path& file_path)
+{
+   std::error_code error;
+   if (!std::filesystem::is_regular_file(file_path, error))
+   {
+      return;
+   }
+   commonItems::parser manager_parser;
+   manager_parser.registerRegex(commonItems::catchallRegex, [this](const std::string& key, std::istream& input_stream) {
+      dynasties_.insert(key);
+      commonItems::ignoreItem(key, input_stream);
+   });
+   commonItems::parser parser;
+   parser.registerKeyword("dynasty_manager", [&manager_parser](std::istream& input_stream) {
+      manager_parser.parseStream(input_stream);
+   });
+   parser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+   parser.parseFile(file_path);
 }
 
 const eu5::CultureDefinition* eu5::GameDefinitions::GetCultureDefinition(const std::string& culture) const

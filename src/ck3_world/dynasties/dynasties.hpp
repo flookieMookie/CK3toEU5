@@ -22,6 +22,8 @@ class Dynasties: commonItems::parser
    // Names the houses the save gives only a key, from CK3's own house definitions: key = { name = ... }.
    // Returns how many it named.
    int NameHousesFromDefinitions(std::istream& definitions);
+   // The same for dynasties, from CK3's common/dynasties: 7 = { name = "dynn_Ottoman" }.
+   int NameDynastiesFromDefinitions(std::istream& definitions);
 
   private:
    void ParseDynasties(std::istream& input_stream);

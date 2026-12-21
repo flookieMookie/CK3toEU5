@@ -5,6 +5,7 @@
 
 #include "culture_group_mapper/culture_group_mapper.hpp"
 #include "culture_mapper/culture_mapper.hpp"
+#include "dynasty_mapper/dynasty_mapper.hpp"
 #include "language_mapper/language_mapper.hpp"
 #include "province_mapper/land_changes.hpp"
 #include "province_mapper/province_mapper.hpp"
@@ -36,6 +37,7 @@ class Mappers
    [[nodiscard]] const auto& GetReligionMapper() const { return religion_mapper_; }
    [[nodiscard]] const auto& GetCultureGroupMapper() const { return culture_group_mapper_; }
    [[nodiscard]] const auto& GetCultureMapper() const { return culture_mapper_; }
+   [[nodiscard]] const auto& GetDynastyMapper() const { return dynasty_mapper_; }
    [[nodiscard]] const auto& GetLanguageMapper() const { return language_mapper_; }
    [[nodiscard]] const auto& GetProvinceMapper() const { return province_mapper_; }
 
@@ -49,6 +51,7 @@ class Mappers
    ReligionMapper religion_mapper_;
    CultureGroupMapper culture_group_mapper_;
    CultureMapper culture_mapper_;
+   DynastyMapper dynasty_mapper_;
    LanguageMapper language_mapper_;
    ProvinceMapper province_mapper_;
    LandChanges land_changes_;

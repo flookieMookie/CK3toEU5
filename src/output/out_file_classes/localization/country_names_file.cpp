@@ -209,6 +209,10 @@ void CountryNamesFile::Create(const std::filesystem::path& folder_path)
 
    for (const auto& [house_id, dynasty]: eu5_world_.GetDynasties())
    {
+      if (dynasty.is_eu5s)
+      {
+         continue;
+      }
       WriteEntry(output, dynasty.id, DynastyName(*dynasty.house, ck3_dynasty_names_, language_));
    }
 

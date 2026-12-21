@@ -1,0 +1,398 @@
+# CK3 house -> EU5 dynasty, for houses EU5 has as one of its own dynasties.
+# From the ParadoxGameConverters CK3toEU5 project, under the MIT license.
+#
+# Format:   link = { eu5 = <EU5 dynasty> ck3 = <CK3 house key or dynasty name> [ck3 = <more>] }
+# Example:  link = { eu5 = habsburg_dynasty ck3 = house_habsburg }
+#           link = { eu5 = piast_dynasty ck3 = dynn_Piast }
+#
+# - One eu5 per link, any number of ck3. First match wins.
+# - A CK3 house is looked up by its key from common/dynasty_houses (house_habsburg). The house a dynasty started with has no such
+#   key and is looked up by its dynasty's name key from common/dynasties (dynn_Piast). Every dynasty of that name matches. Houses
+#   founded in play match nothing and come along as dynasties of their own, with the coat of arms the save has for them.
+# - A linked house becomes EU5's dynasty, with EU5's name and coat of arms. The player's house keeps the coat the save has for it.
+# - Links to dynasties EU5 doesn't have are ignored.
+# - Links were made by matching the english names of both games' dynasties where the CK3 culture and the EU5 dynasty's home lie in
+#   the same EU5 culture region, then checked by hand where they didn't. Nasrid and Varman are left out: CK3 has dynasties of those
+#   names in several places, and only one of them is EU5's.
+
+link = { eu5 = aberffraw_dynasty ck3 = house_british_isles_aberffraw ck3 = dynn_Aberffraw } # Aberfrau
+link = { eu5 = adorno_dynasty ck3 = house_adorno } # adorno_dynasty
+link = { eu5 = ahom_dynasty ck3 = dynn_Ahom } # Ahom
+link = { eu5 = alagon_dynasty ck3 = dynn_AlagO_n } # Alagón
+link = { eu5 = albizzi_dynasty ck3 = dynn_Albizzi } # degli Albizzi
+link = { eu5 = albon_dynasty ck3 = dynn_Albon } # Albon
+link = { eu5 = albret_dynasty ck3 = dynn_Albret } # d'Albret
+link = { eu5 = albuquerque_dynasty ck3 = dynn_Albuquerque } # Albuquerque
+link = { eu5 = alsace_dynasty ck3 = dynn_Alsace } # Alsace
+link = { eu5 = altenburg_dynasty ck3 = dynn_Altenburg } # Altenburg
+link = { eu5 = alupa_dynasty ck3 = dynn_Alupa } # Alupa
+link = { eu5 = andechs_dynasty ck3 = house_andechs } # Andechs
+link = { eu5 = angelos_dynasty ck3 = dynn_Angelos } # Angelos
+link = { eu5 = anglesola_dynasty ck3 = dynn_Anglesola } # Anglesola
+link = { eu5 = antelminelli_dynasty ck3 = dynn_Antelminelli } # degli Antelminelli
+link = { eu5 = argyropoulos_dynasty ck3 = dynn_Argyropoulos } # Argyropoulos
+link = { eu5 = armagnac_dynasty ck3 = house_armagnac } # Armagnac
+link = { eu5 = arnsberg_dynasty ck3 = dynn_Arnsberg } # Arnsberg
+link = { eu5 = artois_dynasty ck3 = dynn_Artois } # Artois
+link = { eu5 = aryacakravarti_dynasty ck3 = dynn_Aryacakravarti } # Aryacakravarti
+link = { eu5 = asen_dynasty ck3 = dynn_Asen } # Asen
+link = { eu5 = aspenas_atten_dynasty ck3 = dynn_AspenA_s } # Aspenäs
+link = { eu5 = astarac_dynasty ck3 = house_astarac } # Astarac
+link = { eu5 = audley_dynasty ck3 = dynn_Audley } # Audley
+link = { eu5 = auvergne_dynasty ck3 = dynn_Auvergne } # d'Auvergne
+link = { eu5 = avesnes_dynasty ck3 = dynn_Avesnes } # Avesnes
+link = { eu5 = babonic_dynasty ck3 = dynn_BaboniC_ } # Babonić
+link = { eu5 = badoer_dynasty ck3 = dynn_Badoer } # Badoer
+link = { eu5 = baduspanid_dynasty ck3 = house_baduspanid } # Baduspanid
+link = { eu5 = baghela_dynasty ck3 = dynn_Baghela } # Baghela
+link = { eu5 = bagrationi_dynasty ck3 = house_bagrationi } # Bagrationi
+link = { eu5 = bahri_dynasty ck3 = dynn_Bahri } # Bahriyya
+link = { eu5 = balliol_dynasty ck3 = dynn_Balliol } # Balliol
+link = { eu5 = balsic_dynasty ck3 = dynn_Balsic } # Balšić
+link = { eu5 = barcelona_dynasty ck3 = dynn_Barcelona } # Aragon
+link = { eu5 = bardi_dynasty ck3 = dynn_Bardi } # Bardi
+link = { eu5 = basarab_dynasty ck3 = dynn_Basarab } # Basarab
+link = { eu5 = baux_dynasty ck3 = dynn_Baux } # des Baux
+link = { eu5 = beauchamp_dynasty ck3 = dynn_Beauchamp } # Beauchamp
+link = { eu5 = beaujeu_dynasty ck3 = dynn_Beaujeu } # Beaujeu
+link = { eu5 = beccaria_dynasty ck3 = dynn_Beccaria } # Beccaria
+link = { eu5 = belforti_dynasty ck3 = dynn_Belforti } # Belforti
+link = { eu5 = benveniste_dynasty ck3 = dynn_Benveniste } # Benveniste
+link = { eu5 = berthout_dynasty ck3 = dynn_Berthout } # Berthout
+link = { eu5 = bhatti_dynasty ck3 = dynn_Bhatti } # Bhatti
+link = { eu5 = blois_dynasty ck3 = dynn_Blois } # Blois
+link = { eu5 = boccanegra_dynasty ck3 = dynn_Boccanegra } # Boccanegra
+link = { eu5 = bohun_dynasty ck3 = dynn_Bohun } # Bohun
+link = { eu5 = borjigin_dynasty ck3 = house_borjigin ck3 = dynn_Borjigin } # Borjigin
+link = { eu5 = bosonid_dynasty ck3 = dynn_Bosonid } # Bosonid
+link = { eu5 = bourbon_dynasty ck3 = dynn_Bourbon } # Bourbon
+link = { eu5 = bowontehu_dynasty ck3 = dynn_Bowontehu } # Bowontehu
+link = { eu5 = bundela_dynasty ck3 = dynn_Bundela } # Bundela
+link = { eu5 = burgundy_dynasty ck3 = dynn_Burgundy } # Burgundy
+link = { eu5 = butler_dynasty ck3 = dynn_Butler } # Butler
+link = { eu5 = cabrera_dynasty ck3 = dynn_Cabrera } # Cabrera
+link = { eu5 = camposampiero_dynasty ck3 = dynn_Camposampiero } # Camposampiero
+link = { eu5 = capet_dynasty ck3 = house_capet } # Capet
+link = { eu5 = carceri_dynasty ck3 = dynn_Carceri } # dalle Carceri
+link = { eu5 = cardenas_dynasty ck3 = dynn_CA_rdenas } # Cardenas
+link = { eu5 = cardona_dynasty ck3 = house_cardona ck3 = dynn_Cardona } # Cardona
+link = { eu5 = carrara_dynasty ck3 = dynn_Carrara } # Carrara
+link = { eu5 = carretto_dynasty ck3 = house_carretto } # del Carretto
+link = { eu5 = castre_dynasty ck3 = dynn_Castre } # castre_dynasty
+link = { eu5 = castro_dynasty ck3 = dynn_Castro } # Castro
+link = { eu5 = cervello_dynasty ck3 = dynn_CervellO_ } # Cervello
+link = { eu5 = ceva_dynasty ck3 = house_ceva } # $Ceva$
+link = { eu5 = chalon_dynasty ck3 = house_chalon } # Chalon
+link = { eu5 = champlitte_dynasty ck3 = dynn_Champlitte } # Champlitte
+link = { eu5 = chand_dynasty ck3 = dynn_Chand } # Chand
+link = { eu5 = chandela_dynasty ck3 = dynn_Chandela } # Chandela
+link = { eu5 = chatillon_dynasty ck3 = dynn_ChA_tillon } # Châtillon
+link = { eu5 = chauhan_dynasty ck3 = dynn_Chauhan } # Chauhan
+link = { eu5 = chousokabe_dynasty ck3 = dynn_ChO_sokabe } # Chōsokabe
+link = { eu5 = chudasama_dynasty ck3 = dynn_Chudasama } # Chudasama
+link = { eu5 = clermont_dynasty ck3 = dynn_Clermont } # Clermont
+link = { eu5 = comborn_dynasty ck3 = house_comborn } # Comborn
+link = { eu5 = comminges_dynasty ck3 = house_comminges } # Comminges
+link = { eu5 = comyn_dynasty ck3 = dynn_Comyn } # Comyn
+link = { eu5 = contarini_dynasty ck3 = dynn_Contarini } # Contarini
+link = { eu5 = correggio_dynasty ck3 = dynn_Correggio } # da Correggio
+link = { eu5 = correr_dynasty ck3 = dynn_Correr } # Correr
+link = { eu5 = coucy_dynasty ck3 = dynn_Coucy } # Coucy
+link = { eu5 = courtenay_dynasty ck3 = dynn_Courtenay } # Courtenay
+link = { eu5 = cruilles_dynasty ck3 = dynn_CruI_lles } # Cruïlles
+link = { eu5 = da_camino_dynasty ck3 = dynn_Camino } # da Camino
+link = { eu5 = da_montefeltro_dynasty ck3 = dynn_Montefeltro } # Montefeltro
+link = { eu5 = da_verona_dynasty ck3 = dynn_Verona } # da Verona
+link = { eu5 = daijou_dynasty ck3 = house_taira_hitachi } # Daijō
+link = { eu5 = dampierre_dynasty ck3 = dynn_Dampierre } # Dampierre
+link = { eu5 = dandolo_dynasty ck3 = dynn_Dandolo } # Dandolo
+link = { eu5 = darcy_dynasty ck3 = dynn_Darcy } # Arcy
+link = { eu5 = de_brienne_dynasty ck3 = dynn_Brienne } # Brienne
+link = { eu5 = de_burgh_dynasty ck3 = dynn_Burgh } # Burgh
+link = { eu5 = de_evreux_dynasty ck3 = house_evreux } # Évreux
+link = { eu5 = de_melo_dynasty ck3 = dynn_Melo } # Melo
+link = { eu5 = de_rochechouart_dynasty ck3 = house_rochechouart } # Rochechouart
+link = { eu5 = de_ventadour_dynasty ck3 = dynn_Ventadour } # Ventadour
+link = { eu5 = del_vasto_dynasty ck3 = house_vasto ck3 = dynn_Vasto } # del Vasto
+link = { eu5 = della_faggiola_dynasty ck3 = dynn_Faggiola } # della Faggiola
+link = { eu5 = della_rocca_dynasty ck3 = house_della_rocca } # della Rocca
+link = { eu5 = della_torre_dynasty ck3 = dynn_Torre } # della Torre
+link = { eu5 = deste_dynasty ck3 = house_este } # Este
+link = { eu5 = di_porcia_dynasty ck3 = dynn_Porcia } # di_porcia_dynasty
+link = { eu5 = diepholz_dynasty ck3 = dynn_Diepholz } # Diepholz
+link = { eu5 = dogra_dynasty ck3 = dynn_Dogra } # Dogra
+link = { eu5 = dolfin_dynasty ck3 = dynn_Dolfin } # Dolfin
+link = { eu5 = donzy_dynasty ck3 = dynn_Donzy } # Donzy
+link = { eu5 = doria_dynasty ck3 = house_doria ck3 = dynn_Doria } # Doria
+link = { eu5 = douglas_dynasty ck3 = dynn_Douglas } # Douglas
+link = { eu5 = doukas_dynasty ck3 = dynn_Doukas } # Doukas
+link = { eu5 = dovara_dynasty ck3 = dynn_Dovara } # Dovara
+link = { eu5 = dreux_dynasty ck3 = house_dreux ck3 = dynn_Dreux } # Dreux
+link = { eu5 = dunbar_dynasty ck3 = house_british_isles_dunbar ck3 = dynn_Dunbar } # Dunbar
+link = { eu5 = dunkeld_dynasty ck3 = dynn_Dunkeld } # Dunkeld
+link = { eu5 = enghien_dynasty ck3 = dynn_Enghien } # Enghien
+link = { eu5 = entenza_dynasty ck3 = dynn_EntenC_a } # Entença
+link = { eu5 = eppstein_dynasty ck3 = dynn_Eppstein } # Eppstein
+link = { eu5 = erik_dynasty ck3 = dynn_Erik } # Erik
+link = { eu5 = estrid_dynasty ck3 = house_estrid ck3 = dynn_Estrid } # Estrid
+link = { eu5 = everstein_dynasty ck3 = dynn_Everstein } # Everstein
+link = { eu5 = falkenstein_dynasty ck3 = dynn_Falkenstein } # Falkenstein
+link = { eu5 = faucogney_dynasty ck3 = dynn_Faucogney } # Faucogney
+link = { eu5 = fiennes_dynasty ck3 = dynn_Fiennes } # Fiennes
+link = { eu5 = fieschi_dynasty ck3 = house_fieschi } # Fieschi
+link = { eu5 = fitzalan_dynasty ck3 = dynn_FitzAlan } # FitzAlan
+link = { eu5 = fitzgerald_dynasty ck3 = dynn_FitzGerald } # Fitzgerald
+link = { eu5 = foix_dynasty ck3 = house_foix } # Foix
+link = { eu5 = frangipani_dynasty ck3 = house_frangipani } # Frangipan
+link = { eu5 = fujiwara_dynasty ck3 = dynn_Fujiwara } # Fujiwara
+link = { eu5 = gabras_dynasty ck3 = dynn_Gabras } # Gabras
+link = { eu5 = galloway_dynasty ck3 = dynn_Galloway } # Galloway
+link = { eu5 = garen_dynasty ck3 = dynn_Garen } # Garen
+link = { eu5 = geneve_dynasty ck3 = dynn_GenE_ve } # Genève
+link = { eu5 = gerulfing_dynasty ck3 = house_gerulfing } # Gerulfing
+link = { eu5 = gherardesca_dynasty ck3 = dynn_Gherardesca } # della Gherardesca
+link = { eu5 = ghisi_dynasty ck3 = dynn_Ghisi } # Ghisi
+link = { eu5 = godwin_dynasty ck3 = dynn_Godwin } # godwin_dynasty
+link = { eu5 = gonzaga_dynasty ck3 = dynn_Gonzaga } # Gonzaga
+link = { eu5 = gradenigo_dynasty ck3 = dynn_Gradenigo } # Gradenigo
+link = { eu5 = grandson_dynasty ck3 = dynn_Grandson } # Grandson
+link = { eu5 = grimaldi_dynasty ck3 = dynn_Grimaldi } # Grimaldi
+link = { eu5 = gryf_dynasty ck3 = dynn_Gryf } # Gryf
+link = { eu5 = gundulic_dynasty ck3 = dynn_Gundulic } # Gundulić
+link = { eu5 = guzman_dynasty ck3 = dynn_GuzmA_n } # Guzmán
+link = { eu5 = habsburg_dynasty ck3 = house_habsburg } # Habsburg
+link = { eu5 = hafsid_dynasty ck3 = dynn_Hafsid } # Hafsid
+link = { eu5 = haihaya_dynasty ck3 = dynn_Haihaya } # Haihaya
+link = { eu5 = hanover_dynasty ck3 = dynn_Hanover } # $Hanover$
+link = { eu5 = harcourt_dynasty ck3 = dynn_Harcourt } # Harcourt
+link = { eu5 = haro_dynasty ck3 = dynn_Haro } # Haro
+link = { eu5 = hastings_dynasty ck3 = dynn_Hastings } # hastings_dynasty
+link = { eu5 = hata_dynasty ck3 = dynn_Hata } # Hata
+link = { eu5 = hatakeyama_dynasty ck3 = house_taira_hatakeyama } # Hatakeyama
+link = { eu5 = hatano_dynasty ck3 = dynn_Hatano } # Hatano
+link = { eu5 = hazaraspid_dynasty ck3 = dynn_Hazaraspid } # Hazaraspid
+link = { eu5 = henneberg_dynasty ck3 = dynn_Henneberg } # Henneberg
+link = { eu5 = hohenlohe_dynasty ck3 = dynn_Hohenlohe } # Hohenlohe
+link = { eu5 = hohenstaufen_dynasty ck3 = dynn_Hohenstaufen } # Hohenstaufen
+link = { eu5 = hohenzollern_dynasty ck3 = dynn_Hohenzollern } # Hohenzollern
+link = { eu5 = holland_dynasty ck3 = dynn_Holland } # Holland
+link = { eu5 = horne_dynasty ck3 = dynn_Horne } # Horne
+link = { eu5 = hoya_dynasty ck3 = dynn_Hoya } # Hoya
+link = { eu5 = hoysala_dynasty ck3 = dynn_Hoysala } # Hoysala
+link = { eu5 = ibelin_dynasty ck3 = dynn_Ibelin } # d'Ibelin
+link = { eu5 = ikeda_dynasty ck3 = dynn_Ikeda } # Ikeda
+link = { eu5 = injuid_dynasty ck3 = dynn_Injuid } # Injuid
+link = { eu5 = irie_dynasty ck3 = house_kudo_irie } # Irie
+link = { eu5 = jadeja_dynasty ck3 = dynn_Jadeja } # Jadeja
+link = { eu5 = jadon_dynasty ck3 = dynn_Jadon } # Jadon
+link = { eu5 = jaqeli_dynasty ck3 = dynn_Jaqeli } # Jaqeli
+link = { eu5 = jarwanid_dynasty ck3 = dynn_Jarwanid } # Jarwanid
+link = { eu5 = jimena_dynasty ck3 = dynn_Jimena } # jimena_dynasty
+link = { eu5 = joinville_dynasty ck3 = dynn_Joinville } # Joinville
+link = { eu5 = julich_dynasty ck3 = dynn_JU_lich } # Jülich
+link = { eu5 = kadamba_dynasty ck3 = dynn_Goa_Kadamba } # Kadamba
+link = { eu5 = kakatiya_dynasty ck3 = dynn_Kakatiya } # Kakatiya
+link = { eu5 = kantakouzenos_dynasty ck3 = dynn_Kantakouzenos } # Kantakouzenos
+link = { eu5 = katoch_dynasty ck3 = dynn_Katoch } # Katoch
+link = { eu5 = keita_dynasty ck3 = dynn_Keita } # Keita
+link = { eu5 = kikkawa_dynasty ck3 = house_kudo_kikkawa } # Kikkawa
+link = { eu5 = kikuchi_dynasty ck3 = dynn_Kikuchi } # Kikuchi
+link = { eu5 = kimotsuki_dynasty ck3 = dynn_Kimotsuki } # Kimotsuki
+link = { eu5 = kleve_dynasty ck3 = dynn_Kleve } # Kleve
+link = { eu5 = komnenos_doukas_dynasty ck3 = house_komnenos_doukas } # Komnenos Doukas
+link = { eu5 = kondou_dynasty ck3 = dynn_KondO_ } # Kondō
+link = { eu5 = kontostephanos_dynasty ck3 = dynn_Kontostephanos } # Konstontéfanos
+link = { eu5 = kotromanic_dynasty ck3 = dynn_KotromaniC_ } # Kotromanić
+link = { eu5 = lackfi_dynasty ck3 = dynn_Lackfi } # Lackfi
+link = { eu5 = lancaster_dynasty ck3 = dynn_Lancaster } # lancaster_dynasty
+link = { eu5 = lancia_dynasty ck3 = house_lancia } # Lancia
+link = { eu5 = lara_dynasty ck3 = house_lara } # Lara
+link = { eu5 = laskaris_dynasty ck3 = dynn_Laskaris } # Laskaris
+link = { eu5 = lauria_dynasty ck3 = dynn_Lauria } # Lauria
+link = { eu5 = laval_dynasty ck3 = dynn_Laval } # $Laval$
+link = { eu5 = lazarevic_dynasty ck3 = dynn_Lazarevic } # Lazarević
+link = { eu5 = leiningen_dynasty ck3 = dynn_Leiningen } # Leiningen
+link = { eu5 = lichtenberg_dynasty ck3 = dynn_Lichtenberg } # Lichtenberg
+link = { eu5 = limoges_dynasty ck3 = house_limoges } # Limoges
+link = { eu5 = lisle_jourdain_dynasty ck3 = dynn_L_isle_Jourdain } # l'Isle-Jourdain
+link = { eu5 = loairn_dynasty ck3 = house_british_isles_loairn ck3 = dynn_Loairn } # Loairn
+link = { eu5 = lobdeburg_dynasty ck3 = dynn_Lobdeburg } # Lobdeburg
+link = { eu5 = lochlainn_dynasty ck3 = house_british_isles_lochlainn } # Loughlin
+link = { eu5 = lohara_dynasty ck3 = dynn_Lohara } # Lohara
+link = { eu5 = lomagne_dynasty ck3 = house_lomagne ck3 = dynn_Lomagne } # Lomagne
+link = { eu5 = loon_dynasty ck3 = house_loon } # Loon
+link = { eu5 = lorraine_dynasty ck3 = dynn_Lorraine } # Lorraine
+link = { eu5 = luna_dynasty ck3 = dynn_Luna } # Luna
+link = { eu5 = lusignan_dynasty ck3 = dynn_Lusignan } # Lusignan
+link = { eu5 = lvov_dynasty ck3 = dynn_Lvov } # Lvov
+link = { eu5 = malaspina_dynasty ck3 = house_malaspina ck3 = house_spino_fiorito ck3 = house_spino_secco } # Malaspina
+link = { eu5 = malatesta_dynasty ck3 = dynn_Malatesta } # Malatesta
+link = { eu5 = mallabhum_dynasty ck3 = dynn_Mallabhum } # Mallabhum
+link = { eu5 = mansfeld_dynasty ck3 = dynn_Mansfeld } # Mansfeld
+link = { eu5 = marinid_dynasty ck3 = dynn_Marinid } # Marinid
+link = { eu5 = mark_dynasty ck3 = dynn_der_Mark } # der Mark
+link = { eu5 = matha_dynasty ck3 = dynn_Matha } # Matha
+link = { eu5 = mathrafal_dynasty ck3 = house_british_isles_mathrafal ck3 = dynn_Mathrafal } # Mathrafal
+link = { eu5 = matsura_dynasty ck3 = dynn_Matsura } # Matsura
+link = { eu5 = mauli_dynasty ck3 = dynn_Mauli } # Mauli
+link = { eu5 = medici_dynasty ck3 = house_medici ck3 = dynn_Medici } # di Medici
+link = { eu5 = mello_dynasty ck3 = dynn_Mello } # Mello
+link = { eu5 = mendoza_dynasty ck3 = dynn_Mendoza } # Mendoza
+link = { eu5 = mentese_dynasty ck3 = dynn_Mentese } # Menteşe
+link = { eu5 = metochites_dynasty ck3 = house_metochites ck3 = dynn_Metochites } # Metochites
+link = { eu5 = mihrabanid_dynasty ck3 = dynn_Mihrabanid } # Mihrabanid
+link = { eu5 = miyoshi_dynasty ck3 = dynn_Miyoshi } # Miyoshi
+link = { eu5 = molina_dynasty ck3 = dynn_Molina } # de Molina
+link = { eu5 = monomachos_dynasty ck3 = dynn_Monomachos } # Monomachos
+link = { eu5 = montagu_dynasty ck3 = dynn_Montagu } # Montagu
+link = { eu5 = montcada_dynasty ck3 = dynn_Montcada } # Montcada
+link = { eu5 = montfaucon_dynasty ck3 = dynn_Montfaucon } # Montfaucon
+link = { eu5 = montfort_dynasty ck3 = dynn_Montfort } # Montfort
+link = { eu5 = montmorency_dynasty ck3 = dynn_Montmorency } # Montmorency
+link = { eu5 = montoire_dynasty ck3 = dynn_Montoire } # Montoire
+link = { eu5 = montsoriu_dynasty ck3 = house_montsoriu } # Montsoriu
+link = { eu5 = morosini_dynasty ck3 = dynn_Morosini } # Morosini
+link = { eu5 = morozov_dynasty ck3 = dynn_Morozov } # Morozov
+link = { eu5 = mortimer_dynasty ck3 = dynn_Mortimer } # Mortimer
+link = { eu5 = mowbray_dynasty ck3 = dynn_Mowbray } # Mowbray
+link = { eu5 = munso_dynasty ck3 = house_munso ck3 = dynn_MunsO_ } # Munsö
+link = { eu5 = murray_dynasty ck3 = dynn_Murray } # Murray
+link = { eu5 = nassau_dynasty ck3 = dynn_Nassau } # Nassau
+link = { eu5 = nasu_dynasty ck3 = dynn_Nasu } # Nasu
+link = { eu5 = navarra_dynasty ck3 = house_jimena_navarra } # Nafarroa
+link = { eu5 = nemanjic_dynasty ck3 = dynn_NemanjiC_ } # Nemanjić
+link = { eu5 = neuchatel_dynasty ck3 = dynn_Neuchatel } # Neuchatel
+link = { eu5 = nikaidou_dynasty ck3 = house_kudo_nikaido } # Nikaidō
+link = { eu5 = o_neill_dynasty ck3 = house_british_isles_neill ck3 = dynn_NE_ill } # Neill
+link = { eu5 = oldenburg_dynasty ck3 = dynn_Oldenburg } # Oldenburg
+link = { eu5 = ookura_dynasty ck3 = dynn_O_kura } # Ōkura
+link = { eu5 = oouchi_dynasty ck3 = dynn_O_uchi } # Ōuchi
+link = { eu5 = orange_dynasty ck3 = dynn_Orange } # Orange
+link = { eu5 = ordelaffi_dynasty ck3 = dynn_Ordelaffi } # Ordelaffi
+link = { eu5 = orsini_dynasty ck3 = dynn_Orsini } # Orsini
+link = { eu5 = osorio_dynasty ck3 = house_osorio_gutierrez ck3 = dynn_Osorio } # Osorio
+link = { eu5 = oviedo_dynasty ck3 = house_oviedo ck3 = dynn_Oviedo } # Oviedo
+link = { eu5 = oyama_dynasty ck3 = dynn_Oyama } # Oyama
+link = { eu5 = pacheco_dynasty ck3 = dynn_Pacheco } # Pacheco
+link = { eu5 = pagan_dynasty ck3 = dynn_Pagan } # Pagan
+link = { eu5 = palaiologos_dynasty ck3 = dynn_Palaiologos } # Palaiologos
+link = { eu5 = pallavicini_dynasty ck3 = house_pallavicino ck3 = house_pallavicino_genoa } # Pallavicini
+link = { eu5 = pandya_dynasty ck3 = dynn_Pandya ck3 = dynn_Ucchangi_Pandya } # Pandya
+link = { eu5 = panwar_dynasty ck3 = dynn_Panwar } # Panwar
+link = { eu5 = paramara_dynasty ck3 = dynn_Paramara } # Paramara
+link = { eu5 = pepoli_dynasty ck3 = dynn_Pepoli } # Pepoli
+link = { eu5 = perigord_dynasty ck3 = house_perigord ck3 = dynn_Perigord ck3 = dynn_PE_rigord } # Périgord
+link = { eu5 = piast_dynasty ck3 = dynn_Piast } # Piast
+link = { eu5 = pinos_dynasty ck3 = house_pinos ck3 = dynn_PinO_s } # Pinòs
+link = { eu5 = plantagenet_dynasty ck3 = house_plantagenet } # Plantagenet
+link = { eu5 = poitiers_dynasty ck3 = dynn_Poitiers } # Poitiers
+link = { eu5 = polani_dynasty ck3 = dynn_Polani } # Polani
+link = { eu5 = polenta_dynasty ck3 = house_polenta } # da Polenta
+link = { eu5 = ponce_leon_dynasty ck3 = dynn_Ponce_de_LeO_n } # Ponce de León
+link = { eu5 = prado_dynasty ck3 = dynn_Prado } # Prado
+link = { eu5 = pratihara_dynasty ck3 = dynn_Pratihara } # Pratihara
+link = { eu5 = premyslid_dynasty ck3 = dynn_PR_emyslid } # Přemyslid
+link = { eu5 = purang_dynasty ck3 = dynn_Purang } # Purang
+link = { eu5 = querfurt_dynasty ck3 = dynn_Querfurt } # Querfurt
+link = { eu5 = rajgond_dynasty ck3 = dynn_Rajgond } # rajgond_dynasty
+link = { eu5 = ramberti_dynasty ck3 = dynn_Ramberti } # Ramberti
+link = { eu5 = randolph_dynasty ck3 = dynn_Randolph } # Randolph
+link = { eu5 = rasulid_dynasty ck3 = dynn_Rasulid } # Rasulid
+link = { eu5 = rathore_dynasty ck3 = dynn_Rathore } # Rathore
+link = { eu5 = ravensberg_dynasty ck3 = dynn_Ravensberg } # Ravensberg
+link = { eu5 = regenstein_dynasty ck3 = dynn_Regenstein } # Regenstein
+link = { eu5 = reginar_dynasty ck3 = dynn_Reginar } # Reginar
+link = { eu5 = rocaberti_dynasty ck3 = house_rocaberti } # Rocaberti
+link = { eu5 = romanov_dynasty ck3 = dynn_Romanov } # Romanov
+link = { eu5 = rossi_dynasty ck3 = dynn_Rossi } # de' Rossi
+link = { eu5 = roupenid_dynasty ck3 = dynn_Rubenid } # Roupenid
+link = { eu5 = rusconi_dynasty ck3 = dynn_Rusconi } # Rusconi
+link = { eu5 = saitou_dynasty ck3 = dynn_SaitO_ } # Saitō
+link = { eu5 = salian_dynasty ck3 = house_salian } # Salier
+link = { eu5 = salm_dynasty ck3 = dynn_Salm } # Salm
+link = { eu5 = samma_dynasty ck3 = dynn_Samma } # Samma
+link = { eu5 = sangama_dynasty ck3 = dynn_Sangama } # Sangama
+link = { eu5 = sanudo_dynasty ck3 = dynn_Sanudo } # Sanudo
+link = { eu5 = sayfawa_dynasty ck3 = dynn_Sayfawa } # Sayfawa
+link = { eu5 = sayn_dynasty ck3 = dynn_Sayn } # Sayn
+link = { eu5 = scala_dynasty ck3 = dynn_Scala } # della Scala
+link = { eu5 = scarponnois_dynasty ck3 = dynn_Scarponnois } # Scarponnois
+link = { eu5 = schauenburg_dynasty ck3 = dynn_Schauenburg } # Schauenburg
+link = { eu5 = schwarzburg_dynasty ck3 = dynn_Schwarzburg } # Schwarzburg
+link = { eu5 = schwerin_dynasty ck3 = dynn_Schwerin } # Schwerin
+link = { eu5 = shabankarai_dynasty ck3 = dynn_Shabankarai } # Shabankarai
+link = { eu5 = shishman_dynasty ck3 = dynn_Shishman } # Shishman
+link = { eu5 = silva_dynasty ck3 = dynn_Silva } # Silva
+link = { eu5 = siri_sanga_bo_dynasty ck3 = dynn_Siri_Sanga_Bo } # Siri Sanga Bo
+link = { eu5 = sisodia_dynasty ck3 = dynn_Sisodia } # Sisodia
+link = { eu5 = soga_old_dynasty ck3 = house_taira_soga ck3 = dynn_Soga } # Soga
+link = { eu5 = solomonid_dynasty ck3 = dynn_Solomonid } # Solomon
+link = { eu5 = soomra_dynasty ck3 = dynn_Soomra } # Soomra
+link = { eu5 = soranzo_dynasty ck3 = dynn_Soranzo } # Soranzo
+link = { eu5 = sousa_arronches_dynasty ck3 = dynn_Sousa_Arronches } # Sousa-Arronches
+link = { eu5 = sousa_chichorro_dynasty ck3 = dynn_Sousa_Chichorro } # Sousa-Chichorro
+link = { eu5 = spinola_dynasty ck3 = dynn_Spinola } # Spinola
+link = { eu5 = sponheim_dynasty ck3 = dynn_Sponheim } # Sponheim
+link = { eu5 = stafford_dynasty ck3 = house_stafford } # Stafford
+link = { eu5 = steinfurt_dynasty ck3 = dynn_Steinfurt } # Steinfurt
+link = { eu5 = stewart_dynasty ck3 = dynn_Stewart } # Stuart
+link = { eu5 = stratford_dynasty ck3 = dynn_Stratford } # Stratford
+link = { eu5 = strathclyde_dynasty ck3 = dynn_Strathclyde } # Strathclyde
+link = { eu5 = strathearn_dynasty ck3 = dynn_Strathearn } # strathearn_dynasty
+link = { eu5 = sully_dynasty ck3 = dynn_Sully } # Sully
+link = { eu5 = suwa_dynasty ck3 = dynn_Suwa } # Suwa
+link = { eu5 = sverker_dynasty ck3 = dynn_Sverker } # Sverker
+link = { eu5 = synadenos_dynasty ck3 = dynn_Synadenos } # Synadenos
+link = { eu5 = taira_dynasty ck3 = dynn_Taira } # Taira
+link = { eu5 = takashina_dynasty ck3 = dynn_Takashina } # Takashina
+link = { eu5 = tarchaneiotes_dynasty ck3 = house_tarchaneiotes ck3 = dynn_Tarchaneiotes } # Tarchaneiotes
+link = { eu5 = tatara_dynasty ck3 = dynn_Tatara } # Tatara
+link = { eu5 = terter_dynasty ck3 = dynn_Terter } # Terter
+link = { eu5 = theemuge_dynasty ck3 = dynn_Theemuge } # Theemuge
+link = { eu5 = thouars_dynasty ck3 = dynn_Thouars } # Thouars
+link = { eu5 = tiepolo_dynasty ck3 = dynn_Tiepolo } # Tiepolo
+link = { eu5 = togashi_dynasty ck3 = dynn_Togashi } # Togashi
+link = { eu5 = tomara_dynasty ck3 = dynn_Tomara } # Tomara
+link = { eu5 = tornikes_dynasty ck3 = dynn_Tornikes } # tornikes_dynasty
+link = { eu5 = toshima_dynasty ck3 = dynn_Toshima } # Toshima
+link = { eu5 = tran_dynasty ck3 = dynn_Tran_9673 } # Trần
+link = { eu5 = trastamara_dynasty ck3 = dynn_TrastAAmara ck3 = dynn_TrastA_mara } # Trastámara
+link = { eu5 = tubingen_dynasty ck3 = dynn_TU_bingen } # Tübingen
+link = { eu5 = ubaldini_dynasty ck3 = dynn_Ubaldini } # Ubaldini
+link = { eu5 = udan_dynasty ck3 = dynn_Udan } # Udan
+link = { eu5 = unnou_dynasty ck3 = dynn_Unno } # Unnō
+link = { eu5 = urgell_dynasty ck3 = house_urgell ck3 = dynn_Urgell } # urgell_dynasty
+link = { eu5 = utsunomiya_dynasty ck3 = house_fujiwara_utsunomiya } # Utsunomiya
+link = { eu5 = valois_dynasty ck3 = dynn_Valois } # Valois
+link = { eu5 = valperga_dynasty ck3 = dynn_Valperga } # Valperga
+link = { eu5 = vasconcelos_dynasty ck3 = dynn_Vasconcelos } # Vasconcelos
+link = { eu5 = vaudemont_dynasty ck3 = house_vaudemont } # Vaudémont
+link = { eu5 = velasco_dynasty ck3 = dynn_Velasco } # Fernández de Velasco
+link = { eu5 = venad_chera_dynasty ck3 = dynn_Venad_Chera } # Venad Chera
+link = { eu5 = vianden_dynasty ck3 = dynn_Vianden } # Vianden
+link = { eu5 = vilaragut_dynasty ck3 = dynn_Vilaragut } # Vilaragut
+link = { eu5 = villalobos_dynasty ck3 = dynn_Villalobos } # Villalobos
+link = { eu5 = villeneuve_dynasty ck3 = dynn_Villeneuve } # Villeneuve
+link = { eu5 = visconti_dynasty ck3 = dynn_Visconti } # Visconti
+link = { eu5 = von_Diest_dynasty ck3 = dynn_Diest } # von Diest
+link = { eu5 = von_ortenburg_dynasty ck3 = dynn_Ortenburg } # Ortenburg
+link = { eu5 = von_rietberg_dynasty ck3 = dynn_Rietberg } # Rietberg
+link = { eu5 = von_veldenz_dynasty ck3 = dynn_Veldenz } # Veldenz
+link = { eu5 = walashma_dynasty ck3 = dynn_Walashma } # Walashma
+link = { eu5 = waldeck_dynasty ck3 = dynn_Waldeck } # Waldeck
+link = { eu5 = wang_dynasty ck3 = dynn_Wang_738B_KO } # Wang
+link = { eu5 = wanyan_dynasty ck3 = dynn_Wanyan } # Wanyan
+link = { eu5 = warenne_dynasty ck3 = dynn_Warenne } # Warenne
+link = { eu5 = welfen_dynasty ck3 = house_welf ck3 = dynn_Welfen } # Welf
+link = { eu5 = wessex_dynasty ck3 = house_british_isles_wessex ck3 = dynn_Wessex } # Wessex
+link = { eu5 = wettin_dynasty ck3 = house_wettin } # Wettin
+link = { eu5 = wittelsbach_dynasty ck3 = house_wittelsbach } # Wittelsbach
+link = { eu5 = wurttemberg_dynasty ck3 = dynn_WU_rttemberg } # Württemberg
+link = { eu5 = xerica_dynasty ck3 = dynn_XE_rica } # xerica_dynasty
+link = { eu5 = yadava_dynasty ck3 = dynn_Yadava } # Yadava
+link = { eu5 = yalu_dynasty ck3 = dynn_Yalu } # Yalu
+link = { eu5 = yamato_dynasty ck3 = house_minamoto_yamato ck3 = dynn_Yamato } # Yamato
+link = { eu5 = yuasa_dynasty ck3 = dynn_Yuasa } # Yuasa
+link = { eu5 = zaccaria_dynasty ck3 = dynn_Zaccaria } # zaccaria_dynasty
+link = { eu5 = ziegenhain_dynasty ck3 = dynn_Ziegenhain } # Ziegenhain
+link = { eu5 = zorzi_dynasty ck3 = dynn_Zorzi } # Zorzi

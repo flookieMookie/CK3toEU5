@@ -38,6 +38,12 @@ void ck3::House::ParseHouse(std::istream& input_stream)
    registerKeyword("coat_of_arms_id", [this](const std::string&, std::istream& input_stream) {
       coat_of_arms_id_ = commonItems::singleLlong(input_stream).getLlong();
    });
+   registerKeyword("parent_dynasty_house", [this](const std::string&, std::istream& input_stream) {
+      // CK3 writes 4294967295 where it means none.
+      constexpr long long kNone = 4294967295;
+      const auto parent = commonItems::singleLlong(input_stream).getLlong();
+      has_parent_house_ = parent >= 0 && parent != kNone;
+   });
    registerKeyword("head_of_house", [this](const std::string&, std::istream& input_stream) {
       house_head_ = IdPointerPair<Character>(commonItems::singleLlong(input_stream).getLlong());
    });

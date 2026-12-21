@@ -39,6 +39,8 @@ class CK3World
    [[nodiscard]] const auto& GetCultures() const { return cultures_; }
 
    [[nodiscard]] const auto& GetConversionDate() const { return end_date_; }
+   // Who the player was playing, where the save says.
+   [[nodiscard]] const auto& GetPlayerId() const { return player_id_; }
    [[nodiscard]] const auto& GetSaveVersion() const { return ck3_version_; }
    [[nodiscard]] const auto& GetTitles() const { return titles_; }
    [[nodiscard]] const auto& GetCharacters() const { return characters_; }
@@ -80,6 +82,7 @@ class CK3World
 
    // meta
    std::optional<std::string> meta_realm_title_;
+   std::optional<long long> player_id_;
    // The mod descriptors the save lists.
    std::vector<std::string> used_mods_;
 

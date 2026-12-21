@@ -650,7 +650,7 @@ eu5::EU5World::EU5World(const ck3::CK3World& ck3_world,
    }
    AssignFamilies(ck3_world);
    AssignPastRulers(ck3_world);
-   AssignDynasties();
+   AssignDynasties(context);
    AssignWorksOfArt(ck3_world.GetArtifacts());
    AssignFlags(ck3_world);
    AssignRanks();
@@ -1849,9 +1849,9 @@ void eu5::EU5World::AssignConfederations(const ck3::CK3World& ck3_world)
    }
 }
 
-void eu5::EU5World::AssignDynasties()
+void eu5::EU5World::AssignDynasties(const Context& context)
 {
-   const auto add_house_of = [this](const ck3::Character& character, const Country& country) {
+   const auto add_house_of = [this, &context](const ck3::Character& character, const Country& country) {
       if (!character.GetHouse().has_value() || !country.GetCapitalLocation().has_value())
       {
          return;
@@ -1859,6 +1859,18 @@ void eu5::EU5World::AssignDynasties()
       const auto house = character.GetHouse()->GetPointer().lock();
       if (!house)
       {
+         return;
+      }
+      // A house EU5 has as a dynasty becomes that one, with the name, the arms and the events EU5 gives
+      // it. One that branched off in the campaign is nobody EU5 knows, whatever its dynasty.
+      const auto founding = house->GetDynasty().GetPointer().lock();
+      const auto eu5s = context.mappers.GetDynastyMapper().GetEU5Dynasty(house->GetKey(),
+          !house->IsDynastysOwn()                           ? std::string()
+          : founding && !founding->GetDefinedName().empty() ? founding->GetDefinedName()
+                                                            : house->GetName());
+      if (eu5s.has_value() && context.game_definitions.HasDynasty(*eu5s))
+      {
+         dynasties_.try_emplace(house->GetID(), ConvertedDynasty{*eu5s, house, *country.GetCapitalLocation(), true});
          return;
       }
       dynasties_.try_emplace(house->GetID(),
@@ -2145,8 +2157,24 @@ void eu5::EU5World::AssignFlags(const ck3::CK3World& ck3_world)
 
    // EU5 finds a dynasty's coat of arms under the dynasty's own key, as its Aberffraw's. A cadet house
    // with no coat of its own bears its dynasty's.
+   // Houses that are EU5's own keep the arms EU5 drew for them, all but the player's, who may have
+   // designed theirs.
+   std::optional<long long> players_house;
+   if (const auto player = ck3_world.GetPlayerId(); player.has_value())
+   {
+      const auto& characters = ck3_world.GetCharacters().GetAllCharacters();
+      if (const auto character = characters.find(*player);
+          character != characters.end() && character->second->GetHouse().has_value())
+      {
+         players_house = character->second->GetHouse()->GetID();
+      }
+   }
    for (const auto& dynasty: dynasties_ | std::views::values)
    {
+      if (dynasty.is_eu5s && dynasty.house->GetID() != players_house)
+      {
+         continue;
+      }
       auto coat_of_arms_id = dynasty.house->GetCoatOfArmsId();
       if (!coat_of_arms_id.has_value())
       {
@@ -2161,6 +2189,11 @@ void eu5::EU5World::AssignFlags(const ck3::CK3World& ck3_world)
       }
       if (const auto coat_of_arms = coats_of_arms.find(*coat_of_arms_id); coat_of_arms != coats_of_arms.end())
       {
+         if (dynasty.is_eu5s)
+         {
+            players_arms_.emplace(dynasty.id, coat_of_arms->second);
+            continue;
+         }
          flags_.emplace(dynasty.id, coat_of_arms->second);
          ++house_coats_;
       }
@@ -2614,8 +2647,9 @@ void eu5::EU5World::LogLandReport() const
    Log(LogLevel::Info) << "   " << confederations_.size() << " tribal confederations stay together.";
    Log(LogLevel::Info) << "   " << past_rulers_ << " past reigns remembered, and " << numbered_rulers_
                        << " rulers numbered among those of their name.";
-   Log(LogLevel::Info) << "   " << dynasties_.size() << " CK3 houses become EU5 dynasties, " << house_coats_
-                       << " of them with their coat of arms.";
+   const auto eu5s_own = std::ranges::count_if(dynasties_ | std::views::values, &ConvertedDynasty::is_eu5s);
+   Log(LogLevel::Info) << "   " << dynasties_.size() << " CK3 houses become EU5 dynasties, " << eu5s_own
+                       << " of them EU5's own, and " << house_coats_ << " with their CK3 coat of arms.";
    Log(LogLevel::Info) << "   " << flags_.size() - house_coats_
                        << " countries without an EU5 flag fly their CK3 coat of arms.";
 }

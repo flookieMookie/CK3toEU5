@@ -69,6 +69,36 @@ int ck3::Dynasties::NameHousesFromDefinitions(std::istream& definitions)
    return named;
 }
 
+int ck3::Dynasties::NameDynastiesFromDefinitions(std::istream& definitions)
+{
+   std::map<std::string, std::shared_ptr<Dynasty>> dynasties_by_key;
+   for (const auto& [id, dynasty]: dynasties_)
+   {
+      if (!dynasty->GetDynastyID().empty())
+      {
+         dynasties_by_key.emplace(dynasty->GetDynastyID(), dynasty);
+      }
+   }
+   int named = 0;
+   commonItems::parser parser;
+   parser.registerRegex(commonItems::catchallRegex, [&](const std::string& key, std::istream& input_stream) {
+      std::string name;
+      commonItems::parser definition;
+      definition.registerKeyword("name", [&name](const std::string&, std::istream& input_stream) {
+         name = commonItems::singleString(input_stream).getString();
+      });
+      definition.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+      definition.parseStream(input_stream);
+      if (const auto dynasty = dynasties_by_key.find(key); dynasty != dynasties_by_key.end() && !name.empty())
+      {
+         dynasty->second->SetDefinedName(name);
+         ++named;
+      }
+   });
+   parser.parseStream(definitions);
+   return named;
+}
+
 void ck3::Dynasties::ParseOnlyDynasties(std::istream& input_stream)
 {
    commonItems::parser dynasties_parser;

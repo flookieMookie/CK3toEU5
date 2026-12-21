@@ -51,8 +51,15 @@ void DynastiesFile::Create(const std::filesystem::path& folder_path)
    std::ostringstream output;
    output << contents.substr(0, last_brace);
    output << "\n\t# Houses converted from the CK3 save.\n";
+   std::size_t written = 0;
    for (const auto& [house_id, dynasty]: eu5_world_.GetDynasties())
    {
+      // EU5's own are in its file already.
+      if (dynasty.is_eu5s)
+      {
+         continue;
+      }
+      ++written;
       output << "\t" << dynasty.id << " = {\n";
       output << "\t\tname = { name = " << dynasty.id << " }\n";
       output << "\t\thome = " << dynasty.home << "\n";
@@ -60,7 +67,7 @@ void DynastiesFile::Create(const std::filesystem::path& folder_path)
    }
    output << "}\n";
 
-   Log(LogLevel::Info) << "\t<> Wrote " << eu5_world_.GetDynasties().size() << " converted dynasties.";
+   Log(LogLevel::Info) << "\t<> Wrote " << written << " converted dynasties.";
    UseFileWriter().CreateEmptyAndWrite(folder_path / GetName(), output.str());
 }
 

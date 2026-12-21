@@ -268,6 +268,12 @@ void ck3::CK3World::ParseGamestate(std::istream& input_stream, const commonItems
       Log(LogLevel::Info) << "<> Loaded " << relations_.GetAlliances().size() << " alliances and "
                           << relations_.GetTruces().size() << " truces.";
    });
+   parser.registerKeyword("currently_played_characters", [this](const std::string&, std::istream& input_stream) {
+      if (const auto players = commonItems::getLlongs(input_stream); !players.empty())
+      {
+         player_id_ = players.front();
+      }
+   });
    parser.registerKeyword("opinions", [this](const std::string&, std::istream& input_stream) {
       Log(LogLevel::Info) << "-> Loading opinions.";
       opinions_ = Opinions(input_stream);
@@ -371,6 +377,19 @@ void ck3::CK3World::LoadMods(const configuration::Configuration& configuration)
 void ck3::CK3World::LoadHouseDefinitions(const configuration::Configuration& configuration)
 {
    const auto mod_filesystem = CK3Files(configuration.GetCK3Directory(), mods_);
+   for (const auto& file: mod_filesystem.GetAllFilesInFolder("common/dynasties"))
+   {
+      if (file.extension() != ".txt")
+      {
+         continue;
+      }
+      std::ifstream definitions(file);
+      if (definitions.is_open())
+      {
+         commonItems::absorbBOM(definitions);
+         dynasties_.NameDynastiesFromDefinitions(definitions);
+      }
+   }
    int named = 0;
    for (const auto& file: mod_filesystem.GetAllFilesInFolder("common/dynasty_houses"))
    {

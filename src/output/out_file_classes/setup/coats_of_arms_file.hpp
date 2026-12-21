@@ -2,6 +2,7 @@
 #define OUT_COATS_OF_ARMS_FILE_H
 
 #include <filesystem>
+#include <map>
 #include <string>
 
 #include "ModLoader/ModFilesystem.h"
@@ -16,12 +17,14 @@ namespace out
 class CoatsOfArmsFile: public OutputFile
 {
   public:
-   CoatsOfArmsFile(const std::string& name, FileWriter& file_writer, const eu5::EU5World& eu5_world);
+   CoatsOfArmsFile(const std::string& name,
+       FileWriter& file_writer,
+       const std::map<std::string, ck3::CoatOfArms>& coats_of_arms);
 
    void Create(const std::filesystem::path& folder_path) override;
 
   private:
-   const eu5::EU5World& eu5_world_;
+   const std::map<std::string, ck3::CoatOfArms>& coats_of_arms_;
 };
 
 // Supplies the art those arms need. CK3 and EU5 draw on different sets of patterns and emblems, and

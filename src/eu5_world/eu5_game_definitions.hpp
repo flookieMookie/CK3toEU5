@@ -47,6 +47,9 @@ class GameDefinitions
    [[nodiscard]] bool HasLanguage(const std::string& language) const { return languages_.contains(language); }
    [[nodiscard]] bool HasCultureGroup(const std::string& group) const { return culture_groups_.contains(group); }
 
+   // One of the dynasties EU5 starts with, from 04_dynasties.txt.
+   [[nodiscard]] bool HasDynasty(const std::string& dynasty) const { return dynasties_.contains(dynasty); }
+
    [[nodiscard]] const auto& GetTags() const { return tags_; }
    [[nodiscard]] const auto& GetCultures() const { return cultures_; }
    [[nodiscard]] const auto& GetReligions() const { return religions_; }
@@ -87,12 +90,14 @@ class GameDefinitions
    void LoadCultures(const std::filesystem::path& folder);
    void LoadReligionBlocks(const std::filesystem::path& folder);
    void LoadDialects(const std::filesystem::path& folder);
+   void LoadDynasties(const std::filesystem::path& file_path);
 
    std::set<std::string> tags_;
    std::set<std::string> cultures_;
    std::set<std::string> religions_;
    std::map<std::string, std::string> religion_blocks_;
    std::set<std::string> languages_;
+   std::set<std::string> dynasties_;
    std::map<std::string, std::vector<std::string>> dialects_;
    std::set<std::string> languages_with_default_dialect_;
    std::set<std::string> culture_groups_;

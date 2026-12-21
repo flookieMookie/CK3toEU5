@@ -43,3 +43,13 @@ TEST(CK3WorldHouseTests, HousePrimitivesCanBeLoaded)  // NOLINT : clang-tidy doe
    EXPECT_TRUE(house.GetHouseHead().has_value());
    EXPECT_EQ(house.GetHouseHead()->GetID(), 178);  // NOLINT
 }
+
+TEST(CK3WorldHouseTests, OnlyADynastysFirstHouseIsItsOwn)  // NOLINT : clang-tidy doens't like gtest
+{
+   std::stringstream first("name = \"dynn_Piast\" parent_dynasty_house = 4294967295");
+   std::stringstream historical("key = \"house_habsburg\"");
+   std::stringstream founded("name = \"dynn_New\" parent_dynasty_house = 12");
+   EXPECT_TRUE(ck3::House(first, 1).IsDynastysOwn());
+   EXPECT_FALSE(ck3::House(historical, 2).IsDynastysOwn());
+   EXPECT_FALSE(ck3::House(founded, 3).IsDynastysOwn());
+}

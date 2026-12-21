@@ -271,7 +271,13 @@ Output::Output(std::string name,
    auto common_coat_of_arms_folder = std::make_unique<OutputFolder>("coat_of_arms", folder_manager_);
    auto definitions_folder = std::make_unique<OutputFolder>("coat_of_arms", folder_manager_);
    definitions_folder->RegisterFileOrResource(
-       std::make_unique<CoatsOfArmsFile>("00_converted_coats_of_arms.txt", file_writer_, eu5_world));
+       std::make_unique<CoatsOfArmsFile>("00_converted_coats_of_arms.txt", file_writer_, eu5_world.GetFlags()));
+   // These replace arms EU5 defines, so their file has to come after EU5's.
+   if (!eu5_world.GetPlayersArms().empty())
+   {
+      definitions_folder->RegisterFileOrResource(
+          std::make_unique<CoatsOfArmsFile>("zz_converted_players_arms.txt", file_writer_, eu5_world.GetPlayersArms()));
+   }
    common_coat_of_arms_folder->RegisterSubfolder(std::move(definitions_folder));
    common_folder->RegisterSubfolder(std::move(common_coat_of_arms_folder));
    main_menu_folder->RegisterSubfolder(std::move(common_folder));
