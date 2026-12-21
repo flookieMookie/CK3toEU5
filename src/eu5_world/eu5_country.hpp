@@ -161,6 +161,8 @@ class Country
    // The highest number given to each name, by its localisation key, so the next ruler of a name
    // counts on from it.
    [[nodiscard]] const auto& GetRegnalNumbers() const { return regnal_numbers_; }
+   // Those names themselves, by the same keys: some belong only to rulers too long ago to be written.
+   [[nodiscard]] const auto& GetRegnalNames() const { return regnal_names_; }
    // Empty when the heir isn't converted.
    [[nodiscard]] const auto& GetHeirId() const { return heir_id_; }
    // Whether nobody lives on its land in EU5, as on Madeira and the highest plains of Tibet.
@@ -209,6 +211,7 @@ class Country
    void AddPastRuler(PastRuler ruler) { past_rulers_.push_back(std::move(ruler)); }
    void SetRegnalNumber(int number) { regnal_number_ = number; }
    void SetRegnalNumbers(std::map<std::string, int> numbers) { regnal_numbers_ = std::move(numbers); }
+   void SetRegnalNames(std::map<std::string, std::string> names) { regnal_names_ = std::move(names); }
    void AddLocation(std::string location) { locations_.emplace_back(std::move(location)); }
 
   private:
@@ -237,6 +240,7 @@ class Country
    std::string union_ruler_id_;
    int regnal_number_ = 0;
    std::map<std::string, int> regnal_numbers_;
+   std::map<std::string, std::string> regnal_names_;
    std::vector<std::string> locations_;
 };
 

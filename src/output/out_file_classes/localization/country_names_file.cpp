@@ -177,6 +177,16 @@ void CountryNamesFile::Create(const std::filesystem::path& folder_path)
          }
       }
 
+      // The names it numbers its rulers by, held by some too long ago to be written themselves.
+      for (const auto& [regnal_key, regnal_name]: country->GetRegnalNames())
+      {
+         const auto key = eu5_world_.GetTextKeys().Free(regnal_key);
+         if (!key.empty() && ruler_names.insert(key).second)
+         {
+            WriteEntry(output, key, regnal_name);
+         }
+      }
+
       // Nicknames, for the ruler, the family and the rulers before alike.
       std::vector<const ck3::Character*> people;
       if (const auto& holder = country->GetSourceRealm()->GetHolder(); country->HasRuler() && holder)

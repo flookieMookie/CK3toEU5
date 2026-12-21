@@ -92,6 +92,10 @@ conv_tags={t for t in re.findall(r'^\t\t([A-Z][A-Z0-9]{2}) = \{ #',files[S+'10_c
 eu5_named=set(re.findall(r'^ *([A-Z][A-Z0-9]{2}):',read(V+'/main_menu/localization/english/country_names_l_english.yml'),re.M))
 for t in conv_tags:
     if t not in loc.get('english',set()) and t not in eu5_named: bad('country without a name',t)
+# Every name rulers are numbered by needs its text, those of rulers too long ago to be written too.
+for named in re.findall(r'\bregnal_numbers\s*=\s*\{([^{}]*)\}',countries):
+    for key in re.findall(r'(ck3_name_\w+)\s*=',named):
+        if key not in loc.get('english',set()): bad('numbered ruler name without its text',key)
 for name in re.findall(r'^ [A-Z][A-Z0-9]{2}: "([^"]*)"',next((t for p,t in files.items() if p.endswith('_l_english.yml')),''),re.M):
     if re.search(r'\bempire\b',name,re.I): bad('rank in a country\'s name',name)
 for lang,keys in sorted(loc.items()):

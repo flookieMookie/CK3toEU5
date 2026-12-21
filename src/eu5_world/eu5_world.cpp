@@ -1859,15 +1859,21 @@ void eu5::EU5World::AssignPastRulers(const ck3::CK3World& ck3_world)
       if (numbered)
       {
          std::map<std::string, int> highest;
+         std::map<std::string, std::string> spelled;
          for (std::size_t reign = 0; reign < reigns.size(); ++reign)
          {
             if (numbers[reign] > 0)
             {
                highest[names[reign]] = std::max(highest[names[reign]], numbers[reign]);
+               if (holders[reign])
+               {
+                  spelled.emplace(names[reign], CleanCK3Name(holders[reign]->GetName()));
+               }
             }
          }
          country->SetRegnalNumber(numbers.back());
          country->SetRegnalNumbers(std::move(highest));
+         country->SetRegnalNames(std::move(spelled));
          if (numbers.back() > 0)
          {
             ++numbered_rulers_;

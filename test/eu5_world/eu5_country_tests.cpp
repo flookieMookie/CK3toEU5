@@ -40,7 +40,11 @@ TEST(EU5WorldCountryTests, SkillsBecomeAbilitiesOnEU5sScale)  // NOLINT : clang-
 
 TEST(EU5WorldCountryTests, EscapedNamesAreRestored)  // NOLINT : clang-tidy doens't like gtest
 {
-   EXPECT_EQ("Cui\xE6\xBC\xBC", CleanCK3Name("Cui_6F3C"));
+   // The character only tells names that sound alike apart; CK3 shows Cui.
+   EXPECT_EQ("Cui", CleanCK3Name("Cui_6F3C"));
+   EXPECT_EQ("Shimin", CleanCK3Name("Shimin_4E16_6C11"));
+   // A name of nothing but characters keeps them.
+   EXPECT_EQ("\xE6\xBC\xBC\xE6\xBC\xBC", CleanCK3Name("_6F3C_6F3C"));
    EXPECT_EQ("Ethelred", CleanCK3Name("E_thelred"));
    EXPECT_EQ("Sigfrit", CleanCK3Name("SigfriT_"));
 }

@@ -146,10 +146,12 @@ std::string eu5::Country::GetName() const
 std::string eu5::CleanCK3Name(const std::string& name)
 {
    std::string clean;
+   bool spelled_out = false;
    for (std::size_t index = 0; index < name.size(); ++index)
    {
       if (name[index] != '_')
       {
+         spelled_out = true;
          clean += name[index];
          continue;
       }
@@ -160,7 +162,13 @@ std::string eu5::CleanCK3Name(const std::string& name)
          if (const auto codepoint = static_cast<unsigned int>(std::stoul(name.substr(index + 1, 4), nullptr, 16));
              !IsSurrogate(codepoint))
          {
-            AppendUtf8(clean, codepoint);
+            // Chinese names that sound alike are told apart by their character, which CK3 doesn't show:
+            // Cui_6F3C is Cui.
+            constexpr unsigned int kFirstEastAsianCharacter = 0x2E80U;
+            if (codepoint < kFirstEastAsianCharacter || !spelled_out)
+            {
+               AppendUtf8(clean, codepoint);
+            }
             index += 4;
             continue;
          }
