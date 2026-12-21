@@ -5,6 +5,7 @@
 
 #include <filesystem>
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -12,10 +13,12 @@
 #include "ck3_world/cultures/culture_localization.hpp"
 #include "ck3_world/mods/ck3_mods.hpp"
 #include "configuration/configuration.hpp"
+#include "eu5_world/eu5_map_areas.hpp"
 #include "eu5_world/eu5_start_date.hpp"
 #include "eu5_world/eu5_vanilla_countries.hpp"
 #include "eu5_world/eu5_world.hpp"
 #include "mappers/mappers.hpp"
+#include "mappers/regional_culture_mapper/regional_culture_mapper.hpp"
 #include "output/output.hpp"
 
 
@@ -70,6 +73,19 @@ void Converter::Convert()
    vassal_options.imperial_princes = configuration_.GetImperialPrinces();
    vassal_options.de_jure_cores = configuration_.GetDeJureCores();
    vassal_options.confederations = configuration_.GetConfederations();
+   vassal_options.ck3_discovery = configuration_.GetCK3Discovery();
+   vassal_options.ck3_development = configuration_.GetCK3Development();
+   vassal_options.vanilla_cultures = configuration_.GetCultures() == "vanilla";
+   std::optional<mappers::RegionalCultureMapper> regional_cultures;
+   std::optional<eu5::MapAreas> map_areas;
+   if (configuration_.GetCultures() == "regional")
+   {
+      regional_cultures.emplace(std::filesystem::path("configurables") / "culture_map_regional.txt");
+      regional_cultures->KeepOnly(game_definitions.GetCultures());
+      map_areas.emplace(configuration_.GetEU5Directory());
+      vassal_options.regional_cultures = &*regional_cultures;
+      vassal_options.map_areas = &*map_areas;
+   }
    eu5::EU5World eu5_world(ck3_world, mappers, game_definitions, location_data, vassal_options);
    eu5_world.InheritLandLeftBehind(vanilla_countries);
    eu5_world.LogReport();

@@ -28,6 +28,9 @@ TEST(EU5WorldMapAreasTests, LocationsAreInTheirArea)  // NOLINT : clang-tidy doe
    EXPECT_EQ(6, areas.size());
    EXPECT_EQ("svealand_area", areas.AreaOf("stockholm"));
    EXPECT_EQ("svealand_area", areas.AreaOf("orebro"));
+   EXPECT_EQ(std::vector<std::string>(
+                 {"visby", "gotland_province", "gotaland_area", "scandinavian_region", "western_europe", "europe"}),
+       areas.PlacesOf("visby"));
    EXPECT_EQ("gotaland_area", areas.AreaOf("hoborg"));
    EXPECT_EQ("scandinavian_region", areas.RegionOf("hoborg"));
    EXPECT_EQ("western_europe", areas.SubContinentOf("hoborg"));

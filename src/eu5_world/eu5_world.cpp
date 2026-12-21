@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "Log.h"
+#include "eu5_map_areas.hpp"
 #include "eu5_ruler_traits.hpp"
 #include "eu5_vanilla_countries.hpp"
 #include "src/ck3_world/characters/characters.hpp"
@@ -30,6 +31,7 @@
 #include "src/ck3_world/titles/title.hpp"
 #include "src/ck3_world/titles/titles.hpp"
 #include "src/mappers/mappers.hpp"
+#include "src/mappers/regional_culture_mapper/regional_culture_mapper.hpp"
 
 namespace
 {
@@ -463,6 +465,14 @@ eu5::EU5World::EU5World(const ck3::CK3World& ck3_world,
         &mappers.GetCultureMapper()),
     text_keys_(&game_definitions.GetTextKeys())
 {
+   ck3_discovery_ = vassal_options.ck3_discovery;
+   ck3_development_ = vassal_options.ck3_development;
+   vanilla_cultures_ = vassal_options.vanilla_cultures;
+   if (vassal_options.regional_cultures != nullptr && vassal_options.map_areas != nullptr)
+   {
+      regional_culture_mapper_ = vassal_options.regional_cultures;
+      map_areas_ = vassal_options.map_areas;
+   }
    culture_resolver_.NoteCK3Cultures(ck3_world.GetCultures().GetCultures());
    Context context{ck3_world,
        mappers,
@@ -955,13 +965,18 @@ void eu5::EU5World::ClaimLocation(Country& country,
     const Context& context)
 {
    country.AddLocation(location);
-   if (!county_data.religion.empty())
-   {
-      location_religions_.insert_or_assign(location, county_data.religion);
-   }
    if (county_data.development >= 0)
    {
       location_development_.insert_or_assign(location, county_data.development);
+   }
+   // With EU5's cultures chosen, the people are left as EU5 has them in 1337, faith and all.
+   if (vanilla_cultures_)
+   {
+      return;
+   }
+   if (!county_data.religion.empty())
+   {
+      location_religions_.insert_or_assign(location, county_data.religion);
    }
 
    // EU5 is far more granular than CK3, so its own culture is kept wherever it is a plausible
@@ -977,7 +992,23 @@ void eu5::EU5World::ClaimLocation(Country& country,
    {
       return;
    }
-   const auto converted_culture = culture_resolver_.Resolve(*county_data.culture, vanilla_culture);
+   // With cultures split by where they live, the EU5 culture of that family the place has comes
+   // first: CK3's Norse in Normandy become Danes, not Norwegians.
+   std::string converted_culture;
+   if (regional_culture_mapper_ != nullptr)
+   {
+      const auto& culture = *county_data.culture;
+      if (const auto regional = regional_culture_mapper_->Match(culture.GetTemplate().value_or(culture.GetName()),
+              map_areas_->PlacesOf(location)))
+      {
+         converted_culture = *regional;
+         ++regional_cultures_;
+      }
+   }
+   if (converted_culture.empty())
+   {
+      converted_culture = culture_resolver_.Resolve(*county_data.culture, vanilla_culture);
+   }
    if (converted_culture.empty())
    {
       return;
@@ -2712,6 +2743,14 @@ void eu5::EU5World::LogFaithAndCultureReport() const
    }
    Log(LogLevel::Info) << "   " << cultures_replaced_
                        << " locations had a culture CK3 disagrees with, rewritten from the county.";
+   if (regional_culture_mapper_ != nullptr)
+   {
+      Log(LogLevel::Info) << "   " << regional_cultures_ << " of them took the EU5 culture of where they lie.";
+   }
+   if (vanilla_cultures_)
+   {
+      Log(LogLevel::Info) << "   The people keep EU5's own cultures and faiths; rulers keep CK3's.";
+   }
    Log(LogLevel::Info) << "   " << minority_faith_rulers_
                        << " countries follow their ruler's faith though another is larger among their people, and "
                        << minority_culture_rulers_ << " have their ruler's culture though another is larger.";
@@ -2845,10 +2884,15 @@ void eu5::EU5World::AssignDevelopment()
    std::ranges::sort(values);
    development_baseline_ = values[values.size() / 2];
 
-   // EU5's own bonuses top out at 30.
+   // EU5's own bonuses top out at 30. With EU5's development chosen, no location gets one, but the
+   // technology below still follows how developed the CK3 land was.
    constexpr int kMaxBonus = 30;
    for (const auto& [location, development]: location_development_)
    {
+      if (!ck3_development_)
+      {
+         break;
+      }
       const auto bonus = std::min(development - development_baseline_, kMaxBonus);
       if (bonus > 0)
       {

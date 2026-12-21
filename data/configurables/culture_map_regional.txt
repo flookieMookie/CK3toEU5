@@ -1,0 +1,346 @@
+# Where a CK3 culture lives decides which EU5 culture it becomes, for cultures = "regional".
+# link = { eu5 = <EU5 culture> ck3 = <CK3 culture> [ck3 = ...] region = <EU5 place> [region = ...] }
+# A place is any name from in_game/map_data/definitions.txt: a location, province, area, region,
+# sub-continent or continent. The first rule that fits wins. Where none fits, or EU5's own culture in
+# that location already belongs to the CK3 one, the converter does as it does by default.
+#
+# These rules are taken from the official CK3toEU5 project's culture_map_regional.txt (0.1 "Alfonso"),
+# made from EU5's own 1337 pops. Copyright (c) 2024 Paradox Game Converters, MIT License; see LICENSE.
+# Only its rules with a region are kept: the one to one rules are culture_map.txt's job here.
+
+
+# North Germanic
+## Splitting Norse accordingly
+link = { eu5 = icelandic ck3 = norse region = north_atlantic_islands_region }
+link = { eu5 = norn_culture ck3 = norse ck3 = norwegian region = northern_isles_area }
+link = { eu5 = swedish ck3 = norse region = svealand_area region = gotaland_area region = norrland_area region = finland_area region = karelia_area region = baltic_region region = russian_region region = ruthenia_region region = steppes_region } # Varangians in the east become Swedes
+link = { eu5 = danish ck3 = norse region = denmark_area region = skaneland_area region = holstein_area region = great_britain_region region = ireland_region region = france_region region = north_german_region } # Danelaw and Normandy
+link = { eu5 = icelandic ck3 = norwegian ck3 = danish ck3 = swedish region = north_atlantic_islands_region }
+link = { eu5 = gutnish ck3 = swedish ck3 = geatish region = gotland_province }
+
+# German: the split
+## By areas, from EU5's own 1337 pops
+link = { eu5 = danube_bavarian ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = austria_area region = bavaria_area region = salzburg_area region = styria_area region = upper_austria_area }
+link = { eu5 = high_alemannic ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = central_switzerland_area region = eastern_switzerland_area region = western_switzerland_area }
+link = { eu5 = rhine_franconian ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = hesse_area region = lorraine_area region = upper_rhine_area }
+link = { eu5 = westphalian ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = friesland_area region = holland_area region = westphalia_area }
+link = { eu5 = southern_bavarian ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = carinthia_area region = tirol_area }
+link = { eu5 = western_pomeranian ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = mecklenburg_area region = pomerania_area }
+link = { eu5 = brandenburgish ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = brandenburg_area }
+link = { eu5 = east_franconian ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = franconia_area }
+link = { eu5 = german_silesian ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = silesia_area }
+link = { eu5 = german_transylvanian ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = transylvania_area }
+link = { eu5 = holsatian ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = holstein_area }
+link = { eu5 = lower_saxon ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = lower_saxony_area }
+link = { eu5 = prussian ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = prussia_area }
+link = { eu5 = rhine_alemannic ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = alsace_area }
+link = { eu5 = ripuarian_franconian ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = rhineland_area }
+link = { eu5 = saxon ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = upper_saxony_area }
+link = { eu5 = swabian ck3 = german ck3 = saxon ck3 = franconian ck3 = bavarian ck3 = swabian region = swabia_area }
+
+## Splitting Lombards
+link = { eu5 = neapolitan ck3 = langobard region = abruzzo_area region = apulia_area region = basilicata_area region = campania_area region = marche_area }
+link = { eu5 = emilian ck3 = langobard region = emilia_area }
+link = { eu5 = ladin ck3 = langobard region = tirol_area }
+link = { eu5 = ligurian ck3 = langobard region = liguria_area }
+link = { eu5 = lombard ck3 = langobard region = lombardy_area }
+link = { eu5 = piedmontese ck3 = langobard region = piemonte_area }
+link = { eu5 = sardinian ck3 = langobard region = sardinia_area }
+link = { eu5 = sicilian ck3 = langobard region = sicily_area }
+link = { eu5 = tuscan ck3 = langobard region = tuscany_area }
+link = { eu5 = venetian ck3 = langobard region = veneto_area }
+
+# West Germanic
+link = { eu5 = scottish ck3 = english ck3 = anglo_saxon ck3 = old_saxon region = scottish_lowlands_area }
+link = { eu5 = anglo_irish ck3 = english ck3 = anglo_saxon region = ireland_region }
+link = { eu5 = northumbrian ck3 = english ck3 = anglo_saxon region = northumbria_area }
+link = { eu5 = danube_bavarian ck3 = old_saxon region = austria_area region = bavaria_area region = salzburg_area region = styria_area region = upper_austria_area }
+link = { eu5 = high_alemannic ck3 = old_saxon region = central_switzerland_area region = eastern_switzerland_area region = western_switzerland_area }
+link = { eu5 = rhine_franconian ck3 = old_saxon region = hesse_area region = lorraine_area region = upper_rhine_area }
+link = { eu5 = westphalian ck3 = old_saxon region = friesland_area region = holland_area region = westphalia_area }
+link = { eu5 = southern_bavarian ck3 = old_saxon region = carinthia_area region = tirol_area }
+link = { eu5 = western_pomeranian ck3 = old_saxon region = mecklenburg_area region = pomerania_area }
+link = { eu5 = brandenburgish ck3 = old_saxon region = brandenburg_area }
+link = { eu5 = east_franconian ck3 = old_saxon region = franconia_area }
+link = { eu5 = german_silesian ck3 = old_saxon region = silesia_area }
+link = { eu5 = german_transylvanian ck3 = old_saxon region = transylvania_area }
+link = { eu5 = holsatian ck3 = old_saxon region = holstein_area }
+link = { eu5 = lower_saxon ck3 = old_saxon region = lower_saxony_area }
+link = { eu5 = prussian ck3 = old_saxon region = prussia_area }
+link = { eu5 = rhine_alemannic ck3 = old_saxon region = alsace_area }
+link = { eu5 = ripuarian_franconian ck3 = old_saxon region = rhineland_area }
+link = { eu5 = saxon ck3 = old_saxon region = upper_saxony_area }
+link = { eu5 = swabian ck3 = old_saxon region = swabia_area }
+
+# Frankish and French
+## Splitting Frankish: French in the west, German in the east
+link = { eu5 = burgundian ck3 = frankish region = burgundy_area region = lyonnais_area }
+link = { eu5 = franc_comtois ck3 = frankish region = franche_comte_area region = western_switzerland_area }
+link = { eu5 = french ck3 = frankish region = ile_de_france_area region = orleanais_area }
+link = { eu5 = languedocien ck3 = frankish region = guyenne_area region = languedoc_area }
+link = { eu5 = picard ck3 = frankish region = flanders_area region = picardy_area }
+link = { eu5 = walloon ck3 = frankish region = brabant_area region = wallonia_area }
+link = { eu5 = angevin ck3 = frankish region = anjou_area }
+link = { eu5 = auvergnat ck3 = frankish region = auvergne_area }
+link = { eu5 = champenais ck3 = frankish region = champagne_area }
+link = { eu5 = gallo ck3 = frankish region = brittany_area }
+link = { eu5 = gascon ck3 = frankish region = gascony_area }
+link = { eu5 = limousin ck3 = frankish region = limousin_province }
+link = { eu5 = lorrain ck3 = frankish region = lorraine_area }
+link = { eu5 = norman ck3 = frankish region = normandy_area }
+link = { eu5 = poitevin ck3 = frankish region = poitou_area }
+link = { eu5 = provencal ck3 = frankish region = provence_area }
+link = { eu5 = vivaro_alpine ck3 = frankish region = savoy_area }
+link = { eu5 = danube_bavarian ck3 = frankish region = austria_area region = bavaria_area region = salzburg_area region = styria_area region = upper_austria_area }
+link = { eu5 = high_alemannic ck3 = frankish region = central_switzerland_area region = eastern_switzerland_area region = western_switzerland_area }
+link = { eu5 = rhine_franconian ck3 = frankish region = hesse_area region = lorraine_area region = upper_rhine_area }
+link = { eu5 = westphalian ck3 = frankish region = friesland_area region = holland_area region = westphalia_area }
+link = { eu5 = southern_bavarian ck3 = frankish region = carinthia_area region = tirol_area }
+link = { eu5 = western_pomeranian ck3 = frankish region = mecklenburg_area region = pomerania_area }
+link = { eu5 = brandenburgish ck3 = frankish region = brandenburg_area }
+link = { eu5 = east_franconian ck3 = frankish region = franconia_area }
+link = { eu5 = german_silesian ck3 = frankish region = silesia_area }
+link = { eu5 = german_transylvanian ck3 = frankish region = transylvania_area }
+link = { eu5 = holsatian ck3 = frankish region = holstein_area }
+link = { eu5 = lower_saxon ck3 = frankish region = lower_saxony_area }
+link = { eu5 = prussian ck3 = frankish region = prussia_area }
+link = { eu5 = rhine_alemannic ck3 = frankish region = alsace_area }
+link = { eu5 = ripuarian_franconian ck3 = frankish region = rhineland_area }
+link = { eu5 = saxon ck3 = frankish region = upper_saxony_area }
+link = { eu5 = swabian ck3 = frankish region = swabia_area }
+
+## Langue d'oil
+link = { eu5 = franc_comtois ck3 = french region = franche_comte_area region = western_switzerland_area }
+link = { eu5 = french ck3 = french region = ile_de_france_area region = orleanais_area }
+link = { eu5 = picard ck3 = french region = flanders_area region = picardy_area }
+link = { eu5 = poitevin ck3 = french region = limousin_province region = poitou_area }
+link = { eu5 = walloon ck3 = french region = brabant_area region = wallonia_area }
+link = { eu5 = angevin ck3 = french region = anjou_area }
+link = { eu5 = berrichon ck3 = french region = auvergne_area }
+link = { eu5 = burgundian ck3 = french region = burgundy_area }
+link = { eu5 = champenais ck3 = french region = champagne_area }
+link = { eu5 = gallo ck3 = french region = brittany_area }
+link = { eu5 = lorrain ck3 = french region = lorraine_area }
+link = { eu5 = norman ck3 = french region = normandy_area }
+
+## Occitan
+link = { eu5 = languedocien ck3 = occitan region = guyenne_area region = languedoc_area }
+link = { eu5 = auvergnat ck3 = occitan region = auvergne_area }
+link = { eu5 = gascon ck3 = occitan region = gascony_area }
+link = { eu5 = limousin ck3 = occitan region = limousin_province }
+link = { eu5 = provencal ck3 = occitan region = provence_area }
+link = { eu5 = vivaro_alpine ck3 = occitan region = savoy_area }
+
+## Italo-Normans become whoever they rule
+link = { eu5 = neapolitan ck3 = italo_norman region = abruzzo_area region = apulia_area region = basilicata_area region = campania_area region = marche_area }
+link = { eu5 = emilian ck3 = italo_norman region = emilia_area }
+link = { eu5 = ladin ck3 = italo_norman region = tirol_area }
+link = { eu5 = ligurian ck3 = italo_norman region = liguria_area }
+link = { eu5 = lombard ck3 = italo_norman region = lombardy_area }
+link = { eu5 = piedmontese ck3 = italo_norman region = piemonte_area }
+link = { eu5 = sardinian ck3 = italo_norman region = sardinia_area }
+link = { eu5 = sicilian ck3 = italo_norman region = sicily_area }
+link = { eu5 = tuscan ck3 = italo_norman region = tuscany_area }
+link = { eu5 = venetian ck3 = italo_norman region = veneto_area }
+
+## Italian: the split
+link = { eu5 = neapolitan ck3 = italian ck3 = cisalpine ck3 = sicilian ck3 = lombard region = abruzzo_area region = apulia_area region = basilicata_area region = campania_area region = marche_area }
+link = { eu5 = emilian ck3 = italian ck3 = cisalpine ck3 = sicilian ck3 = lombard region = emilia_area }
+link = { eu5 = ladin ck3 = italian ck3 = cisalpine ck3 = sicilian ck3 = lombard region = tirol_area }
+link = { eu5 = ligurian ck3 = italian ck3 = cisalpine ck3 = sicilian ck3 = lombard region = liguria_area }
+link = { eu5 = lombard ck3 = italian ck3 = cisalpine ck3 = sicilian ck3 = lombard region = lombardy_area }
+link = { eu5 = piedmontese ck3 = italian ck3 = cisalpine ck3 = sicilian ck3 = lombard region = piemonte_area }
+link = { eu5 = sardinian ck3 = italian ck3 = cisalpine ck3 = sicilian ck3 = lombard region = sardinia_area }
+link = { eu5 = sicilian ck3 = italian ck3 = cisalpine ck3 = sicilian ck3 = lombard region = sicily_area }
+link = { eu5 = tuscan ck3 = italian ck3 = cisalpine ck3 = sicilian ck3 = lombard region = tuscany_area }
+link = { eu5 = venetian ck3 = italian ck3 = cisalpine ck3 = sicilian ck3 = lombard region = veneto_area }
+link = { eu5 = maltese ck3 = italian ck3 = sicilian region = malta }
+
+# Byzantine and Greek
+link = { eu5 = greek_culture ck3 = greek region = aegean_archipelago_area region = albania_area region = central_anatolia_area region = cilicia_area region = macedonia_area region = marmara_area region = morea_area region = northern_greece_area region = thrace_area region = west_anatolia_area }
+link = { eu5 = pontic_greek_culture ck3 = greek region = crimea_area region = pontus_area }
+link = { eu5 = griko_culture ck3 = greek region = basilicata_area }
+link = { eu5 = georgian_culture ck3 = georgian region = georgia_area }
+link = { eu5 = laz_culture ck3 = georgian region = pontus_area }
+link = { eu5 = highland ck3 = irish region = scottish_highlands_area region = hebrides_area region = scottish_lowlands_area }
+
+# Finno-Ugric
+link = { eu5 = tavastian ck3 = finnish region = finland_area }
+link = { eu5 = nenets_culture ck3 = samoyed region = mangazeya_area region = vorkuta_area }
+link = { eu5 = selkup_culture ck3 = samoyed region = surgut_area region = tomsk_area }
+link = { eu5 = erzya_culture ck3 = mordvin region = bolghar_area region = ryazan_area region = samara_area }
+link = { eu5 = moksha_culture ck3 = mordvin region = tambov_area }
+link = { eu5 = aukstaitian ck3 = lithuanian region = lithuania_area }
+link = { eu5 = samogitian ck3 = lithuanian region = samogitia_area }
+
+# Turkic
+link = { eu5 = turkish_culture ck3 = turkish ck3 = turkmen region = cappadocia_area region = central_anatolia_area region = marmara_area region = pontus_area region = west_anatolia_area }
+link = { eu5 = uzbek_culture ck3 = turkish ck3 = turkmen region = bursol_area region = desht_kipchak_area region = zhetysu_area }
+link = { eu5 = azeri_culture ck3 = turkish ck3 = turkmen region = azerbaijan_area region = shirvan_area }
+link = { eu5 = turkmen_culture ck3 = turkish ck3 = turkmen region = western_khorasan_area }
+link = { eu5 = turkoman_culture ck3 = turkish ck3 = turkmen region = cilicia_area }
+link = { eu5 = crimean ck3 = kipchak ck3 = cuman ck3 = kimek region = azov_area region = crimea_area region = matrega_area region = pryazovia_area region = yedisan_area region = zaporizhzhia_area }
+link = { eu5 = astrakhani ck3 = kipchak ck3 = cuman ck3 = kimek region = astrakhan_area region = lower_don_area region = majar_area }
+link = { eu5 = kazani ck3 = kipchak ck3 = cuman ck3 = kimek region = bolghar_area region = samara_area region = tambov_area }
+link = { eu5 = bashkir ck3 = kipchak ck3 = cuman ck3 = kimek region = bashkiria_area region = desht_kipchak_area }
+link = { eu5 = mishar ck3 = kipchak ck3 = cuman ck3 = kimek region = kursk_area region = sloboda_ukraine_area }
+link = { eu5 = nogai ck3 = kipchak ck3 = cuman ck3 = kimek region = khwarazm_area region = lower_yik_area }
+link = { eu5 = kumyk_culture ck3 = kipchak ck3 = cuman ck3 = kimek region = northern_caucasus_area }
+link = { eu5 = korean_culture ck3 = balhae region = korea_region }
+
+# serbi are left to the dynamic culture converter.
+# Arabic
+link = { eu5 = andalusi ck3 = bedouin ck3 = levantine ck3 = egyptian ck3 = maghrebi ck3 = yemeni region = aragon_area region = granada_area region = south_portugal_area region = valencia_area }
+link = { eu5 = iraqi_culture ck3 = bedouin ck3 = levantine ck3 = egyptian ck3 = maghrebi ck3 = yemeni region = iraq_arabi_area region = jazira_area region = khuzestan_area }
+link = { eu5 = libyan_arabic_culture ck3 = bedouin ck3 = levantine ck3 = egyptian ck3 = maghrebi ck3 = yemeni region = cyrenaica_area region = desert_area region = tripolitania_area }
+link = { eu5 = algerian ck3 = bedouin ck3 = levantine ck3 = egyptian ck3 = maghrebi ck3 = yemeni region = algiers_area region = atlas_high_plateau }
+link = { eu5 = najdi_culture ck3 = bedouin ck3 = levantine ck3 = egyptian ck3 = maghrebi ck3 = yemeni region = hail_area region = najd_area }
+link = { eu5 = sudanese_arab ck3 = bedouin ck3 = levantine ck3 = egyptian ck3 = maghrebi ck3 = yemeni region = butana_area region = nubia_proper_area }
+link = { eu5 = yemeni_culture ck3 = bedouin ck3 = levantine ck3 = egyptian ck3 = maghrebi ck3 = yemeni region = north_yemen_area region = south_yemen_area }
+link = { eu5 = bahrani_culture ck3 = bedouin ck3 = levantine ck3 = egyptian ck3 = maghrebi ck3 = yemeni region = bahrein_area }
+link = { eu5 = bedouin_culture ck3 = bedouin ck3 = levantine ck3 = egyptian ck3 = maghrebi ck3 = yemeni region = sinai_area }
+link = { eu5 = hijazi_culture ck3 = bedouin ck3 = levantine ck3 = egyptian ck3 = maghrebi ck3 = yemeni region = hedjaz_area }
+link = { eu5 = levantine_culture ck3 = bedouin ck3 = levantine ck3 = egyptian ck3 = maghrebi ck3 = yemeni region = levant_area }
+link = { eu5 = lower_egyptian_culture ck3 = bedouin ck3 = levantine ck3 = egyptian ck3 = maghrebi ck3 = yemeni region = lower_egypt_area }
+link = { eu5 = moroccan ck3 = bedouin ck3 = levantine ck3 = egyptian ck3 = maghrebi ck3 = yemeni region = morocco_area }
+link = { eu5 = omani_culture ck3 = bedouin ck3 = levantine ck3 = egyptian ck3 = maghrebi ck3 = yemeni region = oman_area }
+link = { eu5 = tunisian ck3 = bedouin ck3 = levantine ck3 = egyptian ck3 = maghrebi ck3 = yemeni region = tunis_area }
+link = { eu5 = upper_egyptian_culture ck3 = bedouin ck3 = levantine ck3 = egyptian ck3 = maghrebi ck3 = yemeni region = upper_egypt_area }
+
+# Berber
+link = { eu5 = tuareg ck3 = butr ck3 = baranis region = air_area region = bornu_area region = gao_area region = zarma_area }
+link = { eu5 = mozabite ck3 = butr ck3 = baranis region = atlas_high_plateau region = desert_area }
+link = { eu5 = sanhaja ck3 = butr ck3 = baranis region = morocco_area region = sus_area }
+link = { eu5 = eastern_amazigh ck3 = butr ck3 = baranis region = tripolitania_area }
+link = { eu5 = kabyle ck3 = butr ck3 = baranis region = tunis_area }
+link = { eu5 = zenati ck3 = butr ck3 = baranis region = algiers_area }
+
+# East Slavic: the split
+link = { eu5 = muscovite ck3 = russian region = moscow_area region = nizhny_novgorod_area region = suzdal_area region = tver_area region = vladimir_area region = yaroslavl_area }
+link = { eu5 = novgorodian ck3 = russian region = beloozero_area region = east_novgorod_area region = pomorye_area region = totma_area region = west_novgorod_area }
+link = { eu5 = ruthenian ck3 = russian region = left_bank_ukraine_area region = podolia_area region = right_bank_ukraine_area region = zaporizhzhia_area }
+link = { eu5 = ryazanian ck3 = russian region = lower_don_area region = ryazan_area region = tambov_area }
+link = { eu5 = severian ck3 = russian region = kursk_area region = severia_area region = sloboda_ukraine_area }
+link = { eu5 = polesian_culture ck3 = russian region = black_ruthenia_area region = polesia_area }
+link = { eu5 = smolenskian_culture ck3 = russian region = oka_area region = smolensk_area }
+link = { eu5 = halychian_culture ck3 = russian region = red_ruthenia_area }
+link = { eu5 = polatskian_culture ck3 = russian region = white_ruthenia_area }
+link = { eu5 = pomor ck3 = russian region = arkhangelsk_area }
+link = { eu5 = volhynian_culture ck3 = russian region = volhynia_area }
+
+# West Slavic
+link = { eu5 = kashubian ck3 = polish region = pomerania_area region = prussia_area }
+link = { eu5 = lesser_polish ck3 = polish region = central_poland_area region = lesser_poland_area }
+link = { eu5 = greater_polish ck3 = polish region = greater_poland_area }
+link = { eu5 = mazovian ck3 = polish region = mazovia_area }
+link = { eu5 = silesian ck3 = polish region = silesia_area }
+link = { eu5 = moravian ck3 = czech region = moravia_area region = silesia_area }
+link = { eu5 = czech ck3 = czech region = bohemia_area }
+link = { eu5 = polabian ck3 = polabian region = brandenburg_area region = holstein_area region = mecklenburg_area region = pomerania_area }
+link = { eu5 = sorbian ck3 = polabian region = upper_saxony_area }
+link = { eu5 = transylvanian ck3 = vlach region = north_alfold_area region = transylvania_area }
+link = { eu5 = moldovan ck3 = vlach region = moldavia_area }
+link = { eu5 = wallachian ck3 = vlach region = wallachia_area }
+
+# Iranian
+link = { eu5 = farsi_culture ck3 = persian region = fars_area region = iraq_ajam_area region = kerman_area }
+link = { eu5 = adhari_culture ck3 = persian region = azerbaijan_area region = shirvan_area }
+link = { eu5 = khorasani_culture ck3 = persian region = quhestan_area region = western_khorasan_area }
+link = { eu5 = lur_culture ck3 = persian region = khuzestan_area region = kordestan_area }
+link = { eu5 = tajik_culture ck3 = persian region = badakhshan_area region = eastern_khorasan_area }
+link = { eu5 = gilak_culture ck3 = persian region = mazandaran_area }
+
+# parsi and saka are left to the dynamic culture converter.
+# Indo-Aryan
+link = { eu5 = bundeli ck3 = hindustani region = gondwana_area region = rajputana_area }
+link = { eu5 = magahi ck3 = hindustani region = jharkhand_area region = mithila_area }
+link = { eu5 = awadhi ck3 = hindustani region = awadh_area }
+link = { eu5 = bhojpuri_culture ck3 = hindustani region = bhojpur_area }
+link = { eu5 = braji ck3 = hindustani region = doab_area }
+link = { eu5 = chhattisgarhi ck3 = hindustani region = chota_nagpur_area }
+link = { eu5 = dehlavi ck3 = hindustani region = rokhilkhand_area }
+link = { eu5 = garhwali ck3 = hindustani region = nepal_area }
+link = { eu5 = malvi ck3 = rajput region = malwa_area }
+link = { eu5 = marwari ck3 = rajput region = rajputana_area }
+
+# Tibetan
+link = { eu5 = utsang_culture ck3 = bodpa ck3 = tsangpa region = ngari_area region = tsang_area region = u_area }
+link = { eu5 = amdowa_culture ck3 = bodpa ck3 = tsangpa region = amdo_area region = longyou_area }
+link = { eu5 = changpa_culture ck3 = bodpa ck3 = tsangpa region = changtang_area }
+link = { eu5 = khampa_culture ck3 = bodpa ck3 = tsangpa region = kham_area }
+
+# tangut is left to the dynamic culture converter.
+# Burman
+link = { eu5 = burmese_culture ck3 = burmese region = irrawady_area }
+link = { eu5 = danu_culture ck3 = burmese region = shan_highland_area }
+link = { eu5 = rakhine_culture ck3 = burmese region = arakhan_area }
+
+# Chinese
+link = { eu5 = jin_culture ck3 = han region = datong_area region = hebei_area region = hexi_area region = shanxi_area }
+link = { eu5 = shu_culture ck3 = han region = chuandong_area region = chuannan_area region = chuanxi_area }
+link = { eu5 = jianghuai_culture ck3 = han region = huaidong_area region = huaixi_area }
+link = { eu5 = jilu_culture ck3 = han region = shandong_area region = yannan_area }
+link = { eu5 = liang_culture ck3 = han region = gansu_area region = longyou_area }
+link = { eu5 = wu_culture ck3 = han region = jiangnan_area region = zhejiang_area }
+link = { eu5 = yan_culture ck3 = han region = beiping_area region = yanbei_area }
+link = { eu5 = changde_culture ck3 = han region = wuling_area }
+link = { eu5 = chu_culture ck3 = han region = hubei_area }
+link = { eu5 = gan_culture ck3 = han region = jiangxi_area }
+link = { eu5 = guangxin_culture ck3 = han region = guangxi_area }
+link = { eu5 = jiaodong_culture ck3 = han region = haiyou_area }
+link = { eu5 = leizhou_culture ck3 = han region = haibei_hainan_area }
+link = { eu5 = liaodong_culture ck3 = han region = liaodong_area }
+link = { eu5 = minnan_culture ck3 = han region = fujian_area }
+link = { eu5 = qin_culture ck3 = han region = shaanxi_area }
+link = { eu5 = yongzhou_culture ck3 = han region = hunan_area }
+link = { eu5 = yuehai_culture ck3 = han region = guangdong_area }
+link = { eu5 = zhongyuan_culture ck3 = han region = henan_area }
+
+# Tai and Viet
+link = { eu5 = tai_nua_culture ck3 = tai region = assam_area region = dali_area region = kachin_area region = shan_highland_area }
+link = { eu5 = dambro_culture ck3 = tai region = malay_peninsula_area }
+link = { eu5 = khon_muang_culture ck3 = tai region = northern_tai_highland_area }
+link = { eu5 = tai_lu_culture ck3 = tai region = yunnan_area }
+link = { eu5 = thai_culture ck3 = tai region = chao_phraya_area }
+link = { eu5 = saigoku_culture ck3 = japanese region = hokurikudou_area region = kinai_area region = nankaidou_area region = sanindou_area region = sanyoudou_area }
+link = { eu5 = tougoku_culture ck3 = japanese region = toukaidou_area region = tousandou_area }
+link = { eu5 = kyushu_culture ck3 = japanese region = saikaidou_area }
+link = { eu5 = touhoku_culture ck3 = japanese region = ou_area }
+link = { eu5 = javanese_culture ck3 = javanese region = java_area }
+link = { eu5 = kayan_culture ck3 = dayak region = north_borneo_area }
+link = { eu5 = ngaju_culture ck3 = dayak region = south_borneo_area }
+link = { eu5 = hiligaynon_culture ck3 = bisayan region = visayas_area }
+link = { eu5 = tobelo_culture ck3 = maluku region = moluccas_area }
+link = { eu5 = adzera_culture ck3 = papuan region = momase_area }
+link = { eu5 = bamu_culture ck3 = papuan region = kerema_area }
+link = { eu5 = buruwai_culture ck3 = papuan region = wanin_area }
+link = { eu5 = iwur_culture ck3 = papuan region = anim_ha_area }
+link = { eu5 = maia_culture ck3 = papuan region = papua_area }
+link = { eu5 = muyua_culture ck3 = papuan region = milne_area }
+link = { eu5 = naasioi_culture ck3 = papuan region = tinputz_area }
+link = { eu5 = patpatar_culture ck3 = papuan region = bismarck_area }
+link = { eu5 = eastern_kru ck3 = kru region = kong_area region = kru_area }
+
+# East African
+link = { eu5 = amhara ck3 = ethiopian region = central_ethiopia_area }
+link = { eu5 = gurage ck3 = ethiopian region = southern_ethiopia_area }
+link = { eu5 = tigrinya ck3 = ethiopian region = northern_ethiopia_area }
+link = { eu5 = shona_culture ck3 = east_bantu region = limpopo_area region = save_area region = zambezi_area }
+link = { eu5 = makhuwa_culture ck3 = east_bantu region = mozambique_area region = ruvuma_lurio_area }
+link = { eu5 = matuumbi_culture ck3 = east_bantu region = rufiji_area }
+link = { eu5 = mbugu_culture ck3 = east_bantu region = tana_area }
+link = { eu5 = nyamwezi_culture ck3 = east_bantu region = igombe_area }
+link = { eu5 = rukwa_culture ck3 = east_bantu region = malawi_area }
+link = { eu5 = rwanda_culture ck3 = east_bantu region = victoria_area }
+link = { eu5 = seuta_culture ck3 = east_bantu region = wami_area }
+link = { eu5 = ashkenazi ck3 = hebrew region = alsace_area region = anjou_area region = bohemia_area region = brabant_area region = brandenburg_area region = burgundy_area region = champagne_area region = flanders_area region = greater_poland_area region = hesse_area region = holland_area region = holstein_area region = ile_de_france_area region = lesser_poland_area region = lorraine_area region = lower_saxony_area region = lyonnais_area region = mazovia_area region = moravia_area region = normandy_area region = orleanais_area region = picardy_area region = poitou_area region = pomerania_area region = rhineland_area region = savoy_area region = silesia_area region = slovakia_area region = styria_area region = swabia_area region = transdanubia_area region = upper_rhine_area region = upper_saxony_area region = wallonia_area region = westphalia_area }
+link = { eu5 = sephardi ck3 = hebrew region = andalusia_area region = aragon_area region = auvergne_area region = balearics_area region = castile_area region = catalonia_area region = extremadura_area region = galicia_area region = gascony_area region = granada_area region = guyenne_area region = languedoc_area region = leon_area region = limousin_province region = murcia_area region = navarre_area region = north_portugal_area region = provence_area region = south_portugal_area region = toledo_area region = valencia_area }
+link = { eu5 = italki ck3 = hebrew region = abruzzo_area region = apulia_area region = basilicata_area region = campania_area region = emilia_area region = lazio_area region = liguria_area region = lombardy_area region = marche_area region = piemonte_area region = tuscany_area region = veneto_area }
+link = { eu5 = romanyoti ck3 = hebrew region = aegean_archipelago_area region = cappadocia_area region = central_anatolia_area region = cilicia_area region = macedonia_area region = marmara_area region = morea_area region = northern_greece_area region = pontus_area region = thrace_area region = west_anatolia_area }
+link = { eu5 = mustaarabi ck3 = hebrew region = algiers_area region = atlas_high_plateau region = cyrenaica_area region = morocco_area region = sus_area region = tripolitania_area region = tunis_area }
+link = { eu5 = kalimi ck3 = hebrew region = azerbaijan_area region = fars_area region = iraq_ajam_area region = kordestan_area }
+link = { eu5 = mizrahi ck3 = hebrew region = iraq_arabi_area region = levant_area region = lower_egypt_area }
+link = { eu5 = teimani ck3 = hebrew region = north_yemen_area region = south_yemen_area }
+link = { eu5 = beyte_yisrael ck3 = hebrew region = central_ethiopia_area }
+link = { eu5 = gurji ck3 = hebrew region = georgia_area }
+link = { eu5 = qayfengi ck3 = hebrew region = henan_area }

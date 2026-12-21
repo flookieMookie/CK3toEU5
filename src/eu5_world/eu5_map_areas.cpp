@@ -43,6 +43,12 @@ void eu5::MapAreas::Parse(std::istream& input_stream)
       {
          return;
       }
+      auto& places = places_of_location_[previous_word];
+      if (places.empty())
+      {
+         places.push_back(previous_word);
+         places.insert(places.end(), open_blocks.rbegin(), open_blocks.rend());
+      }
       for (auto block = open_blocks.rbegin(); block != open_blocks.rend(); ++block)
       {
          if (block->ends_with("_area"))
@@ -125,6 +131,15 @@ std::optional<std::string> eu5::MapAreas::RegionOf(const std::string& location) 
       return region->second;
    }
    return std::nullopt;
+}
+
+std::vector<std::string> eu5::MapAreas::PlacesOf(const std::string& location) const
+{
+   if (const auto places = places_of_location_.find(location); places != places_of_location_.end())
+   {
+      return places->second;
+   }
+   return {location};
 }
 
 std::optional<std::string> eu5::MapAreas::SubContinentOf(const std::string& location) const

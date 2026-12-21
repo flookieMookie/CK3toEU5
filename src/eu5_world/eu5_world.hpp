@@ -41,11 +41,13 @@ class Wars;
 namespace mappers
 {
 class Mappers;
-}
+class RegionalCultureMapper;
+}  // namespace mappers
 
 namespace eu5
 {
 class VanillaCountries;
+class MapAreas;
 
 // Which CK3 vassals become EU5 countries of their own - subjects of their liege - rather than land
 // of their liege's country.
@@ -64,6 +66,19 @@ struct VassalOptions
    bool de_jure_cores = true;
    // Whether CK3's tribal confederations stay EU5's, or their members go their own way.
    bool confederations = true;
+   // Whether every country knows the regions of its own land, as CK3's rulers did, or only what
+   // EU5's 1337 owner of its capital knew and the areas it holds.
+   bool ck3_discovery = true;
+   // Whether land the CK3 save developed beyond ordinary gets a development bonus, or EU5's own
+   // development stands everywhere.
+   bool ck3_development = true;
+   // Whether the people keep the cultures and faiths EU5 gives them in 1337, with only rulers
+   // keeping CK3's.
+   bool vanilla_cultures = false;
+   // For cultures split by where they live: the rules, and EU5's map to place each location by.
+   // Null for one EU5 culture per CK3 culture, the default.
+   const mappers::RegionalCultureMapper* regional_cultures = nullptr;
+   const MapAreas* map_areas = nullptr;
 };
 
 // A CK3 tribal confederation that stays one in EU5: its members by tag, its leader among them.
@@ -206,6 +221,8 @@ class EU5World
    // EU5's Holy Roman Empire, in a world that has one.
    [[nodiscard]] const auto& GetEmpire() const { return empire_; }
    [[nodiscard]] const auto& GetConfederations() const { return confederations_; }
+   // Whether countries know the regions of their own land, or only what EU5's 1337 countries knew.
+   [[nodiscard]] bool GetCK3Discovery() const { return ck3_discovery_; }
    // Every EU5 location any converted country holds.
    [[nodiscard]] std::set<std::string> GetConvertedLocations() const;
    // Each allied pair of independent countries, as tags, once.
@@ -396,6 +413,8 @@ class EU5World
    std::map<std::string, int> location_development_;
    std::map<std::string, int> development_bonuses_;
    int development_baseline_ = 0;
+   bool ck3_discovery_ = true;
+   bool ck3_development_ = true;
 
    std::size_t realms_without_tag_ = 0;
    std::size_t counties_without_baronies_ = 0;
@@ -406,6 +425,10 @@ class EU5World
    std::size_t capitals_moved_ = 0;
    std::size_t capitals_moved_away_ = 0;
    std::size_t cultures_replaced_ = 0;
+   std::size_t regional_cultures_ = 0;
+   bool vanilla_cultures_ = false;
+   const mappers::RegionalCultureMapper* regional_culture_mapper_ = nullptr;
+   const MapAreas* map_areas_ = nullptr;
    // Countries whose ruler and people differ, and which of the two the country followed.
    std::size_t minority_faith_rulers_ = 0;
    std::size_t faiths_without_followers_ = 0;

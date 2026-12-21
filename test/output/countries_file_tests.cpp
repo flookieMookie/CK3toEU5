@@ -144,6 +144,25 @@ TEST(OutputCountriesFileTests,
        WriteDiscoveries({"paris", "rome", "nowhere"}, vanilla_france, map_areas));
 }
 
+TEST(OutputCountriesFileTests,
+    WithEU5sMapACountryKnowsWhatItsCapitalsOwnerKnew)  // NOLINT : clang-tidy doens't like gtest
+{
+   std::stringstream definitions;
+   definitions
+       << "europe = { western_europe = { france_region = { ile_de_france_area = { paris_province = { paris } } }\n";
+   definitions << "   italy_region = { lazio_area = { roma_province = { rome } } } } }\n";
+   const eu5::MapAreas map_areas(definitions);
+   const std::string vanilla_france =
+       "\tFRA = {\n\t\tinclude = \"expl_northern_europe\"\n\t\tdiscovered_areas = {\n\t\t\tbrittany_area # Breton\n"
+       "\t\t}\n\t\tdiscovered_regions = { iberia_region }\n\t}\n";
+
+   EXPECT_EQ(
+       "\t\t\tinclude = \"expl_northern_europe\"\n"
+       "\t\t\tdiscovered_areas = { brittany_area ile_de_france_area lazio_area }\n"
+       "\t\t\tdiscovered_regions = { iberia_region }\n",
+       WriteDiscoveries({"paris", "rome", "nowhere"}, vanilla_france, map_areas, false));
+}
+
 TEST(OutputCountriesFileTests, LandUnownedIn1337StillKnowsItsOwnRegions)  // NOLINT : clang-tidy doens't like gtest
 {
    std::stringstream definitions;

@@ -94,6 +94,19 @@ configuration::Configuration configuration::LoadConfiguration(const path& config
       Log(LogLevel::Info) << "\tTribal confederations stay together: "
                           << (configuration.GetConfederations() ? "yes" : "no");
    });
+   configuration_parser.registerKeyword("discovery", [&configuration](std::istream& stream) {
+      configuration.SetCK3Discovery(commonItems::getString(stream) != "vanilla");
+      Log(LogLevel::Info) << "\tCountries know the map of: " << (configuration.GetCK3Discovery() ? "CK3" : "EU5");
+   });
+   configuration_parser.registerKeyword("development", [&configuration](std::istream& stream) {
+      configuration.SetCK3Development(commonItems::getString(stream) != "vanilla");
+      Log(LogLevel::Info) << "\tDevelopment comes from: " << (configuration.GetCK3Development() ? "CK3" : "EU5");
+   });
+   configuration_parser.registerKeyword("cultures", [&configuration](std::istream& stream) {
+      const auto cultures = commonItems::getString(stream);
+      configuration.SetCultures(cultures == "regional" || cultures == "vanilla" ? cultures : "one_to_one");
+      Log(LogLevel::Info) << "\tCultures convert: " << configuration.GetCultures();
+   });
    configuration_parser.registerKeyword("start_date", [&configuration](std::istream& stream) {
       configuration.SetStartDate(commonItems::getString(stream));
       Log(LogLevel::Info) << "\tEU5 starts in: " << configuration.GetStartDate();

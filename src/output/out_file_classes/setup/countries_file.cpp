@@ -379,7 +379,8 @@ std::map<std::string, std::vector<std::string>> out::TemplatesOfCountries(const 
 
 std::string out::WriteDiscoveries(const std::vector<std::string>& locations,
     const std::string& capital_owner_block,
-    const eu5::MapAreas& map_areas)
+    const eu5::MapAreas& map_areas,
+    bool ck3_discovery)
 {
    static const std::regex kExploration(R"re(include\s*=\s*"(expl_[a-z_]+)")re");
    static const std::regex kComment("#[^\n]*");
@@ -391,20 +392,50 @@ std::string out::WriteDiscoveries(const std::vector<std::string>& locations,
    {
       output << "\t\t\tinclude = \"" << (*include)[1].str() << "\"\n";
    }
-   std::set<std::string> regions;
-   for (const auto& location: locations)
+
+   // What the country knows besides: with CK3's map, the regions of its land; with EU5's, what the
+   // 1337 owner of its capital knew besides its templates, and the areas of its own land, so it at
+   // least knows where it is.
+   std::map<std::string, std::set<std::string>> known;
+   if (ck3_discovery)
    {
-      if (const auto region = map_areas.RegionOf(location))
+      for (const auto& location: locations)
       {
-         regions.insert(*region);
+         if (const auto region = map_areas.RegionOf(location))
+         {
+            known["discovered_regions"].insert(*region);
+         }
       }
    }
-   if (!regions.empty())
+   else
    {
-      output << "\t\t\tdiscovered_regions = {";
-      for (const auto& region: regions)
+      static const std::regex kKnown(R"re(\b(discovered_(?:regions|areas|provinces))\s*=\s*\{([^}]*)\})re");
+      static const std::regex kName("[A-Za-z0-9_']+");
+      for (auto list = std::sregex_iterator(owner_block.begin(), owner_block.end(), kKnown);
+          list != std::sregex_iterator();
+          ++list)
       {
-         output << " " << region;
+         const auto names = (*list)[2].str();
+         for (auto name = std::sregex_iterator(names.begin(), names.end(), kName); name != std::sregex_iterator();
+             ++name)
+         {
+            known[(*list)[1].str()].insert(name->str());
+         }
+      }
+      for (const auto& location: locations)
+      {
+         if (const auto area = map_areas.AreaOf(location))
+         {
+            known["discovered_areas"].insert(*area);
+         }
+      }
+   }
+   for (const auto& [kind, names]: known)
+   {
+      output << "\t\t\t" << kind << " = {";
+      for (const auto& name: names)
+      {
+         output << " " << name;
       }
       output << " }\n";
    }
@@ -684,7 +715,8 @@ void CountriesFile::Create(const std::filesystem::path& folder_path)
           religion_group,
           WriteDiscoveries(country->GetLocations(),
               capital_owner == nullptr ? std::string() : capital_owner->block,
-              map_areas_),
+              map_areas_,
+              eu5_world_.GetCK3Discovery()),
           eu5_world_.GetConversionDate(),
           reform,
           eu5_world_.GetTextKeys());

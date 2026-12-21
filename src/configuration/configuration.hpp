@@ -37,6 +37,14 @@ class Configuration
    [[nodiscard]] bool GetDeJureCores() const { return de_jure_cores_; }
    // Whether tribal confederations stay together: confederations = "yes" (the default) or "no".
    [[nodiscard]] bool GetConfederations() const { return confederations_; }
+   // What countries know of the map: discovery = "ck3" (the default), the regions of their land, or
+   // "vanilla", what EU5's 1337 countries knew.
+   [[nodiscard]] bool GetCK3Discovery() const { return ck3_discovery_; }
+   // Whether CK3's development carries over: development = "ck3" (the default) or "vanilla".
+   [[nodiscard]] bool GetCK3Development() const { return ck3_development_; }
+   // How the people's cultures convert: cultures = "one_to_one" (the default), "regional" (by where
+   // they live) or "vanilla" (EU5's own, faiths too; rulers keep CK3's).
+   [[nodiscard]] const std::string& GetCultures() const { return cultures_; }
 
    // The day the converted game starts: start_date = "1337" (the default), "ck3" for the save's own, or
    // a year or date.
@@ -54,6 +62,9 @@ class Configuration
    void SetImperialPrinces(bool imperial_princes);
    void SetDeJureCores(bool de_jure_cores) { de_jure_cores_ = de_jure_cores; }
    void SetConfederations(bool confederations) { confederations_ = confederations; }
+   void SetCK3Discovery(bool ck3_discovery) { ck3_discovery_ = ck3_discovery; }
+   void SetCK3Development(bool ck3_development) { ck3_development_ = ck3_development; }
+   void SetCultures(const std::string& cultures) { cultures_ = cultures; }
    void SetStartDate(const std::string& start_date) { start_date_ = start_date; }
 
    void Validate(const commonItems::ConverterVersion& converter_version) const;
@@ -71,6 +82,9 @@ class Configuration
    bool imperial_princes_ = true;
    bool de_jure_cores_ = true;
    bool confederations_ = true;
+   bool ck3_discovery_ = true;
+   bool ck3_development_ = true;
+   std::string cultures_ = "one_to_one";
    std::string start_date_ = "1337";
 
 

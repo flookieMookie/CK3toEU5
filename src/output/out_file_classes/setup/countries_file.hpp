@@ -44,10 +44,12 @@ namespace out
 // What a converted country has discovered of the world, as lines of its country block. Without any,
 // EU5 shows the player nothing but their own land. It takes the exploration of the country that held
 // its capital in EU5's 1337 - vanilla's include = "expl_..." templates - and knows every region its
-// own land lies in.
+// own land lies in. With ck3_discovery off it knows instead what that country knew and the areas of
+// its own land.
 [[nodiscard]] std::string WriteDiscoveries(const std::vector<std::string>& locations,
     const std::string& capital_owner_block,
-    const eu5::MapAreas& map_areas);
+    const eu5::MapAreas& map_areas,
+    bool ck3_discovery = true);
 
 // Where a converted country sits between centralised and decentralised - EU5's own feudal monarchies
 // start around +40, decentralised - from its CK3 ruler's crown or tribal authority law: the weaker
