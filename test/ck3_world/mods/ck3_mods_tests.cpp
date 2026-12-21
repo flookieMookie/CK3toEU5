@@ -1,6 +1,7 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <system_error>
 
 #include "gtest/gtest.h"
 #include "src/ck3_world/cultures/culture_localization.hpp"

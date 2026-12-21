@@ -1,0 +1,47 @@
+name: "Linux build"
+
+# Builds the converter itself on Linux and runs its tests there. There is no Linux launcher: the
+# converter reads configuration.txt from its own folder.
+on:
+  push:
+    branches: [ beta ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test
+    if: github.repository_owner != 'ParadoxGameConverters'
+    runs-on: ubuntu-24.04
+
+    steps:
+    - name: "Cloning repo"
+      uses: actions/checkout@v7
+
+    - name: "Cloning submodules"
+      run: git submodule update --init --recursive external/commonItems
+
+    - name: Install build tools
+      run: sudo apt-get update && sudo apt-get install -y g++-14 ninja-build
+
+    - name: Configure cmake
+      run: cmake --preset x64-release-linux -DCMAKE_C_COMPILER=gcc-14 -DCMAKE_CXX_COMPILER=g++-14
+
+    - name: Build
+      run: cmake --build --preset build-x64-release-linux --target CK3toEU5 CK3toEU5Tests
+
+    - name: Run tests
+      working-directory: build/test/Release-Linux
+      run: ./CK3toEU5Tests --gtest_brief=1
+
+    - name: Keep the converter
+      uses: actions/upload-artifact@v7
+      with:
+        name: CK3toEU5-linux
+        path: build/Release-Linux/CK3toEU5

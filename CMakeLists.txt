@@ -26,7 +26,7 @@ elseif (PLATFORM STREQUAL "Linux")
 		set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g -O0 -fprofile-arcs -ftest-coverage -fno-inline -fno-inline-small-functions -fno-default-inline")
 		set(CMAKE_CXX_OUTPUT_EXTENSION_REPLACE ON)
 	else (COVERAGE STREQUAL true)
-		set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g -O0 -Wall")
+		set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall")
 	endif (COVERAGE STREQUAL true)
 endif (PLATFORM STREQUAL "Windows")
 
@@ -43,7 +43,15 @@ add_library(
 
 
 #### Fronter ####
+# The official converter's launcher. On Linux it needs wxWidgets and curl, which the converter itself
+# doesn't, so there it is only built when asked for: -DBUILD_FRONTER=ON.
+if (PLATFORM STREQUAL "Linux")
+	option(BUILD_FRONTER "Build the Fronter" OFF)
+else (PLATFORM STREQUAL "Linux")
+	option(BUILD_FRONTER "Build the Fronter" ON)
+endif (PLATFORM STREQUAL "Linux")
 
+if (BUILD_FRONTER)
 if (PLATFORM STREQUAL "Windows")
 	link_directories("./external/Fronter/external/wxWidgets/3.2.1/lib/vc14x_x64_dll")
 	link_directories("./external/Fronter/external/curl/lib")
@@ -166,6 +174,7 @@ elseif (PLATFORM STREQUAL "Linux" AND NOT RUN_CLANG_TIDY)
 		WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
 	)
 endif (PLATFORM STREQUAL "Windows" AND NOT RUN_CLANG_TIDY)
+endif (BUILD_FRONTER)
 
 
 #### Converter ####
@@ -295,6 +304,10 @@ set(CONVERTER_SOURCES ${CONVERTER_SOURCES} "src/eu5_world/eu5_vanilla_characters
 set(CONVERTER_SOURCES ${CONVERTER_SOURCES} "src/eu5_world/eu5_world.cpp")
 
 link_directories("./external/rakaly")
+if (PLATFORM STREQUAL "Linux")
+	# librakaly.so is looked for next to the program, as Windows does with its DLL.
+	set(CMAKE_BUILD_RPATH "$ORIGIN")
+endif (PLATFORM STREQUAL "Linux")
 
 add_subdirectory(external/commonItems EXCLUDE_FROM_ALL)
 
@@ -340,6 +353,8 @@ if (NOT RUN_CLANG_TIDY)
 	file(COPY "province_mappings.txt" DESTINATION "${CONVERTER_OUTPUT_DIRECTORY}/configurables")
 	if (PLATFORM STREQUAL "Windows")
 		configure_file("external/rakaly/rakaly.dll" "${FRONTER_OUTPUT_DIRECTORY}/CK3toEU5/rakaly.dll" COPYONLY)
+	elseif (PLATFORM STREQUAL "Linux")
+		configure_file("external/rakaly/librakaly.so" "${CONVERTER_OUTPUT_DIRECTORY}/librakaly.so" COPYONLY)
 	endif (PLATFORM STREQUAL "Windows")
 	add_custom_command(TARGET CK3toEU5 POST_BUILD WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} COMMAND git rev-parse HEAD > ${CONVERTER_OUTPUT_DIRECTORY}/../commit_id.txt)
 endif (NOT RUN_CLANG_TIDY)
@@ -468,6 +483,8 @@ endif (PLATFORM STREQUAL "Windows")
 file(COPY "data/test_files" DESTINATION "${TEST_OUTPUT_DIRECTORY}")
 if (PLATFORM STREQUAL "Windows")
 	configure_file("external/rakaly/rakaly.dll" "${TEST_OUTPUT_DIRECTORY}/rakaly.dll" COPYONLY)
+elseif (PLATFORM STREQUAL "Linux")
+	configure_file("external/rakaly/librakaly.so" "${TEST_OUTPUT_DIRECTORY}/librakaly.so" COPYONLY)
 endif (PLATFORM STREQUAL "Windows")
 
 target_link_libraries(CK3toEU5Tests LINK_PUBLIC CK3toEU5lib GtestLib)
