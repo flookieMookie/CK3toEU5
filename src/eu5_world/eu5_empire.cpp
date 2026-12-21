@@ -113,7 +113,8 @@ std::map<long long, std::vector<TitlePtr>> eu5::TakePrinces(const std::vector<Ti
 
 std::shared_ptr<ck3::Title> eu5::EmperorsOwnTitle(const std::vector<TitlePtr>& domain,
     const TitlePtr& capital_county,
-    const IdTitleMap& id_title_map)
+    const IdTitleMap& id_title_map,
+    const std::string& crown)
 {
    std::vector<TitlePtr> counties;
    std::map<long long, int> own_counties;
@@ -139,7 +140,7 @@ std::shared_ptr<ck3::Title> eu5::EmperorsOwnTitle(const std::vector<TitlePtr>& d
    TitlePtr highest;
    for (const auto& title: domain)
    {
-      if (!title || title->GetLevel() < ck3::Level::kDuchy || title->GetKey() == kHolyRomanEmpireTitle)
+      if (!title || title->GetLevel() < ck3::Level::kDuchy || title->GetKey() == crown)
       {
          continue;
       }

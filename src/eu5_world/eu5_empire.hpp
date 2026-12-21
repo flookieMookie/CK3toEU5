@@ -33,7 +33,8 @@ inline constexpr const char* kHolyRomanEmpireTitle = "e_hre";
 // it is the one with his capital, then the one with more of his land. Null when he holds no land.
 [[nodiscard]] std::shared_ptr<ck3::Title> EmperorsOwnTitle(const std::vector<std::shared_ptr<ck3::Title>>& domain,
     const std::shared_ptr<ck3::Title>& capital_county,
-    const std::map<long long, std::shared_ptr<ck3::Title>>& id_title_map);
+    const std::map<long long, std::shared_ptr<ck3::Title>>& id_title_map,
+    const std::string& crown = kHolyRomanEmpireTitle);
 
 // A country in the Empire, as far as its place there goes.
 struct ImperialCountry
@@ -66,6 +67,16 @@ struct HolyRomanEmpire
 // emperor, who have to rule themselves and share his faith: those who did in CK3 come first, then the
 // greatest. Any other bishop is a prelate, and any other prince or city a prince of the Empire.
 [[nodiscard]] HolyRomanEmpire ArrangeEmpire(const std::string& emperor, std::vector<ImperialCountry> countries);
+
+// EU5's Middle Kingdom: who holds the Mandate of Heaven, and those subject to them.
+struct MiddleKingdom
+{
+   std::string emperor;
+   std::vector<std::string> members;  // the emperor first
+   // Whether the emperor holds China in CK3, or only the most of it.
+   bool holds_china = false;
+   std::optional<date> reign_start;
+};
 
 }  // namespace eu5
 

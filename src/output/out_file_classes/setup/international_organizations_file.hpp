@@ -47,6 +47,12 @@ struct OrganizationMembership
     const std::string& emperors_id,
     const std::set<std::string>& religion_laws);
 
+// EU5's entry for its Middle Kingdom, with its regions, laws and authority, under whoever holds the
+// Mandate of Heaven now. Empty when the entry has no members to replace.
+[[nodiscard]] std::optional<std::string> RefoundMiddleKingdom(const std::string& organization,
+    const eu5::MiddleKingdom& middle_kingdom,
+    const std::string& emperors_id);
+
 // Writes EU5's international organisations - churches, patriarchates, sects, the HRE, the
 // Ilkhanate - fitted to the converted world. Left as they were, they named countries the conversion
 // replaced, which EU5 rejects as countries that don't exist.

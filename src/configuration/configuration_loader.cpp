@@ -39,6 +39,22 @@ std::string EnsureOutputNameNotEmpty(const std::string& output_name, const path&
 }  // namespace
 
 
+std::set<std::string> configuration::SplitKeys(const std::string& list)
+{
+   std::set<std::string> keys;
+   std::istringstream stream(list);
+   for (std::string key; std::getline(stream, key, ',');)
+   {
+      std::erase(key, ' ');
+      if (!key.empty())
+      {
+         keys.insert(key);
+      }
+   }
+   return keys;
+}
+
+
 configuration::Configuration configuration::LoadConfiguration(const path& configuration_file)
 {
    commonItems::parser configuration_parser;
@@ -85,6 +101,32 @@ configuration::Configuration configuration::LoadConfiguration(const path& config
       Log(LogLevel::Info) << "\tThe Holy Roman Empire becomes "
                           << (configuration.GetImperialPrinces() ? "EU5's, with its princes" : "one country");
    });
+   configuration_parser.registerKeyword("hre_title", [&configuration](std::istream& stream) {
+      const auto title = commonItems::getString(stream);
+      if (title == "none")
+      {
+         configuration.SetImperialPrinces(false);
+      }
+      else if (!title.empty())
+      {
+         configuration.SetImperialTitle(title);
+      }
+      Log(LogLevel::Info) << "\tEU5's Holy Roman Empire is CK3's: " << title;
+   });
+   configuration_parser.registerKeyword("shatter_empires", [&configuration](std::istream& stream) {
+      configuration.SetShatterEmpires(commonItems::getString(stream));
+      Log(LogLevel::Info) << "\tEmpires that break up: " << configuration.GetShatterEmpires();
+   });
+   configuration_parser.registerKeyword("shatter_to", [&configuration](std::istream& stream) {
+      configuration.SetShatterToDukes(commonItems::getString(stream) == "dukes");
+      Log(LogLevel::Info) << "\tDivided empires break up into: "
+                          << (configuration.GetShatterToDukes() ? "dukes" : "kings");
+   });
+   configuration_parser.registerKeyword("celestial", [&configuration](std::istream& stream) {
+      const auto celestial = commonItems::getString(stream);
+      configuration.SetCelestial(celestial == "hegemon" || celestial == "none" ? celestial : "biggest");
+      Log(LogLevel::Info) << "\tThe Mandate of Heaven goes to: " << configuration.GetCelestial();
+   });
    configuration_parser.registerKeyword("dejure", [&configuration](std::istream& stream) {
       configuration.SetDeJureCores(commonItems::getString(stream) != "no");
       Log(LogLevel::Info) << "\tCores on de jure land others hold: " << (configuration.GetDeJureCores() ? "yes" : "no");
@@ -113,16 +155,7 @@ configuration::Configuration configuration::LoadConfiguration(const path& config
    });
    // A comma separated list of primary title keys: "e_hre,k_france".
    configuration_parser.registerKeyword("vassal_realms", [&configuration](std::istream& stream) {
-      std::set<std::string> realms;
-      std::istringstream keys(commonItems::getString(stream));
-      for (std::string key; std::getline(keys, key, ',');)
-      {
-         if (!key.empty())
-         {
-            realms.insert(key);
-         }
-      }
-      configuration.SetVassalRealms(std::move(realms));
+      configuration.SetVassalRealms(configuration::SplitKeys(commonItems::getString(stream)));
    });
 
    configuration_parser.parseFile(configuration_file);

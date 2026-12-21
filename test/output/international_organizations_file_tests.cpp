@@ -184,4 +184,35 @@ TEST(OutputInternationalOrganizationsTests, OnlyAnEntryWithMembersIsAnEmpire)  /
            .has_value());
 }
 
+TEST(OutputInternationalOrganizationsTests,
+    TheMandateGoesToWhoeverHoldsItNow)  // NOLINT : clang-tidy doens't like gtest
+{
+   const std::string yuan =
+       "\tadd_international_organization = {\n"
+       "\t\ttype = middle_kingdom\n"
+       "\t\tmembers = { CHI DAI }\n"
+       "\t\tregions = { north_china_region }\n"
+       "\t\tleader = CHI\n"
+       "\t\tcelestial_governor = { KOR }\n"
+       "\t\truler_term = { character = kublai_khan start_date = 1271.12.18 }\n"
+       "\t\tvariables = { celestial_authority = 75 num_of_celestial_governors = 1 }\n"
+       "\t}\n";
+   eu5::MiddleKingdom middle_kingdom;
+   middle_kingdom.emperor = "SNG";
+   middle_kingdom.members = {"SNG", "NZH"};
+   middle_kingdom.reign_start = date(1330, 1, 1);
+   const auto refounded = RefoundMiddleKingdom(yuan, middle_kingdom, "ck3_char_9");
+   ASSERT_TRUE(refounded.has_value());
+   EXPECT_EQ(
+       "\tadd_international_organization = {\n"
+       "\t\ttype = middle_kingdom\n"
+       "\t\tmembers = {\n\t\t\tSNG NZH\n\t\t}\n"
+       "\t\tleader = SNG\n"
+       "\t\truler_term = { character = ck3_char_9 start_date = 1330.1.1 }\n"
+       "\t\tregions = { north_china_region }\n"
+       "\t\tvariables = { celestial_authority = 75 num_of_celestial_governors = 0 }\n"
+       "\t}\n",
+       *refounded);
+}
+
 }  // namespace out

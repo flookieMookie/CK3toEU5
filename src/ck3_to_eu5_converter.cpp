@@ -13,6 +13,7 @@
 #include "ck3_world/cultures/culture_localization.hpp"
 #include "ck3_world/mods/ck3_mods.hpp"
 #include "configuration/configuration.hpp"
+#include "configuration/configuration_loader.hpp"
 #include "eu5_world/eu5_map_areas.hpp"
 #include "eu5_world/eu5_start_date.hpp"
 #include "eu5_world/eu5_vanilla_countries.hpp"
@@ -71,20 +72,27 @@ void Converter::Convert()
                                  : (configuration_.GetVassals() == "dukes" ? ck3::Level::kDuchy : ck3::Level::kKingdom);
    vassal_options.realms = configuration_.GetVassalRealms();
    vassal_options.imperial_princes = configuration_.GetImperialPrinces();
+   vassal_options.imperial_title = configuration_.GetImperialTitle();
+   vassal_options.shatter_all_empires = configuration_.GetShatterEmpires() == "all";
+   if (configuration_.GetShatterEmpires() != "all" && configuration_.GetShatterEmpires() != "none")
+   {
+      vassal_options.shattered_empires = configuration::SplitKeys(configuration_.GetShatterEmpires());
+   }
+   vassal_options.shatter_to_dukes = configuration_.GetShatterToDukes();
+   vassal_options.celestial = configuration_.GetCelestial();
    vassal_options.de_jure_cores = configuration_.GetDeJureCores();
    vassal_options.confederations = configuration_.GetConfederations();
    vassal_options.ck3_discovery = configuration_.GetCK3Discovery();
    vassal_options.ck3_development = configuration_.GetCK3Development();
    vassal_options.vanilla_cultures = configuration_.GetCultures() == "vanilla";
    std::optional<mappers::RegionalCultureMapper> regional_cultures;
-   std::optional<eu5::MapAreas> map_areas;
+   const eu5::MapAreas map_areas(configuration_.GetEU5Directory());
+   vassal_options.map_areas = &map_areas;
    if (configuration_.GetCultures() == "regional")
    {
       regional_cultures.emplace(std::filesystem::path("configurables") / "culture_map_regional.txt");
       regional_cultures->KeepOnly(game_definitions.GetCultures());
-      map_areas.emplace(configuration_.GetEU5Directory());
       vassal_options.regional_cultures = &*regional_cultures;
-      vassal_options.map_areas = &*map_areas;
    }
    eu5::EU5World eu5_world(ck3_world, mappers, game_definitions, location_data, vassal_options);
    eu5_world.InheritLandLeftBehind(vanilla_countries);

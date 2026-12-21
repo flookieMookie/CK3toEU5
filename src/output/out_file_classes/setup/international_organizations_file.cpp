@@ -264,6 +264,50 @@ std::optional<std::string> out::FitOrganization(const std::string& organization,
    return fitted;
 }
 
+std::optional<std::string> out::RefoundMiddleKingdom(const std::string& organization,
+    const eu5::MiddleKingdom& middle_kingdom,
+    const std::string& emperors_id)
+{
+   static const std::set<std::string> kOfTheYuan = {"leader",
+       "celestial_governor",
+       "ruler_term",
+       "regnal_numbers",
+       "variables"};
+   const auto fields = FieldsOf(organization);
+   if (std::ranges::find(fields, "members", &Field::key) == fields.end())
+   {
+      return std::nullopt;
+   }
+
+   std::ostringstream output;
+   output << "\tadd_international_organization = {\n";
+   for (const auto& [key, text]: fields)
+   {
+      if (key == "members")
+      {
+         WriteNames(output, "members", middle_kingdom.members);
+         output << "\t\tleader = " << middle_kingdom.emperor << "\n";
+         if (!emperors_id.empty() && middle_kingdom.reign_start.has_value())
+         {
+            output << "\t\truler_term = { character = " << emperors_id
+                   << " start_date = " << *middle_kingdom.reign_start << " }\n";
+         }
+      }
+      else if (key == "variables")
+      {
+         // The Yuan's one celestial governor is Korea's king, who isn't there.
+         static const std::regex kGovernors(R"(num_of_celestial_governors\s*=\s*\d+)");
+         output << "\t\t" << std::regex_replace(text, kGovernors, "num_of_celestial_governors = 0") << "\n";
+      }
+      else if (!kOfTheYuan.contains(key) && TagsNamedIn(text).empty())
+      {
+         output << "\t\t" << text << "\n";
+      }
+   }
+   output << "\t}\n";
+   return output.str();
+}
+
 namespace out
 {
 
@@ -336,6 +380,19 @@ void InternationalOrganizationsFile::Create(const std::filesystem::path& folder_
       religion_laws = ReligionLaws(eu5_directory_);
    }
 
+   const auto& middle_kingdom = eu5_world_.GetMiddleKingdom();
+   std::string china_emperors_id;
+   if (middle_kingdom.has_value())
+   {
+      const auto china = std::ranges::find_if(eu5_world_.GetCountries(), [&middle_kingdom](const auto& country) {
+         return country->GetTag() == middle_kingdom->emperor;
+      });
+      if (china != eu5_world_.GetCountries().end() && (*china)->HasRuler())
+      {
+         china_emperors_id = (*china)->GetRulerId();
+      }
+   }
+
    bool refounded = false;
    int kept = 0;
    int dropped = 0;
@@ -348,6 +405,17 @@ void InternationalOrganizationsFile::Create(const std::filesystem::path& folder_
          return result;
       }
       auto result = FitOrganization(organization, membership);
+      // In a save without China on its map the Yuan still rule there, and only CK3's own hegemon of
+      // China would take the Mandate from them.
+      if (std::smatch type; middle_kingdom.has_value() && (middle_kingdom->holds_china || !result.has_value()) &&
+                            std::regex_search(organization, type, kType) && type[1].str() == "middle_kingdom")
+      {
+         result = RefoundMiddleKingdom(organization, *middle_kingdom, china_emperors_id);
+         if (result.has_value())
+         {
+            Log(LogLevel::Info) << "\t<> Gave " << middle_kingdom->emperor << " the Mandate of Heaven.";
+         }
+      }
       ++(result.has_value() ? kept : dropped);
       return result;
    });

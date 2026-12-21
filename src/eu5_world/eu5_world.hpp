@@ -62,6 +62,16 @@ struct VassalOptions
    // Whether the Holy Roman Empire becomes EU5's, with everyone under the emperor one of its princes
    // whatever the above, or one country like any other realm.
    bool imperial_princes = true;
+   // The CK3 title whose realm that is: the Holy Roman Empire's own, or another the player chose.
+   std::string imperial_title = "e_hre";
+   // The other empires whose vassals all go free, by the key of their primary title, or every one.
+   std::set<std::string> shattered_empires;
+   bool shatter_all_empires = false;
+   // Whether an empire that is divided is divided down to its dukes, or its kings keep theirs.
+   bool shatter_to_dukes = false;
+   // Who holds the Mandate of Heaven: "biggest", whoever holds China in CK3 or else the most of it;
+   // "hegemon", only who holds China; or "none".
+   std::string celestial = "biggest";
    // Whether countries hold cores on the land of their de jure titles that others hold.
    bool de_jure_cores = true;
    // Whether CK3's tribal confederations stay EU5's, or their members go their own way.
@@ -75,10 +85,11 @@ struct VassalOptions
    // Whether the people keep the cultures and faiths EU5 gives them in 1337, with only rulers
    // keeping CK3's.
    bool vanilla_cultures = false;
-   // For cultures split by where they live: the rules, and EU5's map to place each location by.
+   // EU5's map, to place each location by.
+   const MapAreas* map_areas = nullptr;
+   // For cultures split by where they live: the rules.
    // Null for one EU5 culture per CK3 culture, the default.
    const mappers::RegionalCultureMapper* regional_cultures = nullptr;
-   const MapAreas* map_areas = nullptr;
 };
 
 // A CK3 tribal confederation that stays one in EU5: its members by tag, its leader among them.
@@ -220,6 +231,8 @@ class EU5World
    [[nodiscard]] const auto& GetDependencies() const { return dependencies_; }
    // EU5's Holy Roman Empire, in a world that has one.
    [[nodiscard]] const auto& GetEmpire() const { return empire_; }
+   // EU5's Middle Kingdom, when someone holds the Mandate of Heaven.
+   [[nodiscard]] const auto& GetMiddleKingdom() const { return middle_kingdom_; }
    [[nodiscard]] const auto& GetConfederations() const { return confederations_; }
    // Whether countries know the regions of their own land, or only what EU5's 1337 countries knew.
    [[nodiscard]] bool GetCK3Discovery() const { return ck3_discovery_; }
@@ -306,6 +319,8 @@ class EU5World
    [[nodiscard]] static std::vector<std::string> LocationsUnder(const std::string& title_key, const Context& context);
    // Cores on the land of a country's de jure titles that another realm holds.
    void AssignDeJureCores(const Context& context);
+   // Gives the Mandate of Heaven to China's hegemon, or whoever holds the most of it.
+   void AssignMandate(const Context& context, const VassalOptions& vassal_options);
    struct TagChoice
    {
       std::string tag;
@@ -390,6 +405,7 @@ class EU5World
    const TextKeys* text_keys_;
    std::vector<Dependency> dependencies_;
    std::optional<HolyRomanEmpire> empire_;
+   std::optional<MiddleKingdom> middle_kingdom_;
    std::set<std::pair<std::string, std::string>> alliances_;
    std::vector<ConvertedWar> wars_;
    std::vector<ConvertedTruce> truces_;

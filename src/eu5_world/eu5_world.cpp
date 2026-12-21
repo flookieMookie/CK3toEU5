@@ -378,22 +378,47 @@ struct ImperialRulers
    std::set<long long> princes;
 };
 
-// Divides the Holy Roman Empire, if the save has one: its princes become independent realms beside the
-// others, and the emperor's is cut down to his own land.
-std::optional<ImperialRulers> DivideEmpire(std::vector<PendingRealm>& pending,
+// Frees everyone who answers to a ruler directly: each becomes an independent realm beside the others.
+// Down to dukes, those of them who are kings lose theirs too. Returns who went free.
+std::set<long long> FreeVassals(std::vector<PendingRealm>& pending,
+    const std::size_t index,
+    const bool to_dukes,
     const ck3::CK3World& ck3_world,
     const IdTitleMap& id_title_map,
     std::map<long long, std::vector<TitlePtr>>& de_facto_children)
 {
-   const auto empire = std::ranges::find_if(pending, [](const PendingRealm& realm) {
-      return realm.realm->GetPrimaryTitle()->GetKey() == eu5::kHolyRomanEmpireTitle;
-   });
-   // EU5 has only monarchs for emperors.
-   if (empire == pending.end() || eu5::GovernmentTypeFor(empire->realm->GetGovernment()) != "monarchy")
+   const auto smallest_vassal = pending[index].smallest_vassal;
+   const auto vassals = eu5::TakePrinces(pending[index].top_titles, pending[index].holder_id, de_facto_children);
+   std::set<long long> freed;
+   for (const auto& [vassal, titles]: vassals)
    {
-      return std::nullopt;
+      auto realm = MakeVassalRealm(titles, vassal, ck3_world, id_title_map);
+      if (!realm)
+      {
+         continue;
+      }
+      const auto is_king = realm->GetPrimaryTitle()->GetLevel() >= ck3::Level::kKingdom;
+      pending.emplace_back(PendingRealm{std::move(realm), titles, vassal, {}, smallest_vassal});
+      freed.insert(vassal);
+      if (to_dukes && is_king)
+      {
+         freed.merge(FreeVassals(pending, pending.size() - 1, to_dukes, ck3_world, id_title_map, de_facto_children));
+      }
    }
-   const auto holder = empire->realm->GetHolder();
+   return freed;
+}
+
+// Divides an empire: everyone under its ruler goes free, and his realm is cut down to his own land and
+// named after it. Returns who went free, or nothing if he has no land of his own to be left with.
+std::optional<std::set<long long>> DivideRealm(std::vector<PendingRealm>& pending,
+    const std::size_t index,
+    const bool to_dukes,
+    const ck3::CK3World& ck3_world,
+    const IdTitleMap& id_title_map,
+    std::map<long long, std::vector<TitlePtr>>& de_facto_children)
+{
+   const auto realm = pending[index].realm;
+   const auto holder = realm->GetHolder();
    std::vector<TitlePtr> domain;
    if (holder->GetCharacterRealm().has_value())
    {
@@ -405,33 +430,86 @@ std::optional<ImperialRulers> DivideEmpire(std::vector<PendingRealm>& pending,
          }
       }
    }
-   const auto own_title = eu5::EmperorsOwnTitle(domain, empire->realm->GetCapitalCounty(), id_title_map);
+   const auto own_title =
+       eu5::EmperorsOwnTitle(domain, realm->GetCapitalCounty(), id_title_map, realm->GetPrimaryTitle()->GetKey());
    if (!own_title)
    {
       return std::nullopt;
    }
 
-   ImperialRulers rulers{empire->realm->GetPrimaryTitle(), empire->holder_id, {}};
-   const auto princes = eu5::TakePrinces(empire->top_titles, rulers.emperor, de_facto_children);
+   auto freed = FreeVassals(pending, index, to_dukes, ck3_world, id_title_map, de_facto_children);
    auto own_realm = std::make_shared<ck3::Realm>(own_title, holder);
-   for (const auto& title: empire->top_titles)
+   for (const auto& title: pending[index].top_titles)
    {
       own_realm->AddHeldTitle(title);
    }
    own_realm->FindCapital(id_title_map, ck3_world.GetCountyDetails());
-   empire->realm = std::move(own_realm);
+   pending[index].realm = std::move(own_realm);
+   return freed;
+}
 
-   // Adding to the list moves what is in it.
-   const auto smallest_vassal = empire->smallest_vassal;
-   for (const auto& [prince, titles]: princes)
+// Divides the Holy Roman Empire, or the empire chosen to be it, if the save has one: its princes become
+// independent realms beside the others, and the emperor's is cut down to his own land.
+std::optional<ImperialRulers> DivideEmpire(std::vector<PendingRealm>& pending,
+    const eu5::VassalOptions& vassal_options,
+    const ck3::CK3World& ck3_world,
+    const IdTitleMap& id_title_map,
+    std::map<long long, std::vector<TitlePtr>>& de_facto_children)
+{
+   const auto empire = std::ranges::find_if(pending, [&vassal_options](const PendingRealm& realm) {
+      return realm.realm->GetPrimaryTitle()->GetKey() == vassal_options.imperial_title;
+   });
+   // EU5 has only monarchs for emperors.
+   if (empire == pending.end() || eu5::GovernmentTypeFor(empire->realm->GetGovernment()) != "monarchy")
    {
-      if (auto realm = MakeVassalRealm(titles, prince, ck3_world, id_title_map))
+      return std::nullopt;
+   }
+   ImperialRulers rulers{empire->realm->GetPrimaryTitle(), empire->holder_id, {}};
+   auto princes = DivideRealm(pending,
+       static_cast<std::size_t>(std::distance(pending.begin(), empire)),
+       vassal_options.shatter_to_dukes,
+       ck3_world,
+       id_title_map,
+       de_facto_children);
+   if (!princes.has_value())
+   {
+      return std::nullopt;
+   }
+   rulers.princes = std::move(*princes);
+   return rulers;
+}
+
+// Breaks up the empires the player wants broken up. An empire that goes free from another is appended
+// to the list, so it is looked at in its turn.
+void ShatterEmpires(std::vector<PendingRealm>& pending,
+    const eu5::VassalOptions& vassal_options,
+    const ck3::CK3World& ck3_world,
+    const IdTitleMap& id_title_map,
+    std::map<long long, std::vector<TitlePtr>>& de_facto_children)
+{
+   int shattered = 0;
+   std::size_t freed = 0;
+   for (std::size_t index = 0; index < pending.size(); ++index)
+   {
+      const auto primary = pending[index].realm->GetPrimaryTitle();
+      const auto chosen = vassal_options.shattered_empires.contains(primary->GetKey()) ||
+                          (vassal_options.shatter_all_empires && primary->GetLevel() >= ck3::Level::kEmpire);
+      if (!chosen)
       {
-         pending.emplace_back(PendingRealm{std::move(realm), titles, prince, {}, smallest_vassal});
-         rulers.princes.insert(prince);
+         continue;
+      }
+      if (const auto vassals =
+              DivideRealm(pending, index, vassal_options.shatter_to_dukes, ck3_world, id_title_map, de_facto_children);
+          vassals.has_value())
+      {
+         ++shattered;
+         freed += vassals->size();
       }
    }
-   return rulers;
+   if (vassal_options.shatter_all_empires || !vassal_options.shattered_empires.empty())
+   {
+      Log(LogLevel::Info) << "   " << shattered << " empires broken up, and " << freed << " of their vassals free.";
+   }
 }
 }  // namespace
 
@@ -489,9 +567,11 @@ eu5::EU5World::EU5World(const ck3::CK3World& ck3_world,
    // Independent realms first; each one's vassal kings get appended as they are found, so the list
    // is walked by index while it grows.
    auto pending = SeedPendingRealms(ck3_world.GetRealms(), vassal_options);
-   const auto imperial_rulers = vassal_options.imperial_princes
-                                    ? DivideEmpire(pending, ck3_world, context.id_title_map, context.de_facto_children)
-                                    : std::nullopt;
+   const auto imperial_rulers =
+       vassal_options.imperial_princes
+           ? DivideEmpire(pending, vassal_options, ck3_world, context.id_title_map, context.de_facto_children)
+           : std::nullopt;
+   ShatterEmpires(pending, vassal_options, ck3_world, context.id_title_map, context.de_facto_children);
    for (std::size_t index = 0; index < pending.size(); ++index)
    {
       // A copy, since appending vassals below can reallocate the list.
@@ -631,6 +711,7 @@ eu5::EU5World::EU5World(const ck3::CK3World& ck3_world,
    {
       AssignEmpire(*imperial_rulers->crown, imperial_rulers->emperor, imperial_rulers->princes);
    }
+   AssignMandate(context, vassal_options);
    AssignAlliances(ck3_world.GetRelations());
    AssignWars(context);
    AssignTruces(ck3_world.GetRelations());
@@ -2503,6 +2584,83 @@ void eu5::EU5World::AssignEmpire(const ck3::Title& crown, const long long empero
    empire_->reign_start = ReignStart(crown.GetLastHolderChangeDate(), conversion_date_);
 }
 
+void eu5::EU5World::AssignMandate(const Context& context, const VassalOptions& vassal_options)
+{
+   static const std::set<std::string> kChina{"north_china_region",
+       "south_china_region",
+       "west_china_region",
+       "east_china_region"};
+   if (vassal_options.celestial == "none")
+   {
+      return;
+   }
+   const auto china = std::ranges::find_if(context.id_title_map, [](const auto& entry) {
+      return entry.second->GetKey() == "h_china";
+   });
+   MiddleKingdom middle_kingdom;
+   std::shared_ptr<Country> emperor;
+   TitlePtr crown;
+   if (china != context.id_title_map.end() && china->second->GetHolder().has_value())
+   {
+      const auto country_of_ruler = MapCountriesByRuler();
+      if (const auto holder = country_of_ruler.find(china->second->GetHolder()->GetID());
+          holder != country_of_ruler.end() && holder->second->IsWritten())
+      {
+         emperor = holder->second;
+         crown = china->second;
+         middle_kingdom.holds_china = true;
+      }
+   }
+   if (!emperor && vassal_options.celestial == "biggest" && vassal_options.map_areas != nullptr)
+   {
+      std::ptrdiff_t most = 0;
+      for (const auto& country: countries_)
+      {
+         if (!country->IsWritten() || !country->GetLiegeTag().empty())
+         {
+            continue;
+         }
+         const auto government = GovernmentTypeFor(country->GetSourceRealm()->GetGovernment());
+         if (government == "republic" || government == "theocracy")
+         {
+            continue;
+         }
+         const auto in_china = std::ranges::count_if(country->GetLocations(), [&](const std::string& location) {
+            const auto region = vassal_options.map_areas->RegionOf(location);
+            return region.has_value() && kChina.contains(*region);
+         });
+         if (in_china > most)
+         {
+            most = in_china;
+            emperor = country;
+            crown = country->GetSourceRealm()->GetPrimaryTitle();
+         }
+      }
+   }
+   if (!emperor)
+   {
+      return;
+   }
+
+   // As in EU5's own, everyone subject to the emperor is in it, those who only pay tribute too.
+   middle_kingdom.emperor = emperor->GetTag();
+   middle_kingdom.members = {emperor->GetTag()};
+   std::set<std::string> tags{emperor->GetTag()};
+   for (std::size_t index = 0; index < middle_kingdom.members.size(); ++index)
+   {
+      const auto liege = middle_kingdom.members[index];
+      for (const auto& dependency: dependencies_)
+      {
+         if (dependency.liege_tag == liege && tags.insert(dependency.vassal_tag).second)
+         {
+            middle_kingdom.members.emplace_back(dependency.vassal_tag);
+         }
+      }
+   }
+   middle_kingdom.reign_start = ReignStart(crown->GetLastHolderChangeDate(), conversion_date_);
+   middle_kingdom_ = std::move(middle_kingdom);
+}
+
 void eu5::EU5World::AssignTributaries(const ck3::VassalContracts& contracts,
     const ck3::Wars& wars,
     const std::optional<long long>& emperor)
@@ -2644,6 +2802,12 @@ void eu5::EU5World::LogLandReport() const
    }
    Log(LogLevel::Info) << "   " << samantas_ << " subjects of Indian overlords are samantas, as EU5 has them.";
    Log(LogLevel::Info) << "   " << alliances_.size() << " alliances between independent countries.";
+   if (middle_kingdom_.has_value())
+   {
+      Log(LogLevel::Info) << "   " << middle_kingdom_->emperor << " holds the Mandate of Heaven, "
+                          << (middle_kingdom_->holds_china ? "as China's hegemon in CK3" : "with the most of China")
+                          << ", over " << middle_kingdom_->members.size() - 1 << " subjects.";
+   }
    if (empire_.has_value())
    {
       Log(LogLevel::Info) << "   the Holy Roman Empire: " << empire_->members.size() << " countries under "

@@ -181,4 +181,10 @@ TEST(ConfigurationTest, CorrectConfigurationValidatedWithoutErrors)  // NOLINT :
    configuration.Validate(commonItems::ConverterVersion());
 }
 
+TEST(ConfigurationTest, TitleKeysAreSplitAtCommas)  // NOLINT : clang-tidy doens't like gtest
+{
+   EXPECT_THAT(SplitKeys("e_hre, k_france,,"), testing::UnorderedElementsAre("e_hre", "k_france"));
+   EXPECT_TRUE(SplitKeys("").empty());
+}
+
 }  // namespace configuration

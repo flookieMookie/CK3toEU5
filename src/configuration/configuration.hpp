@@ -33,6 +33,18 @@ class Configuration
    // Whether the Holy Roman Empire becomes EU5's, with the emperor's vassals its princes, rather than
    // one country: hre = "princes" (the default) or "country".
    [[nodiscard]] bool GetImperialPrinces() const;
+   // The title of the realm that becomes it: hre_title = "e_hre" (the default) or another's key, as
+   // "e_byzantium". "none" is the same as hre = "country".
+   [[nodiscard]] const std::string& GetImperialTitle() const { return imperial_title_; }
+   // The empires that break up, their vassals independent: shatter_empires = "none" (the default),
+   // "all", or a comma separated list of primary title keys.
+   [[nodiscard]] const std::string& GetShatterEmpires() const { return shatter_empires_; }
+   // How far those and the Holy Roman Empire break up: shatter_to = "kings" (the default), whose
+   // vassals stay theirs, or "dukes".
+   [[nodiscard]] bool GetShatterToDukes() const { return shatter_to_dukes_; }
+   // Who holds the Mandate of Heaven: celestial = "biggest" (the default), whoever holds China in CK3
+   // or else the most of it; "hegemon", only who holds China; or "none".
+   [[nodiscard]] const std::string& GetCelestial() const { return celestial_; }
    // Whether countries hold cores on de jure land others hold: dejure = "yes" (the default) or "no".
    [[nodiscard]] bool GetDeJureCores() const { return de_jure_cores_; }
    // Whether tribal confederations stay together: confederations = "yes" (the default) or "no".
@@ -60,6 +72,10 @@ class Configuration
    void SetVassals(const std::string& vassals);
    void SetVassalRealms(std::set<std::string> realms);
    void SetImperialPrinces(bool imperial_princes);
+   void SetImperialTitle(const std::string& imperial_title) { imperial_title_ = imperial_title; }
+   void SetShatterEmpires(const std::string& shatter_empires) { shatter_empires_ = shatter_empires; }
+   void SetShatterToDukes(bool shatter_to_dukes) { shatter_to_dukes_ = shatter_to_dukes; }
+   void SetCelestial(const std::string& celestial) { celestial_ = celestial; }
    void SetDeJureCores(bool de_jure_cores) { de_jure_cores_ = de_jure_cores; }
    void SetConfederations(bool confederations) { confederations_ = confederations; }
    void SetCK3Discovery(bool ck3_discovery) { ck3_discovery_ = ck3_discovery; }
@@ -80,6 +96,10 @@ class Configuration
    std::string vassals_ = "kings";
    std::set<std::string> vassal_realms_;
    bool imperial_princes_ = true;
+   std::string imperial_title_ = "e_hre";
+   std::string shatter_empires_ = "none";
+   bool shatter_to_dukes_ = false;
+   std::string celestial_ = "biggest";
    bool de_jure_cores_ = true;
    bool confederations_ = true;
    bool ck3_discovery_ = true;
