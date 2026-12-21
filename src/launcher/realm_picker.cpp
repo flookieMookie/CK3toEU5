@@ -14,19 +14,19 @@ const wchar_t* const kPickerClass = L"CK3toEU5RealmPicker";
 constexpr int kTickAllId = 200;
 constexpr int kClearId = 201;
 
-// "3 kings, 41 dukes, 120 counts", leaving out what a realm has none of.
+// "kings: 3, dukes: 41, counts: 120", leaving out what a realm has none of.
 std::wstring DescribeVassals(const launcher::RealmChoice& realm)
 {
    std::wstring text;
-   const auto add = [&text](const int count, const wchar_t* one, const wchar_t* many) {
+   const auto add = [&text](const int count, const char* vassals) {
       if (count > 0)
       {
-         text += (text.empty() ? L"" : L", ") + std::to_wstring(count) + L" " + (count == 1 ? one : many);
+         text += (text.empty() ? L"" : L", ") + launcher::Tr(vassals, {std::to_string(count)});
       }
    };
-   add(realm.kings, L"king", L"kings");
-   add(realm.dukes, L"duke", L"dukes");
-   add(realm.counts, L"count", L"counts");
+   add(realm.kings, "kings: {}");
+   add(realm.dukes, "dukes: {}");
+   add(realm.counts, "counts: {}");
    return text;
 }
 
@@ -55,7 +55,7 @@ struct Picker
       RECT client{};
       GetClientRect(window, &client);
       const int margin = Scale(12);
-      const int button_width = Scale(96);
+      const int button_width = Scale(110);
       const int button_height = Scale(28);
       const int hint_height = Scale(36);
       const int buttons_top = client.bottom - margin - button_height;
@@ -230,7 +230,7 @@ std::optional<std::vector<std::string>> launcher::PickRealms(HWND owner,
    const int height = picker.Scale(520);
    HWND window = CreateWindowExW(WS_EX_DLGMODALFRAME | WS_EX_CONTROLPARENT,
        kPickerClass,
-       L"Whose vassals become countries?",
+       Tr("Whose vassals become countries?").c_str(),
        WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME,
        owner_area.left + (owner_area.right - owner_area.left - width) / 2,
        owner_area.top + (owner_area.bottom - owner_area.top - height) / 2,
@@ -248,10 +248,10 @@ std::optional<std::vector<std::string>> launcher::PickRealms(HWND owner,
    UseDarkTitleBar(window, dark);
 
    const auto add =
-       [&](const wchar_t* type, const wchar_t* text, const DWORD style, const int id, const DWORD extended) {
+       [&](const wchar_t* type, const std::wstring& text, const DWORD style, const int id, const DWORD extended) {
           HWND control = CreateWindowExW(extended,
               type,
-              text,
+              text.c_str(),
               WS_CHILD | WS_VISIBLE | style,
               0,
               0,
@@ -266,17 +266,17 @@ std::optional<std::vector<std::string>> launcher::PickRealms(HWND owner,
           return control;
        };
    picker.hint = add(L"STATIC",
-       L"Tick the realms whose vassals should become countries of their own. With none ticked, your choice "
-       L"applies to every realm.",
+       Tr("Tick the realms whose vassals should become countries of their own. With none ticked, your choice "
+          "applies to every realm."),
        SS_LEFT,
        0,
        0);
    picker.list =
        add(WC_LISTVIEWW, L"", WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS, 0, WS_EX_CLIENTEDGE);
-   picker.tick_all = add(L"BUTTON", L"Tick all", BS_PUSHBUTTON | WS_TABSTOP, kTickAllId, 0);
-   picker.clear = add(L"BUTTON", L"Clear", BS_PUSHBUTTON | WS_TABSTOP, kClearId, 0);
-   picker.ok = add(L"BUTTON", L"OK", BS_DEFPUSHBUTTON | WS_TABSTOP, IDOK, 0);
-   picker.cancel = add(L"BUTTON", L"Cancel", BS_PUSHBUTTON | WS_TABSTOP, IDCANCEL, 0);
+   picker.tick_all = add(L"BUTTON", Tr("Tick all"), BS_PUSHBUTTON | WS_TABSTOP, kTickAllId, 0);
+   picker.clear = add(L"BUTTON", Tr("Clear"), BS_PUSHBUTTON | WS_TABSTOP, kClearId, 0);
+   picker.ok = add(L"BUTTON", Tr("OK"), BS_DEFPUSHBUTTON | WS_TABSTOP, IDOK, 0);
+   picker.cancel = add(L"BUTTON", Tr("Cancel"), BS_PUSHBUTTON | WS_TABSTOP, IDCANCEL, 0);
 
    ListView_SetExtendedListViewStyle(picker.list, LVS_EX_CHECKBOXES | LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER);
    ListView_SetBkColor(picker.list, picker.palette.field);
@@ -287,18 +287,17 @@ std::optional<std::vector<std::string>> launcher::PickRealms(HWND owner,
       ThemeControl(ListView_GetHeader(picker.list), dark);
       SetWindowSubclass(picker.list, &ListProcedure, 1, picker.palette.text);
    }
-   const auto add_column = [&picker](const int index, const wchar_t* title, const int width_in_pixels) {
-      std::wstring text = title;
+   const auto add_column = [&picker](const int index, std::wstring text, const int width_in_pixels) {
       LVCOLUMNW column{};
       column.mask = LVCF_TEXT | LVCF_WIDTH;
       column.pszText = text.data();
       column.cx = picker.Scale(width_in_pixels);
       ListView_InsertColumn(picker.list, index, &column);
    };
-   add_column(0, L"Realm", 220);
-   add_column(1, L"Rank", 80);
-   add_column(2, L"Counties", 70);
-   add_column(3, L"Vassals", 200);
+   add_column(0, Tr("Realm"), 220);
+   add_column(1, Tr("Rank"), 80);
+   add_column(2, Tr("Counties"), 70);
+   add_column(3, Tr("Vassals"), 200);
 
    const std::set<std::string> already_picked(picked.begin(), picked.end());
    for (std::size_t index = 0; index < realms.size(); ++index)
@@ -313,7 +312,7 @@ std::optional<std::vector<std::string>> launcher::PickRealms(HWND owner,
       const auto set_text = [&picker, index](const int column, std::wstring text) {
          ListView_SetItemText(picker.list, static_cast<int>(index), column, text.data());
       };
-      set_text(1, Widen(realm.rank));
+      set_text(1, Tr(realm.rank));
       set_text(2, std::to_wstring(realm.counties));
       set_text(3, DescribeVassals(realm));
       ListView_SetCheckState(picker.list, static_cast<int>(index), already_picked.contains(realm.key) ? TRUE : FALSE);

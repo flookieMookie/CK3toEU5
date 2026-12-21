@@ -1,9 +1,12 @@
 #include <filesystem>
 #include <fstream>
+#include <set>
 #include <sstream>
+#include <string>
 
 #include "gtest/gtest.h"
 #include "src/launcher/launcher_core.hpp"
+#include "src/launcher/translations.hpp"
 
 namespace launcher
 {
@@ -64,6 +67,64 @@ TEST(LauncherCoreTests, TheEmpireCanStayOneCountry)  // NOLINT : clang-tidy doen
    settings.imperial_princes = false;
 
    EXPECT_NE(std::string::npos, MakeConverterConfiguration(settings).find("hre = \"country\""));
+}
+
+TEST(LauncherCoreTests, EveryOptionReachesTheConverter)  // NOLINT : clang-tidy doens't like gtest
+{
+   Settings settings;
+   const auto defaults = MakeConverterConfiguration(settings);
+   for (const auto& option: Options())
+   {
+      EXPECT_NE(std::string::npos, defaults.find(option.key + " = \"" + option.choices.front().value + "\"\n"));
+   }
+
+   // A date can be anything, but the rest only what the converter knows.
+   settings.options = {{"start_date", " 1200.1.1\" "}, {"cultures", "regional"}, {"celestial", "me"}};
+   const auto chosen = MakeConverterConfiguration(settings);
+   EXPECT_NE(std::string::npos, chosen.find("start_date = \"1200.1.1\"\n"));
+   EXPECT_NE(std::string::npos, chosen.find("cultures = \"regional\"\n"));
+   EXPECT_NE(std::string::npos, chosen.find("celestial = \"biggest\"\n"));
+}
+
+TEST(LauncherCoreTests, EveryTextIsInEveryLanguage)  // NOLINT : clang-tidy doens't like gtest
+{
+   const auto gaps_in = [](const std::string& text) {
+      std::size_t gaps = 0;
+      for (auto at = text.find("{}"); at != std::string::npos; at = text.find("{}", at + 2))
+      {
+         ++gaps;
+      }
+      return gaps;
+   };
+   std::set<std::string> english;
+   for (const auto& text: AllTranslations())
+   {
+      EXPECT_TRUE(english.insert(text.front()).second) << text.front();
+      for (const auto* in_language: text)
+      {
+         ASSERT_NE(nullptr, in_language) << text.front();
+         EXPECT_NE(std::string(), in_language) << text.front();
+         EXPECT_EQ(gaps_in(text.front()), gaps_in(in_language)) << in_language;
+      }
+   }
+   for (const auto& option: Options())
+   {
+      EXPECT_TRUE(english.contains(option.label)) << option.label;
+      for (const auto& choice: option.choices)
+      {
+         EXPECT_TRUE(english.contains(choice.label)) << choice.label;
+      }
+   }
+}
+
+TEST(LauncherCoreTests, TextsAreTranslatedAndFilledIn)  // NOLINT : clang-tidy doens't like gtest
+{
+   EXPECT_EQ("Mod copied to C:/{}/x", Translate("Mod copied to {}", {"C:/{}/x"}));
+   SetLanguage(LanguageFromCode("fr"));
+   EXPECT_EQ("Annuler", Translate("Cancel"));
+   EXPECT_EQ("Nobody translated this", Translate("Nobody translated this"));
+   SetLanguage(LanguageFromCode("xx"));
+   EXPECT_EQ("Cancel", Translate("Cancel"));
 }
 
 TEST(LauncherCoreTests, TheVassalChoiceReachesTheConverter)  // NOLINT : clang-tidy doens't like gtest

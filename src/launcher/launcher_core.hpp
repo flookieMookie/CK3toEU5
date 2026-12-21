@@ -3,6 +3,7 @@
 
 #include <filesystem>
 #include <istream>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -18,6 +19,26 @@ inline constexpr const char* kReleaseTag = "v3.3";
 inline constexpr const char* kReleasesApiHost = "api.github.com";
 inline constexpr const char* kReleasesApiPath = "/repos/flookieMookie/CK3toEU5/releases?per_page=30";
 inline constexpr const char* kReleasePageUrl = "https://github.com/flookieMookie/CK3toEU5/releases/tag/";
+
+// One of the values an option can have, and what it reads as in English.
+struct OptionChoice
+{
+   std::string value;
+   std::string label;
+};
+// One of the converter's less common options, by its key in configuration.txt. The first choice is
+// the converter's own default.
+struct Option
+{
+   std::string key;
+   std::string label;
+   std::vector<OptionChoice> choices;
+   // Whether the player can type something else, as another date.
+   bool takes_any_text = false;
+};
+[[nodiscard]] const std::vector<Option>& Options();
+// What an option is set to: the value chosen for it if it can have that, or else its default.
+[[nodiscard]] std::string OptionValue(const Option& option, const std::map<std::string, std::string>& chosen);
 
 // Everything the converter needs to know, as the launcher collects it from the player.
 struct Settings
@@ -35,6 +56,8 @@ struct Settings
    std::vector<std::string> vassal_realms;
    // Whether the Holy Roman Empire becomes EU5's, with the emperor's vassals its princes.
    bool imperial_princes = true;
+   // The rest of the converter's options, by key. One that isn't here is at its default.
+   std::map<std::string, std::string> options;
 };
 
 // An independent realm in the save, as the converter reports it for the player to pick from.

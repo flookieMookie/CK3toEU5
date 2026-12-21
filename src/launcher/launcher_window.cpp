@@ -21,8 +21,10 @@
 #include <vector>
 
 #include "launcher_core.hpp"
+#include "options_window.hpp"
 #include "realm_picker.hpp"
 #include "theme.hpp"
+#include "translations.hpp"
 #include "wide_text.hpp"
 
 namespace
@@ -52,19 +54,21 @@ constexpr int kVassalsId = 144;
 constexpr int kPickRealmsId = 145;
 constexpr int kThemeId = 146;
 constexpr int kImperialPrincesId = 147;
+constexpr int kMoreOptionsId = 148;
 
 const wchar_t* const kWindowClass = L"CK3toEU5Launcher";
 
 using launcher::Narrow;
 using launcher::Tone;
+using launcher::Tr;
 using launcher::Widen;
 
 // What the vassal choice offers, in the order the box lists them, and the name the converter knows
 // each by.
-const std::array<std::pair<const char*, const wchar_t*>, 3> kVassalChoices = {
-    {{"kings", L"Only vassal kings become their own countries (big realms stay in one piece)"},
-        {"dukes", L"Dukes and kings become their own countries"},
-        {"all", L"Every vassal becomes its own country"}}};
+const std::array<std::pair<const char*, const char*>, 3> kVassalChoices = {
+    {{"kings", "Only vassal kings become their own countries (big realms stay in one piece)"},
+        {"dukes", "Dukes and kings become their own countries"},
+        {"all", "Every vassal becomes its own country"}}};
 
 std::wstring GetText(HWND control)
 {
@@ -330,7 +334,8 @@ std::optional<std::wstring> PickPath(HWND owner,
    dialog->SetTitle(title.c_str());
    if (!folder)
    {
-      const COMDLG_FILTERSPEC saves{L"CK3 saves (*.ck3)", L"*.ck3"};
+      const auto kind = Tr("CK3 saves (*.ck3)");
+      const COMDLG_FILTERSPEC saves{kind.c_str(), L"*.ck3"};
       dialog->SetFileTypes(1, &saves);
    }
    std::error_code error;
@@ -438,6 +443,8 @@ class LauncherWindow
    [[nodiscard]] std::wstring InstallMod();
    void FinishConversion(bool succeeded, const std::wstring& message);
    void SetRunning(bool running);
+   // Wide enough for the button's words, which some languages need more room for.
+   [[nodiscard]] int ButtonWidth(HWND button, int least) const;
    void SetStatus(const std::wstring& message, Tone tone);
 
    HINSTANCE instance_;
@@ -473,6 +480,7 @@ class LauncherWindow
    HWND imperial_princes_ = nullptr;
    HWND name_group_ = nullptr;
    HWND mod_name_ = nullptr;
+   HWND more_options_ = nullptr;
    HWND convert_button_ = nullptr;
    HWND progress_ = nullptr;
    HWND status_ = nullptr;
@@ -491,6 +499,10 @@ class LauncherWindow
    std::vector<launcher::RealmChoice> realm_choices_;
    // The realms the vassal choice is limited to, by title key; empty for every realm.
    std::vector<std::string> picked_realms_;
+   // The choices made under More options, by key.
+   std::map<std::string, std::string> options_;
+   // The language asked for in the settings file; empty for Windows' own.
+   std::wstring language_;
    std::thread reader_;
    std::vector<launcher::LogLine> log_lines_;
    std::optional<std::string> output_name_;
@@ -697,6 +709,13 @@ LRESULT LauncherWindow::HandleMessage(const UINT message, const WPARAM wparam, c
             {
                BrowseForSave();
             }
+            else if (id == kMoreOptionsId)
+            {
+               if (const auto chosen = launcher::ChooseOptions(handle_, options_, font_, dark_))
+               {
+                  options_ = *chosen;
+               }
+            }
             else if (id == kPickRealmsId)
             {
                OnPickRealms();
@@ -723,7 +742,7 @@ LRESULT LauncherWindow::HandleMessage(const UINT message, const WPARAM wparam, c
                // Realms were picked from the save that was chosen before; another has its own.
                picked_realms_.clear();
                UpdateVassalControls();
-               SetStatus(L"Ready. Press Convert.", Tone::kNormal);
+               SetStatus(Tr("Ready. Press Convert."), Tone::kNormal);
             }
             else if (id >= kFolderPathId && id < kFolderPathId + static_cast<int>(folders_.size()))
             {
@@ -777,8 +796,8 @@ LRESULT LauncherWindow::HandleMessage(const UINT message, const WPARAM wparam, c
          if (running_)
          {
             MessageBoxW(handle_,
-                L"A conversion is still running. It usually finishes within a minute.",
-                L"Still converting",
+                Tr("A conversion is still running. It usually finishes within a minute.").c_str(),
+                Tr("Still converting").c_str(),
                 MB_OK | MB_ICONINFORMATION);
             return 0;
          }
@@ -817,37 +836,37 @@ HWND LauncherWindow::AddControl(const wchar_t* type,
 
 void LauncherWindow::BuildInterface()
 {
-   title_ = AddControl(L"STATIC", L"Convert a Crusader Kings III save into a Europa Universalis V mod", SS_LEFT);
-   theme_button_ = AddControl(L"BUTTON", L"Dark mode", BS_PUSHBUTTON | WS_TABSTOP, kThemeId);
+   title_ = AddControl(L"STATIC", Tr("Convert a Crusader Kings III save into a Europa Universalis V mod"), SS_LEFT);
+   theme_button_ = AddControl(L"BUTTON", Tr("Dark mode"), BS_PUSHBUTTON | WS_TABSTOP, kThemeId);
    subtitle_ = AddControl(L"STATIC",
-       L"Built on Paradox Game Converters' CK3toEU5, but not made or supported by them.",
+       Tr("Built on Paradox Game Converters' CK3toEU5, but not made or supported by them."),
        SS_LEFT);
    SetColour(subtitle_, Tone::kGray);
 
    // Hidden until the update check finds a newer release.
    update_text_ = AddControl(L"STATIC", L"", SS_LEFT);
    SetColour(update_text_, Tone::kGood);
-   update_link_ = AddControl(WC_LINK, L"<a>Download it</a>", WS_TABSTOP, kUpdateLinkId);
+   update_link_ = AddControl(WC_LINK, L"<a>" + Tr("Download it") + L"</a>", WS_TABSTOP, kUpdateLinkId);
    ShowWindow(update_text_, SW_HIDE);
    ShowWindow(update_link_, SW_HIDE);
 
-   save_group_ = AddControl(L"BUTTON", L"1. Your Crusader Kings III save", BS_GROUPBOX);
+   save_group_ = AddControl(L"BUTTON", Tr("1. Your Crusader Kings III save"), BS_GROUPBOX);
    save_path_ = AddControl(L"EDIT", L"", ES_AUTOHSCROLL | WS_TABSTOP, kSavePathId, WS_EX_CLIENTEDGE);
-   save_browse_ = AddControl(L"BUTTON", L"Browse...", BS_PUSHBUTTON | WS_TABSTOP, kSaveBrowseId);
+   save_browse_ = AddControl(L"BUTTON", Tr("Browse..."), BS_PUSHBUTTON | WS_TABSTOP, kSaveBrowseId);
    save_hint_ = AddControl(L"STATIC",
-       L"EU5 starts on 1 April 1337, so a campaign played to around then fits best, but any save works.",
+       Tr("EU5 starts on 1 April 1337, so a campaign played to around then fits best, but any save works."),
        SS_LEFT);
    SetColour(save_hint_, Tone::kGray);
 
-   folder_group_ = AddControl(L"BUTTON", L"2. Game folders (found automatically)", BS_GROUPBOX);
-   const std::array<const wchar_t*, 4> names = {L"Crusader Kings III install",
-       L"Crusader Kings III documents",
-       L"Europa Universalis V install",
-       L"Europa Universalis V mods"};
+   folder_group_ = AddControl(L"BUTTON", Tr("2. Game folders (found automatically)"), BS_GROUPBOX);
+   const std::array<const char*, 4> names = {"Crusader Kings III install",
+       "Crusader Kings III documents",
+       "Europa Universalis V install",
+       "Europa Universalis V mods"};
    for (std::size_t index = 0; index < folders_.size(); ++index)
    {
       auto& row = folders_[index];
-      row.name = names[index];
+      row.name = Tr(names[index]);
       row.label = AddControl(L"STATIC", row.name, SS_LEFT | SS_CENTERIMAGE);
       row.path = AddControl(L"EDIT",
           L"",
@@ -855,41 +874,43 @@ void LauncherWindow::BuildInterface()
           kFolderPathId + static_cast<int>(index),
           WS_EX_CLIENTEDGE);
       row.browse =
-          AddControl(L"BUTTON", L"Browse...", BS_PUSHBUTTON | WS_TABSTOP, kFolderBrowseId + static_cast<int>(index));
+          AddControl(L"BUTTON", Tr("Browse..."), BS_PUSHBUTTON | WS_TABSTOP, kFolderBrowseId + static_cast<int>(index));
       row.status = AddControl(L"STATIC", L"", SS_LEFT | SS_CENTERIMAGE);
    }
 
-   vassal_group_ = AddControl(L"BUTTON", L"3. Vassals", BS_GROUPBOX);
+   vassal_group_ = AddControl(L"BUTTON", Tr("3. Vassals"), BS_GROUPBOX);
    vassals_ = AddControl(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, kVassalsId);
    for (const auto& [name, label]: kVassalChoices)
    {
-      SendMessageW(vassals_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(label));
+      SendMessageW(vassals_, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(Tr(label).c_str()));
    }
    SendMessageW(vassals_, CB_SETCURSEL, 0, 0);
-   pick_realms_ = AddControl(L"BUTTON", L"Pick realms...", BS_PUSHBUTTON | WS_TABSTOP, kPickRealmsId);
+   pick_realms_ = AddControl(L"BUTTON", Tr("Pick realms..."), BS_PUSHBUTTON | WS_TABSTOP, kPickRealmsId);
    vassal_hint_ = AddControl(L"STATIC", L"", SS_LEFT);
    SetColour(vassal_hint_, Tone::kGray);
    imperial_princes_ = AddControl(L"BUTTON",
-       L"Holy Roman Empire: make the emperor's vassals its princes, like in EU5 (untick to keep it one country)",
+       Tr("Holy Roman Empire: make the emperor's vassals its princes, like in EU5 (untick to keep it one country)"),
        BS_AUTOCHECKBOX | WS_TABSTOP,
        kImperialPrincesId);
    SendMessageW(imperial_princes_, BM_SETCHECK, BST_CHECKED, 0);
    UpdateVassalControls();
 
-   name_group_ = AddControl(L"BUTTON", L"4. Mod name (optional)", BS_GROUPBOX);
+   name_group_ = AddControl(L"BUTTON", Tr("4. Mod name and other options"), BS_GROUPBOX);
    mod_name_ = AddControl(L"EDIT", L"", ES_AUTOHSCROLL | WS_TABSTOP, 0, WS_EX_CLIENTEDGE);
    SendMessageW(mod_name_,
        EM_SETCUEBANNER,
        TRUE,
-       reinterpret_cast<LPARAM>(L"Leave empty to name the mod after the save"));
+       reinterpret_cast<LPARAM>(Tr("Leave empty to name the mod after the save").c_str()));
 
-   convert_button_ = AddControl(L"BUTTON", L"Convert", BS_DEFPUSHBUTTON | WS_TABSTOP, kConvertId);
+   more_options_ = AddControl(L"BUTTON", Tr("More options..."), BS_PUSHBUTTON | WS_TABSTOP, kMoreOptionsId);
+
+   convert_button_ = AddControl(L"BUTTON", Tr("Convert"), BS_DEFPUSHBUTTON | WS_TABSTOP, kConvertId);
    progress_ = AddControl(PROGRESS_CLASSW, L"", PBS_SMOOTH);
    SendMessageW(progress_, PBM_SETRANGE32, 0, 100);
-   status_ = AddControl(L"STATIC", L"Choose your save, then press Convert.", SS_LEFT);
-   open_mod_folder_ = AddControl(L"BUTTON", L"Open mod folder", BS_PUSHBUTTON | WS_TABSTOP, kOpenModFolderId);
+   status_ = AddControl(L"STATIC", Tr("Choose your save, then press Convert."), SS_LEFT);
+   open_mod_folder_ = AddControl(L"BUTTON", Tr("Open mod folder"), BS_PUSHBUTTON | WS_TABSTOP, kOpenModFolderId);
    ShowWindow(open_mod_folder_, SW_HIDE);
-   show_details_ = AddControl(L"BUTTON", L"Show every step", BS_AUTOCHECKBOX | WS_TABSTOP, kShowDetailsId);
+   show_details_ = AddControl(L"BUTTON", Tr("Show every step"), BS_AUTOCHECKBOX | WS_TABSTOP, kShowDetailsId);
    log_ = AddControl(MSFTEDIT_CLASS, L"", ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL | WS_TABSTOP);
 
    ApplyFonts();
@@ -940,6 +961,13 @@ void LauncherWindow::ApplyFonts()
    }
 }
 
+int LauncherWindow::ButtonWidth(HWND button, const int least) const
+{
+   SIZE ideal{};
+   SendMessageW(button, BCM_GETIDEALSIZE, 0, reinterpret_cast<LPARAM>(&ideal));
+   return std::max(Scale(least), static_cast<int>(ideal.cx) + Scale(8));
+}
+
 void LauncherWindow::Layout()
 {
    RECT client{};
@@ -949,14 +977,14 @@ void LauncherWindow::Layout()
    const int inner = client.right - 2 * margin;
    const int line = Scale(20);
    const int field = Scale(24);
-   const int browse = Scale(88);
+   const int browse = ButtonWidth(save_browse_, 88);
    const int caption = Scale(20);
    const auto place = [](HWND control, const int x, const int y, const int width, const int height) {
       MoveWindow(control, x, y, std::max(width, 0), std::max(height, 0), TRUE);
    };
 
    int y = margin;
-   const int theme_width = Scale(96);
+   const int theme_width = std::max(ButtonWidth(theme_button_, 96), Scale(96));
    place(title_, margin, y, inner - theme_width - gap, Scale(28));
    place(theme_button_, margin + inner - theme_width, y, theme_width, Scale(26));
    y += Scale(28);
@@ -1012,7 +1040,7 @@ void LauncherWindow::Layout()
    // 3. Which vassals become countries. A drop-down's height is that of its opened list.
    group_top = y;
    y += caption;
-   const int pick = Scale(110);
+   const int pick = ButtonWidth(pick_realms_, 110);
    place(vassals_, margin + gap, y, inner - 3 * gap - pick, Scale(200));
    place(pick_realms_, margin + inner - gap - pick, y - Scale(1), pick, field + Scale(2));
    y += field + Scale(4);
@@ -1026,7 +1054,9 @@ void LauncherWindow::Layout()
    // 4. The mod's name.
    group_top = y;
    y += caption;
-   place(mod_name_, margin + gap, y, inner - 2 * gap, field);
+   const int more = ButtonWidth(more_options_, 120);
+   place(mod_name_, margin + gap, y, inner - 3 * gap - more, field);
+   place(more_options_, margin + inner - gap - more, y - Scale(1), more, field + Scale(2));
    y += field + gap;
    place(name_group_, margin, group_top, inner, y - group_top);
    y += Scale(12);
@@ -1036,7 +1066,7 @@ void LauncherWindow::Layout()
    place(progress_, margin + Scale(152), y + (button_height - Scale(22)) / 2, inner - Scale(152), Scale(22));
    y += button_height + Scale(10);
 
-   const int open_width = Scale(140);
+   const int open_width = ButtonWidth(open_mod_folder_, 140);
    place(status_, margin, y, inner - open_width - gap, Scale(36));
    place(open_mod_folder_, margin + inner - open_width, y, open_width, Scale(28));
    y += Scale(36) + Scale(4);
@@ -1080,7 +1110,7 @@ void LauncherWindow::ApplyTheme()
       launcher::ThemeControl(control, dark_);
    }
    // The button offers the other look.
-   SetWindowTextW(theme_button_, dark_ ? L"Light mode" : L"Dark mode");
+   SetWindowTextW(theme_button_, dark_ ? Tr("Light mode").c_str() : Tr("Dark mode").c_str());
    SendMessageW(log_, EM_SETBKGNDCOLOR, 0, static_cast<LPARAM>(palette_.field));
    // The log's lines were written in the old look's colours.
    RebuildLog();
@@ -1104,8 +1134,7 @@ void LauncherWindow::StartUpdateCheck()
 
 void LauncherWindow::ShowUpdate(const std::string& tag)
 {
-   SetWindowTextW(update_text_,
-       Widen("A new version is available: " + launcher::ReleaseDisplayName(tag) + ".").c_str());
+   SetWindowTextW(update_text_, Tr("A new version is available: {}.", {launcher::ReleaseDisplayName(tag)}).c_str());
    update_url_ = Widen(std::string(launcher::kReleasePageUrl) + tag);
    update_shown_ = true;
    ShowWindow(update_text_, SW_SHOW);
@@ -1152,6 +1181,17 @@ void LauncherWindow::LoadSettings()
    {
       SendMessageW(imperial_princes_, BM_SETCHECK, value->second == L"country" ? BST_UNCHECKED : BST_CHECKED, 0);
    }
+   for (const auto& option: launcher::Options())
+   {
+      if (const auto value = values.find(option.key); value != values.end())
+      {
+         options_[option.key] = Narrow(value->second);
+      }
+   }
+   if (const auto value = values.find("language"); value != values.end())
+   {
+      language_ = value->second;
+   }
    UpdateVassalControls();
    const auto dark = values.find("dark_mode");
    dark_ = dark == values.end() ? launcher::WindowsPrefersDark() : dark->second == L"yes";
@@ -1174,16 +1214,17 @@ void LauncherWindow::UpdateVassalControls()
    std::wstring hint;
    if (choice == "kings")
    {
-      hint = L"The default: a duke's or count's land belongs to their liege's country.";
+      hint = Tr("The default: a duke's or count's land belongs to their liege's country.");
    }
    else
    {
-      hint = picked_realms_.empty() ? std::wstring(L"In every realm.")
-                                    : L"Only in the " + std::to_wstring(picked_realms_.size()) +
-                                          (picked_realms_.size() == 1 ? L" realm" : L" realms") + L" you picked.";
-      hint += choice == "all" ? L" Thousands of small countries make EU5 slower, and overlords may start over "
-                                L"their diplomatic limit."
-                              : L" More, smaller countries; some overlords may start over their diplomatic limit.";
+      hint = picked_realms_.empty()
+                 ? Tr("In every realm.")
+                 : Tr("Only in the realms you picked ({}).", {std::to_string(picked_realms_.size())});
+      hint += L" " + (choice == "all" ? Tr("Thousands of small countries make EU5 slower, and overlords may start over "
+                                           "their diplomatic limit.")
+                                      : Tr("More, smaller countries; some overlords may start over their diplomatic "
+                                           "limit."));
    }
    SetWindowTextW(vassal_hint_, hint.c_str());
 }
@@ -1193,12 +1234,12 @@ void LauncherWindow::OnPickRealms()
    const auto settings = CollectSettings();
    if (const auto problems = launcher::ValidateSettings(settings); !problems.empty())
    {
-      std::wstring message = L"The launcher reads your save to list its realms, so first:\n\n";
+      std::wstring message = Tr("The launcher reads your save to list its realms, so first:") + L"\n\n";
       for (const auto& problem: problems)
       {
          message += L"• " + Widen(problem) + L"\n";
       }
-      MessageBoxW(handle_, message.c_str(), L"Before picking realms", MB_OK | MB_ICONWARNING);
+      MessageBoxW(handle_, message.c_str(), Tr("Before picking realms").c_str(), MB_OK | MB_ICONWARNING);
       return;
    }
    realm_choices_.clear();
@@ -1213,14 +1254,14 @@ void LauncherWindow::OnPickRealms()
    }
    listing_realms_ = true;
    SetRunning(true);
-   SetStatus(L"Reading your save to list its realms...", Tone::kNormal);
+   SetStatus(Tr("Reading your save to list its realms..."), Tone::kNormal);
 }
 
 void LauncherWindow::ShowRealmPicker()
 {
    if (realm_choices_.empty())
    {
-      SetStatus(L"This save has no realms with vassals to pick from.", Tone::kNormal);
+      SetStatus(Tr("This save has no realms with vassals to pick from."), Tone::kNormal);
       return;
    }
    if (const auto picked = launcher::PickRealms(handle_, realm_choices_, picked_realms_, font_, dark_))
@@ -1228,7 +1269,7 @@ void LauncherWindow::ShowRealmPicker()
       picked_realms_ = *picked;
       UpdateVassalControls();
    }
-   SetStatus(L"Ready. Press Convert.", Tone::kNormal);
+   SetStatus(Tr("Ready. Press Convert."), Tone::kNormal);
 }
 
 void LauncherWindow::SaveSettings() const
@@ -1245,6 +1286,14 @@ void LauncherWindow::SaveSettings() const
    file << "vassal_realms=" << launcher::JoinKeys(picked_realms_) << "\r\n";
    file << "hre=" << (SendMessageW(imperial_princes_, BM_GETCHECK, 0, 0) == BST_CHECKED ? "princes" : "country")
         << "\r\n";
+   for (const auto& option: launcher::Options())
+   {
+      file << option.key << "=" << launcher::OptionValue(option, options_) << "\r\n";
+   }
+   if (!language_.empty())
+   {
+      file << "language=" << Narrow(language_) << "\r\n";
+   }
    file << "dark_mode=" << (dark_ ? "yes" : "no") << "\r\n";
 }
 
@@ -1270,7 +1319,7 @@ void LauncherWindow::DetectMissingFolders()
 void LauncherWindow::UpdateFolderStatus()
 {
    const auto show = [this](const FolderRow& row, const bool found) {
-      SetWindowTextW(row.status, found ? L"\u2713 Found" : L"\u2717 Not found");
+      SetWindowTextW(row.status, (found ? L"\u2713 " + Tr("Found") : L"\u2717 " + Tr("Not found")).c_str());
       SetColour(row.status, found ? Tone::kGood : Tone::kBad);
    };
    const auto settings = CollectSettings();
@@ -1286,7 +1335,7 @@ void LauncherWindow::UpdateFolderStatus()
    }
    else if (!settings.eu5_mods.empty())
    {
-      SetWindowTextW(folders_[kEu5Mods].status, L"Will be created");
+      SetWindowTextW(folders_[kEu5Mods].status, Tr("Will be created").c_str());
       SetColour(folders_[kEu5Mods].status, Tone::kGray);
    }
    else
@@ -1309,6 +1358,7 @@ launcher::Settings LauncherWindow::CollectSettings() const
    {
       settings.vassal_realms = picked_realms_;
    }
+   settings.options = options_;
    settings.imperial_princes = SendMessageW(imperial_princes_, BM_GETCHECK, 0, 0) == BST_CHECKED;
    return settings;
 }
@@ -1323,7 +1373,7 @@ void LauncherWindow::BrowseForSave()
    {
       start = std::filesystem::path(Trim(GetText(folders_[kCk3Documents].path))) / "save games";
    }
-   if (const auto chosen = PickPath(handle_, false, L"Choose the CK3 save to convert", start.wstring()))
+   if (const auto chosen = PickPath(handle_, false, Tr("Choose the CK3 save to convert"), start.wstring()))
    {
       SetWindowTextW(save_path_, chosen->c_str());
    }
@@ -1331,7 +1381,8 @@ void LauncherWindow::BrowseForSave()
 
 void LauncherWindow::BrowseForFolder(FolderRow& row)
 {
-   if (const auto chosen = PickPath(handle_, true, L"Choose the " + row.name + L" folder", Trim(GetText(row.path))))
+   if (const auto chosen =
+           PickPath(handle_, true, Tr("Choose the folder: {}", {Narrow(row.name)}), Trim(GetText(row.path))))
    {
       SetWindowTextW(row.path, chosen->c_str());
    }
@@ -1347,7 +1398,7 @@ void LauncherWindow::OnConvert()
       {
          message += L"\u2022 " + Widen(problem) + L"\n";
       }
-      MessageBoxW(handle_, message.c_str(), L"Before converting", MB_OK | MB_ICONWARNING);
+      MessageBoxW(handle_, message.c_str(), Tr("Before converting").c_str(), MB_OK | MB_ICONWARNING);
       return;
    }
    SaveSettings();
@@ -1357,7 +1408,7 @@ void LauncherWindow::OnConvert()
    output_name_.reset();
    installed_mod_.clear();
    warning_count_ = 0;
-   SetWindowTextW(show_details_, L"Show every step");
+   SetWindowTextW(show_details_, Tr("Show every step").c_str());
    SendMessageW(progress_, PBM_SETPOS, 0, 0);
    ShowWindow(open_mod_folder_, SW_HIDE);
 
@@ -1366,7 +1417,7 @@ void LauncherWindow::OnConvert()
       return;
    }
    SetRunning(true);
-   SetStatus(L"Converting... this usually takes under a minute.", Tone::kNormal);
+   SetStatus(Tr("Converting... this usually takes under a minute."), Tone::kNormal);
 }
 
 bool LauncherWindow::StartConverter(const launcher::Settings& settings, const bool list_realms)
@@ -1377,8 +1428,8 @@ bool LauncherWindow::StartConverter(const launcher::Settings& settings, const bo
    if (!std::filesystem::is_regular_file(converter, error))
    {
       FinishConversion(false,
-          L"The converter is missing from the launcher's folder. Unzip the whole download again and run the launcher "
-          L"from there.");
+          Tr("The converter is missing from the launcher's folder. Unzip the whole download again and run the "
+             "launcher from there."));
       return false;
    }
 
@@ -1388,8 +1439,8 @@ bool LauncherWindow::StartConverter(const launcher::Settings& settings, const bo
       if (!configuration)
       {
          FinishConversion(false,
-             L"The converter's settings couldn't be saved. If the launcher is in a protected folder such as Program "
-             L"Files, move it to your Desktop or Documents.");
+             Tr("The converter's settings couldn't be saved. If the launcher is in a protected folder such as Program "
+                "Files, move it to your Desktop or Documents."));
          return false;
       }
    }
@@ -1400,7 +1451,7 @@ bool LauncherWindow::StartConverter(const launcher::Settings& settings, const bo
    HANDLE output_write = nullptr;
    if (!CreatePipe(&output_read, &output_write, &inheritable, 0))
    {
-      FinishConversion(false, L"The converter couldn't be started.");
+      FinishConversion(false, Tr("The converter couldn't be started."));
       return false;
    }
    SetHandleInformation(output_read, HANDLE_FLAG_INHERIT, 0);
@@ -1426,7 +1477,7 @@ bool LauncherWindow::StartConverter(const launcher::Settings& settings, const bo
    if (started == FALSE)
    {
       CloseHandle(output_read);
-      FinishConversion(false, L"The converter couldn't be started.");
+      FinishConversion(false, Tr("The converter couldn't be started."));
       return false;
    }
    CloseHandle(process.hThread);
@@ -1474,7 +1525,7 @@ void LauncherWindow::OnConverterExited(const DWORD exit_code)
       listing_realms_ = false;
       if (exit_code != 0)
       {
-         FinishConversion(false, L"Your save couldn't be read. The details below say why.");
+         FinishConversion(false, Tr("Your save couldn't be read. The details below say why."));
          return;
       }
       // Reading the save left the converter's opening lines in the log, which say nothing here.
@@ -1487,18 +1538,18 @@ void LauncherWindow::OnConverterExited(const DWORD exit_code)
    }
    if (exit_code != 0)
    {
-      FinishConversion(false, L"The conversion failed. The details below say why.");
+      FinishConversion(false, Tr("The conversion failed. The details below say why."));
       return;
    }
-   SetStatus(L"Copying the mod into EU5...", Tone::kNormal);
+   SetStatus(Tr("Copying the mod into EU5..."), Tone::kNormal);
    SendMessageW(progress_, PBM_SETPOS, kConversionShare, 0);
    if (const auto problem = InstallMod(); !problem.empty())
    {
-      FinishConversion(false, L"The mod was converted, but couldn't be copied into EU5: " + problem);
+      FinishConversion(false, Tr("The mod was converted, but couldn't be copied into EU5: {}", {Narrow(problem)}));
       return;
    }
    SendMessageW(progress_, PBM_SETPOS, 100, 0);
-   FinishConversion(true, L"Done! Your mod is in EU5's mod folder.");
+   FinishConversion(true, Tr("Done! Your mod is in EU5's mod folder."));
 }
 
 void LauncherWindow::HandleOutputLine(const std::string& raw_line)
@@ -1533,7 +1584,7 @@ std::wstring LauncherWindow::InstallMod()
 {
    if (!output_name_.has_value())
    {
-      return L"the converter didn't say which mod it made.";
+      return Tr("the converter didn't say which mod it made.");
    }
    const auto source = LauncherFolder() / kConverterFolder / "output" / launcher::FromUtf8(*output_name_);
    const std::filesystem::path mods_folder = Trim(GetText(folders_[kEu5Mods].path));
@@ -1542,7 +1593,7 @@ std::wstring LauncherWindow::InstallMod()
    std::error_code error;
    if (!std::filesystem::is_directory(source, error))
    {
-      return L"the converted mod wasn't where the converter left it.";
+      return Tr("the converted mod wasn't where the converter left it.");
    }
    std::filesystem::create_directories(mods_folder, error);
    if (error)
@@ -1553,7 +1604,7 @@ std::wstring LauncherWindow::InstallMod()
    std::filesystem::remove_all(destination, error);
    if (error)
    {
-      return L"an earlier copy couldn't be removed. Close EU5 if it's running and try again.";
+      return Tr("an earlier copy couldn't be removed. Close EU5 if it's running and try again.");
    }
    std::filesystem::copy(source, destination, std::filesystem::copy_options::recursive, error);
    if (error)
@@ -1561,7 +1612,7 @@ std::wstring LauncherWindow::InstallMod()
       return Widen(error.message());
    }
    installed_mod_ = destination;
-   AddLogLine({launcher::LogLevel::kNotice, "Mod copied to " + launcher::ToUtf8(destination)});
+   AddLogLine({launcher::LogLevel::kNotice, launcher::Translate("Mod copied to {}", {launcher::ToUtf8(destination)})});
    return {};
 }
 
@@ -1573,7 +1624,7 @@ void LauncherWindow::FinishConversion(const bool succeeded, const std::wstring& 
    if (warning_count_ > 0)
    {
       SetWindowTextW(show_details_,
-          (L"Show every step (" + std::to_wstring(warning_count_) + L" technical warnings)").c_str());
+          Tr("Show every step (technical warnings: {})", {std::to_string(warning_count_)}).c_str());
    }
    if (!succeeded && SendMessageW(show_details_, BM_GETCHECK, 0, 0) != BST_CHECKED)
    {
@@ -1584,15 +1635,12 @@ void LauncherWindow::FinishConversion(const bool succeeded, const std::wstring& 
 
    if (succeeded)
    {
-      const auto name = Widen(output_name_.value_or(""));
-      const auto text = L"Your mod \"" + name +
-                        L"\" is ready.\n\n"
-                        L"To play it:\n"
-                        L"1. Start Europa Universalis V.\n"
-                        L"2. Click the shield icon on the main menu to open Mods & DLCs.\n"
-                        L"3. Enable \"" +
-                        name + L"\" and start a new game.";
-      MessageBoxW(handle_, text.c_str(), L"Conversion complete", MB_OK | MB_ICONINFORMATION);
+      const auto name = output_name_.value_or("");
+      const auto text = Tr(
+          "Your mod \"{}\" is ready.\n\nTo play it:\n1. Start Europa Universalis V.\n2. Click the shield icon on the "
+          "main menu to open Mods & DLCs.\n3. Enable \"{}\" and start a new game.",
+          {name, name});
+      MessageBoxW(handle_, text.c_str(), Tr("Conversion complete").c_str(), MB_OK | MB_ICONINFORMATION);
    }
 }
 
@@ -1610,6 +1658,7 @@ void LauncherWindow::SetRunning(const bool running)
    }
    EnableWindow(vassals_, running ? FALSE : TRUE);
    EnableWindow(imperial_princes_, running ? FALSE : TRUE);
+   EnableWindow(more_options_, running ? FALSE : TRUE);
    UpdateVassalControls();
 }
 
@@ -1647,11 +1696,11 @@ void LauncherWindow::WriteLogLine(const launcher::LogLine& line)
    switch (line.level)
    {
       case launcher::LogLevel::kError:
-         prefix = L"Error: ";
+         prefix = Tr("Error: ");
          colour = palette_.bad;
          break;
       case launcher::LogLevel::kWarning:
-         prefix = L"Warning: ";
+         prefix = Tr("Warning: ");
          colour = palette_.caution;
          break;
       case launcher::LogLevel::kNotice:
@@ -1689,6 +1738,22 @@ void LauncherWindow::RebuildLog()
    InvalidateRect(log_, nullptr, TRUE);
    SendMessageW(log_, WM_VSCROLL, SB_BOTTOM, 0);
 }
+
+// The language Windows speaks to the player, or the one its settings file asks for: language=fr.
+launcher::Language PlayersLanguage()
+{
+   const auto values = ReadSettingsFile();
+   if (const auto asked = values.find("language"); asked != values.end() && !asked->second.empty())
+   {
+      return launcher::LanguageFromCode(Narrow(asked->second));
+   }
+   std::array<wchar_t, LOCALE_NAME_MAX_LENGTH> locale{};
+   LCIDToLocaleName(MAKELCID(GetUserDefaultUILanguage(), SORT_DEFAULT),
+       locale.data(),
+       static_cast<int>(locale.size()),
+       0);
+   return launcher::LanguageFromCode(Narrow(std::wstring(locale.data()).substr(0, 2)));
+}
 }  // namespace
 
 int launcher::RunLauncher(HINSTANCE instance, const int show)
@@ -1701,6 +1766,7 @@ int launcher::RunLauncher(HINSTANCE instance, const int show)
    LoadLibraryW(L"Msftedit.dll");
    const auto com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
 
+   SetLanguage(PlayersLanguage());
    int result = 0;
    {
       LauncherWindow window(instance);

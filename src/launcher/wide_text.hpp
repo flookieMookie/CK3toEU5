@@ -3,7 +3,10 @@
 
 #include <windows.h>
 
+#include <initializer_list>
 #include <string>
+
+#include "translations.hpp"
 
 namespace launcher
 {
@@ -32,6 +35,12 @@ namespace launcher
    std::string narrow(static_cast<std::size_t>(length), '\0');
    WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), narrow.data(), length, nullptr, nullptr);
    return narrow;
+}
+
+// A text in the player's language, ready for a control.
+[[nodiscard]] inline std::wstring Tr(const std::string& english, const std::initializer_list<std::string> values = {})
+{
+   return Widen(Translate(english, values));
 }
 
 }  // namespace launcher

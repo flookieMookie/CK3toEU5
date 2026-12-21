@@ -9,6 +9,8 @@
 #include <sstream>
 #include <system_error>
 
+#include "translations.hpp"
+
 namespace
 {
 const std::map<std::string, launcher::LogLevel> kLevels = {{"DEBUG", launcher::LogLevel::kDebug},
@@ -48,6 +50,56 @@ std::string launcher::ToUtf8(const std::filesystem::path& path)
    return text;
 }
 
+const std::vector<launcher::Option>& launcher::Options()
+{
+   static const std::vector<Option> kOptions = {
+       {"start_date",
+           "EU5 starts in (or type a date)",
+           {{"1337", "1 April 1337, as usual"}, {"ck3", "The date of your save"}},
+           true},
+       {"cultures",
+           "Cultures and religions",
+           {{"one_to_one", "Each CK3 culture becomes its closest EU5 one"},
+               {"regional", "Split CK3 cultures by region, like EU5's map"},
+               {"vanilla", "Keep EU5's own; only rulers come from CK3"}}},
+       {"development", "Development", {{"ck3", "From your save"}, {"vanilla", "EU5's own"}}},
+       {"discovery",
+           "What countries know of the map",
+           {{"ck3", "The regions their land is in"}, {"vanilla", "What EU5's countries knew in 1337"}}},
+       {"dejure", "Cores on de jure land others hold", {{"yes", "Yes"}, {"no", "No"}}},
+       {"confederations", "Keep tribal confederations together", {{"yes", "Yes"}, {"no", "No"}}},
+       {"hre_title",
+           "Who is EU5's Holy Roman Empire",
+           {{"e_hre", "The Holy Roman Empire"},
+               {"e_byzantium", "The Byzantine Empire"},
+               {"e_roman_empire", "The restored Roman Empire"}}},
+       {"shatter_empires",
+           "Break up the other empires",
+           {{"none", "No, they stay as they are"}, {"all", "Yes, all of them"}}},
+       {"shatter_to", "Empires break up into", {{"kings", "Kingdoms, where there are any"}, {"dukes", "Duchies"}}},
+       {"celestial",
+           "China's Mandate of Heaven",
+           {{"biggest", "Whoever rules China, or the most of it"},
+               {"hegemon", "Only a ruler of all China in CK3"},
+               {"none", "Nobody"}}}};
+   return kOptions;
+}
+
+std::string launcher::OptionValue(const Option& option, const std::map<std::string, std::string>& chosen)
+{
+   const auto found = chosen.find(option.key);
+   if (found == chosen.end())
+   {
+      return option.choices.front().value;
+   }
+   auto value = Trim(found->second);
+   std::erase(value, '"');
+   const auto known = std::ranges::any_of(option.choices, [&value](const OptionChoice& choice) {
+      return choice.value == value;
+   });
+   return known || (option.takes_any_text && !value.empty()) ? value : option.choices.front().value;
+}
+
 std::string launcher::MakeConverterConfiguration(const Settings& settings)
 {
    // The converter reads quoted strings, and no Windows path can hold a quote, but a mod name can.
@@ -68,6 +120,10 @@ std::string launcher::MakeConverterConfiguration(const Settings& settings)
    std::erase(realms, '"');
    configuration << "vassal_realms = \"" << realms << "\"\n";
    configuration << "hre = \"" << (settings.imperial_princes ? "princes" : "country") << "\"\n";
+   for (const auto& option: Options())
+   {
+      configuration << option.key << " = \"" << OptionValue(option, settings.options) << "\"\n";
+   }
    return configuration.str();
 }
 
@@ -221,33 +277,33 @@ std::vector<std::string> launcher::ValidateSettings(const Settings& settings)
    std::error_code error;
    if (settings.save_game.empty())
    {
-      problems.emplace_back("Choose the Crusader Kings III save you want to convert.");
+      problems.emplace_back(Translate("Choose the Crusader Kings III save you want to convert."));
    }
    else if (!std::filesystem::is_regular_file(settings.save_game, error))
    {
-      problems.emplace_back("The save file can't be found: " + ToUtf8(settings.save_game));
+      problems.emplace_back(Translate("The save file can't be found: {}", {ToUtf8(settings.save_game)}));
    }
    if (!IsGameInstall(settings.ck3_install))
    {
       problems.emplace_back(
-          "Crusader Kings III isn't installed in the folder chosen for it. Choose the folder that "
-          "contains its \"game\" folder.");
+          Translate("Crusader Kings III isn't installed in the folder chosen for it. Choose the folder that contains "
+                    "its \"game\" folder."));
    }
    if (!FolderExists(settings.ck3_documents))
    {
       problems.emplace_back(
-          "The Crusader Kings III documents folder can't be found. It's usually "
-          "Documents/Paradox Interactive/Crusader Kings III.");
+          Translate("The Crusader Kings III documents folder can't be found. It's usually Documents/Paradox "
+                    "Interactive/Crusader Kings III."));
    }
    if (!IsGameInstall(settings.eu5_install))
    {
       problems.emplace_back(
-          "Europa Universalis V isn't installed in the folder chosen for it. Choose the folder that "
-          "contains its \"game\" folder.");
+          Translate("Europa Universalis V isn't installed in the folder chosen for it. Choose the folder that contains "
+                    "its \"game\" folder."));
    }
    if (settings.eu5_mods.empty())
    {
-      problems.emplace_back("Choose where Europa Universalis V keeps its mods.");
+      problems.emplace_back(Translate("Choose where Europa Universalis V keeps its mods."));
    }
    return problems;
 }

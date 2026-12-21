@@ -287,6 +287,7 @@ set(CONVERTER_SOURCES ${CONVERTER_SOURCES} "src/eu5_world/eu5_empire.cpp")
 set(CONVERTER_SOURCES ${CONVERTER_SOURCES} "src/eu5_world/eu5_game_definitions.cpp")
 set(CONVERTER_SOURCES ${CONVERTER_SOURCES} "src/eu5_world/eu5_culture_resolver.cpp")
 set(CONVERTER_SOURCES ${CONVERTER_SOURCES} "src/launcher/launcher_core.cpp")
+set(CONVERTER_SOURCES ${CONVERTER_SOURCES} "src/launcher/translations.cpp")
 set(CONVERTER_SOURCES ${CONVERTER_SOURCES} "src/eu5_world/eu5_location_data.cpp")
 set(CONVERTER_SOURCES ${CONVERTER_SOURCES} "src/eu5_world/eu5_vanilla_countries.cpp")
 set(CONVERTER_SOURCES ${CONVERTER_SOURCES} "src/eu5_world/eu5_country_setup.cpp")
@@ -352,7 +353,9 @@ if (PLATFORM STREQUAL "Windows")
 		"src/launcher/launcher_app.cpp"
 		"src/launcher/launcher_window.cpp"
 		"src/launcher/realm_picker.cpp"
+		"src/launcher/options_window.cpp"
 		"src/launcher/launcher_core.cpp"
+		"src/launcher/translations.cpp"
 		"src/launcher/launcher.rc"
 		"src/launcher/launcher.manifest"
 	)
