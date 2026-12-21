@@ -38,6 +38,10 @@ class Configuration
    // Whether tribal confederations stay together: confederations = "yes" (the default) or "no".
    [[nodiscard]] bool GetConfederations() const { return confederations_; }
 
+   // The day the converted game starts: start_date = "1337" (the default), "ck3" for the save's own, or
+   // a year or date.
+   [[nodiscard]] const std::string& GetStartDate() const { return start_date_; }
+
    void SetCK3Directory(std::filesystem::path ck3_dir);
    void SetCK3DocDirectory(std::filesystem::path ck3_doc_dir);
    void SetEU5Directory(std::filesystem::path eu5_dir);
@@ -50,6 +54,7 @@ class Configuration
    void SetImperialPrinces(bool imperial_princes);
    void SetDeJureCores(bool de_jure_cores) { de_jure_cores_ = de_jure_cores; }
    void SetConfederations(bool confederations) { confederations_ = confederations; }
+   void SetStartDate(const std::string& start_date) { start_date_ = start_date; }
 
    void Validate(const commonItems::ConverterVersion& converter_version) const;
 
@@ -66,6 +71,7 @@ class Configuration
    bool imperial_princes_ = true;
    bool de_jure_cores_ = true;
    bool confederations_ = true;
+   std::string start_date_ = "1337";
 
 
 

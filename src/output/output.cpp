@@ -1,8 +1,11 @@
 #include "output.hpp"
 
 #include <external/commonItems/ConverterVersion.h>
+#include <external/commonItems/Log.h>
 
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <set>
@@ -30,6 +33,7 @@
 #include "src/ck3_world/realms/realm.hpp"
 #include "src/eu5_world/eu5_country.hpp"
 #include "src/eu5_world/eu5_setup_folder.hpp"
+#include "src/eu5_world/eu5_start_date.hpp"
 
 
 
@@ -63,8 +67,11 @@ Output::Output(std::string name,
     const commonItems::LocalizationDatabase& ck3_culture_names,
     const commonItems::LocalizationDatabase& ck3_dynasty_names,
     const commonItems::LocalizationDatabase& ck3_nicknames,
-    const commonItems::LocalizationDatabase& ck3_religion_names):
+    const commonItems::LocalizationDatabase& ck3_religion_names,
+    const date& start_date):
     mod_name_(std::move(name)),
+    eu5_directory_(eu5_directory),
+    start_date_(start_date),
     converter_version_(std::move(converter_version)),
     output_path_(std::filesystem::path("output"))
 {
@@ -354,6 +361,56 @@ void Output::GenerateOutputMod()
 
    root_folder_->CreateRecursive(
        std::filesystem::path(""));  // Creates all mod files in the newly created output folder
+   MoveStartDate();
+}
+
+void Output::MoveStartDate() const
+{
+   if (start_date_ == eu5::kEU5StartDate)
+   {
+      return;
+   }
+   const auto read = [](const std::filesystem::path& path) {
+      std::ifstream file(path, std::ios::binary);
+      return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+   };
+   const auto write = [](const std::filesystem::path& path, const std::string& contents) {
+      std::filesystem::create_directories(path.parent_path());
+      std::ofstream file(path, std::ios::binary);
+      file << contents;
+   };
+
+   const auto main_menu = output_path_ / mod_name_ / "main_menu";
+   const auto bookmarks_file = std::filesystem::path("common") / "bookmarks" / "00_bookmarks.txt";
+   const auto bookmarks =
+       eu5::BookmarksStartingOn(read(eu5_directory_ / "game" / "main_menu" / bookmarks_file), start_date_);
+   if (bookmarks.empty())
+   {
+      Log(LogLevel::Warning) << "This EU5 has no bookmark to change, so the game starts in 1337 after all.";
+      return;
+   }
+   write(main_menu / bookmarks_file, bookmarks);
+
+   const auto years = start_date_.getYear() - eu5::kEU5StartDate.getYear();
+   const auto start_folder = main_menu / "setup" / eu5::StartSetupFolderName(eu5_directory_);
+   int moved_files = 0;
+   for (const auto& entry: std::filesystem::directory_iterator(eu5::StartSetupFolder(eu5_directory_)))
+   {
+      if (entry.path().extension() != ".txt")
+      {
+         continue;
+      }
+      // The conversion's file where it writes one, or else EU5's: its people have to be born by then too.
+      const auto converted = start_folder / entry.path().filename();
+      const auto contents = read(std::filesystem::exists(converted) ? converted : entry.path());
+      if (const auto moved = eu5::MoveDates(contents, years); moved != contents)
+      {
+         write(converted, moved);
+         ++moved_files;
+      }
+   }
+   Log(LogLevel::Info) << "<> EU5 starts on " << start_date_.toString() << ": the dates of " << moved_files
+                       << " start files moved by " << years << " years.";
 }
 
 

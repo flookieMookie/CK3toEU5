@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include "Date.h"
 #include "out_file_classes/output_folder.hpp"
 #include "src/eu5_world/eu5_map_areas.hpp"
 #include "src/eu5_world/eu5_vanilla_characters.hpp"
@@ -35,7 +36,8 @@ class Output  // class with the structure of the output mod
        const commonItems::LocalizationDatabase& ck3_culture_names,
        const commonItems::LocalizationDatabase& ck3_dynasty_names,
        const commonItems::LocalizationDatabase& ck3_nicknames,
-       const commonItems::LocalizationDatabase& ck3_religion_names);
+       const commonItems::LocalizationDatabase& ck3_religion_names,
+       const date& start_date);
 
    ~Output() = default;
 
@@ -48,12 +50,18 @@ class Output  // class with the structure of the output mod
    void GenerateOutputMod();
 
   private:
+   // Everything is written for EU5's own start. For another, moves the dates of the whole start folder,
+   // EU5's files along with the conversion's, and has EU5's bookmark start that day.
+   void MoveStartDate() const;
+
    std::unique_ptr<OutputFolder> root_folder_;
    FolderManagerImpl folder_manager_;
    FileWriterImpl file_writer_;
 
    std::filesystem::path output_path_;
    std::string mod_name_;
+   std::filesystem::path eu5_directory_;
+   date start_date_;
    // EU5's map hierarchy, read once for the files that place things in areas and regions.
    std::shared_ptr<const eu5::MapAreas> map_areas_;
    commonItems::ConverterVersion converter_version_;

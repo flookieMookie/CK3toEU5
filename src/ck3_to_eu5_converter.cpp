@@ -12,6 +12,7 @@
 #include "ck3_world/cultures/culture_localization.hpp"
 #include "ck3_world/mods/ck3_mods.hpp"
 #include "configuration/configuration.hpp"
+#include "eu5_world/eu5_start_date.hpp"
 #include "eu5_world/eu5_vanilla_countries.hpp"
 #include "eu5_world/eu5_world.hpp"
 #include "mappers/mappers.hpp"
@@ -93,7 +94,8 @@ void Converter::Convert()
        ck3_culture_names,
        ck3_dynasty_names,
        ck3_nicknames,
-       ck3_religion_names);
+       ck3_religion_names,
+       eu5::ChooseStartDate(configuration_.GetStartDate(), ck3_world.GetConversionDate()));
    output.GenerateOutputMod();
 
    Log(LogLevel::Progress) << "85%";

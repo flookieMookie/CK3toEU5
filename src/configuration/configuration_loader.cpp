@@ -94,6 +94,10 @@ configuration::Configuration configuration::LoadConfiguration(const path& config
       Log(LogLevel::Info) << "\tTribal confederations stay together: "
                           << (configuration.GetConfederations() ? "yes" : "no");
    });
+   configuration_parser.registerKeyword("start_date", [&configuration](std::istream& stream) {
+      configuration.SetStartDate(commonItems::getString(stream));
+      Log(LogLevel::Info) << "\tEU5 starts in: " << configuration.GetStartDate();
+   });
    // A comma separated list of primary title keys: "e_hre,k_france".
    configuration_parser.registerKeyword("vassal_realms", [&configuration](std::istream& stream) {
       std::set<std::string> realms;
