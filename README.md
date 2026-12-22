@@ -21,7 +21,7 @@ EU5 normally starts on 1 April 1337, so a campaign played to around then fits be
 ## More options
 
 - **Start date:** 1337, your save's own date, or any date you type in
-- **Break up the big empires** into their kingdoms or duchies, all of them or just the ones you pick
+- **Break up the big empires** into their kingdoms or duchies
 - **Who the Holy Roman Empire is**, like Byzantium
 - **Who gets China's Mandate of Heaven**
 - How cultures, development, cores, tribal confederations and what countries know of the map are worked out
